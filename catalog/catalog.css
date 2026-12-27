@@ -127,7 +127,7 @@ body {
 
 /* Page frame and sections. */
 .page {
-  display: flex; flex-direction: column; gap: var(--ambar-spacing-2xl); width: 100%; max-width: 1120px;
+  display: flex; flex-direction: column; gap: var(--ambar-spacing-3xl); width: 100%; max-width: 1120px;
   margin: 0 auto; padding: var(--ambar-spacing-2xl) var(--ambar-spacing-2xl) var(--ambar-spacing-3xl);
   min-width: 0;
 }
@@ -149,6 +149,12 @@ body {
 }
 .page-section {
   display: flex; flex-direction: column; gap: var(--ambar-spacing-md); min-width: 0;
+}
+.page-panel {
+  gap: var(--ambar-spacing-md);
+  padding: var(--ambar-spacing-xl);
+  border-radius: var(--ambar-radius-surface);
+  background: var(--ambar-color-surface);
 }
 .section-head {
   display: flex; flex-direction: column; gap: var(--ambar-spacing-2xs); max-width: 72ch;
@@ -196,27 +202,35 @@ body {
   justify-content: center;
 }
 .states-grid {
-  display: flex; flex-direction: column; gap: var(--ambar-spacing-lg); min-width: 0;
+  display: flex; flex-direction: column; gap: var(--ambar-spacing-xl); min-width: 0;
 }
-.state-row {
+.states-grid--wide {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ambar-size-256) - var(--ambar-spacing-md))), 1fr));
-  align-items: start; gap: var(--ambar-spacing-lg) var(--ambar-spacing-xl);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ambar-size-448)), 1fr));
+  gap: var(--ambar-spacing-xl);
 }
-.states-grid--cards {
-  align-items: stretch;
+.states-grid--wide > .state-group {
+  grid-column: 1 / -1;
 }
-.states-grid--cards .state-row {
-  align-items: stretch;
+.state-group {
+  display: flex; flex-direction: column; gap: var(--ambar-spacing-sm); min-width: 0;
 }
-.states-grid--cards .demo {
-  align-items: stretch; height: 100%;
+.state-group__title {
+  margin: 0; font-size: var(--ambar-text-label-size); font-weight: var(--ambar-text-label-weight);
+  line-height: var(--ambar-text-label-line-height);
 }
-.states-grid--cards .ambar-card {
-  flex: 1;
+.state-samples {
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: var(--ambar-spacing-lg) var(--ambar-spacing-md); min-width: 0;
+}
+.states-grid--wide .state-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ambar-size-448)), 1fr));
+  gap: var(--ambar-spacing-lg) var(--ambar-spacing-md);
 }
 .demo {
-  display: flex; flex-direction: column; align-items: flex-start; gap: var(--ambar-spacing-xs); min-width: 0;
+  display: flex; flex-direction: column; align-items: flex-start; flex: 0 0 auto;
+  gap: var(--ambar-spacing-xs); min-width: 0; max-width: 100%;
 }
 .demo--center {
   align-items: center;
@@ -224,31 +238,15 @@ body {
 .demo > .ambar-field {
   width: 100%;
 }
+.states-grid--wide .demo {
+  width: 100%; max-width: var(--ambar-size-448);
+}
+.states-grid--wide .demo > .ambar-card {
+  width: 100%;
+}
 .state {
   color: var(--ambar-color-muted-text); font-size: var(--ambar-text-caption-size);
   font-weight: var(--ambar-text-caption-weight); line-height: var(--ambar-text-caption-line-height);
-}
-
-/* Snippets and copy status. */
-.snippet-block {
-  display: flex; flex-direction: column; gap: var(--ambar-spacing-xs); min-width: 0;
-}
-.snippet {
-  align-self: stretch; max-width: 100%; margin: 0; overflow-x: auto; padding: var(--ambar-spacing-md);
-  border-radius: var(--ambar-radius-surface); background: var(--ambar-color-muted);
-  color: var(--ambar-color-text); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: var(--ambar-text-caption-size); line-height: var(--ambar-line-height-snug); tab-size: 2;
-  user-select: all;
-}
-.snippet code {
-  font: inherit; white-space: pre-wrap; overflow-wrap: anywhere;
-}
-.snippet-actions {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--ambar-spacing-sm);
-}
-.copy-status {
-  color: var(--ambar-color-muted-text); font-size: var(--ambar-text-caption-size);
-  line-height: var(--ambar-text-caption-line-height); overflow-wrap: anywhere;
 }
 
 /* Overview: install, token layers and derived component directory. */
@@ -468,8 +466,9 @@ body {
   .topbar {
     gap: var(--ambar-spacing-xs); padding: var(--ambar-spacing-xs) var(--ambar-spacing-md);
   }
-  .page { gap: var(--ambar-spacing-xl); padding: var(--ambar-spacing-xl) var(--ambar-spacing-md) var(--ambar-spacing-2xl); }
+  .page { gap: var(--ambar-spacing-2xl); padding: var(--ambar-spacing-xl) var(--ambar-spacing-md) var(--ambar-spacing-2xl); }
   .page-section { gap: var(--ambar-spacing-sm); }
+  .page-panel { gap: var(--ambar-spacing-md); padding: var(--ambar-spacing-lg); }
   .footer {
     padding: var(--ambar-spacing-lg) var(--ambar-spacing-md) var(--ambar-spacing-2xl);
   }

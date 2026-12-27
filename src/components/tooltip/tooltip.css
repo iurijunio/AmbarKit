@@ -86,6 +86,13 @@
     top: calc(var(--ambar-tooltip-arrow-size) / -2);
     bottom: auto;
   }
+  @media (pointer: coarse) {
+    [data-tooltip] {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
   @media (forced-colors: active) {
     .ambar-tooltip {
       border: var(--ambar-tooltip-border-width) solid CanvasText;

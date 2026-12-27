@@ -9,7 +9,7 @@ export default {
     <pre class="snippet" data-label="Field import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/field.css";
 import "@gemakit/ambar/input.css";</code></pre>
-    <section class="page-section" aria-labelledby="preview-title">
+    <section class="page-section page-panel" aria-labelledby="preview-title">
       <header class="section-head"><h2 id="preview-title">Live preview</h2><p>A complete field with label, required marker, input and hint.</p></header>
       <div class="preview-stage preview-stage--field">
         <div class="ambar-field">
@@ -22,41 +22,44 @@ import "@gemakit/ambar/input.css";</code></pre>
 
     <section class="page-section" aria-labelledby="states-title">
       <header class="section-head"><h2 id="states-title">States</h2><p>The marker is decorative; native <code>required</code> carries the requirement.</p></header>
-      <div class="states-grid">
-        <div class="state-row">
-        <div class="demo">
-          <div class="ambar-field">
-            <label class="ambar-field__label" for="f-name">Workspace name</label>
-            <input class="ambar-input" id="f-name" type="text" value="Amber Studio" aria-describedby="f-name-hint">
-            <p class="ambar-field__hint" id="f-name-hint">Shown in the title bar.</p>
+      <div class="states-grid states-grid--wide">
+        <section class="state-group" aria-labelledby="state-field-group">
+          <h3 class="state-group__title" id="state-field-group">Field</h3>
+          <div class="state-samples">
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-name">Workspace name</label>
+                <input class="ambar-input" id="f-name" type="text" value="Amber Studio" aria-describedby="f-name-hint">
+                <p class="ambar-field__hint" id="f-name-hint">Shown in the title bar.</p>
+              </div>
+              <span class="state">Default</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-email">Email <span class="ambar-field__required" aria-hidden="true">*</span></label>
+                <input class="ambar-input" id="f-email" type="email" placeholder="name@studio.dev" required aria-describedby="f-email-hint">
+                <p class="ambar-field__hint" id="f-email-hint">Required for workspace invitations.</p>
+              </div>
+              <span class="state">Required</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-slug">Workspace slug</label>
+                <input class="ambar-input" id="f-slug" type="text" value="Amber Studio!" aria-invalid="true" aria-describedby="f-slug-error">
+                <p class="ambar-field__error" id="f-slug-error">Use lowercase letters and hyphens only.</p>
+              </div>
+              <span class="state">Error</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-id">Workspace ID</label>
+                <input class="ambar-input" id="f-id" type="text" value="ws_8f2c41" disabled aria-describedby="f-id-hint">
+                <p class="ambar-field__hint" id="f-id-hint">Assigned automatically.</p>
+              </div>
+              <span class="state">Disabled</span>
+            </div>
           </div>
-          <span class="state">Default · hint</span>
-        </div>
-        <div class="demo">
-          <div class="ambar-field">
-            <label class="ambar-field__label" for="f-email">Email <span class="ambar-field__required" aria-hidden="true">*</span></label>
-            <input class="ambar-input" id="f-email" type="email" placeholder="name@studio.dev" required aria-describedby="f-email-hint">
-            <p class="ambar-field__hint" id="f-email-hint">Required for workspace invitations.</p>
-          </div>
-          <span class="state">Required</span>
-        </div>
-        <div class="demo">
-          <div class="ambar-field">
-            <label class="ambar-field__label" for="f-slug">Workspace slug</label>
-            <input class="ambar-input" id="f-slug" type="text" value="Amber Studio!" aria-invalid="true" aria-describedby="f-slug-error">
-            <p class="ambar-field__error" id="f-slug-error">Use lowercase letters and hyphens only.</p>
-          </div>
-          <span class="state">Error</span>
-        </div>
-        <div class="demo">
-          <div class="ambar-field">
-            <label class="ambar-field__label" for="f-id">Workspace ID</label>
-            <input class="ambar-input" id="f-id" type="text" value="ws_8f2c41" disabled aria-describedby="f-id-hint">
-            <p class="ambar-field__hint" id="f-id-hint">Assigned automatically.</p>
-          </div>
-          <span class="state">Disabled</span>
-        </div>
-        </div>
+        </section>
       </div>
     </section>
 

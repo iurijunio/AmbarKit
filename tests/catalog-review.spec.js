@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { COMPONENT_ROUTES, componentNames, read } from "./catalog-helpers.js";
 import { contrast } from "./tooltip-helpers.js";
 import { icon } from "../catalog/icon.js";
+import { highlight } from "../catalog/highlight.js";
 
 const pkg = JSON.parse(read("package.json"));
 
@@ -168,6 +169,36 @@ test("icon helper and HTML snippets keep each SVG on one line with clean indenta
       expect(await rendered.evaluate((element) => element.outerHTML), `${hash} rendered SVG one line`).not.toContain("\n");
     }
   }
+});
+
+test("snippet highlighter escapes raw markup and Copy keeps plain text", async ({ page }) => {
+  const escaped = highlight('<button data-x="a&b">1 < 2 & 3</button><!-- <x> -->');
+  expect(escaped).not.toContain("<button");
+  expect(escaped).not.toContain("<!--");
+  expect(escaped).toContain("&lt;");
+  expect(escaped).toContain("&amp;");
+  expect(escaped).toContain('class="tok-tag"');
+  expect(escaped).toContain('class="tok-attr"');
+  expect(escaped).toContain('class="tok-comment"');
+
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text) => { window.__copied = text; } },
+    });
+  });
+  await page.goto("/?theme=dark#/components/button");
+  const block = page.locator(".snippet-block").filter({ has: page.locator('.snippet[data-label="Button HTML example"]') });
+  const code = block.locator(".snippet code");
+  const plain = await code.textContent();
+  const markup = await code.evaluate((element) => element.innerHTML);
+  expect(markup).toContain("&lt;");
+  expect(markup).toContain('class="tok-tag"');
+  expect(markup).toContain('class="tok-string"');
+  expect(plain).toContain('<button class="ambar-button"');
+  await block.locator("[data-copy-snippet]").click();
+  await expect(block.locator("[data-copy-status]")).toHaveText("Copied to clipboard.");
+  expect(await page.evaluate(() => window.__copied)).toBe(plain);
 });
 
 test("320px token table keeps token names whole in a labelled keyboard scroll region", async ({ page }) => {

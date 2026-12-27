@@ -15,7 +15,7 @@ import "@gemakit/ambar/input.css";
 import "@gemakit/ambar/dialog.css";
 import { registerDialog } from "@gemakit/ambar/dialog.js";
 registerDialog();</code></pre>
-    <section class="page-section" aria-labelledby="preview-title">
+    <section class="page-section page-panel" aria-labelledby="preview-title">
       <header class="section-head"><h2 id="preview-title">Live preview</h2><p>Open the modal, close it from the header icon button, or press Esc or click the backdrop.</p></header>
       <div class="preview-stage">
         <button id="demo-dialog-open" class="ambar-button" type="button" data-variant="secondary" commandfor="demo-dialog" command="show-modal">Open invite dialog</button>
@@ -40,16 +40,19 @@ registerDialog();</code></pre>
     <section class="page-section" aria-labelledby="states-title">
       <header class="section-head"><h2 id="states-title">States</h2><p>Modal dialogs open in the top layer; long titles wrap beside the close button.</p></header>
       <div class="states-grid">
-        <div class="state-row">
-        <div class="demo">
-          <button id="demo-dialog-state-open" class="ambar-button" type="button" data-variant="secondary" commandfor="demo-dialog" command="show-modal">Open modal state</button>
-          <span class="state">Modal · long content scrolls inside</span>
-        </div>
-        <div class="demo">
-          <button id="demo-state-dialog-open" class="ambar-button" type="button" data-variant="secondary" commandfor="state-dialog" command="show-modal">Open long-title state</button>
-          <span class="state">Modal · header title wraps at 320px</span>
-        </div>
-        </div>
+        <section class="state-group" aria-labelledby="state-dialog-group">
+          <h3 class="state-group__title" id="state-dialog-group">Modal</h3>
+          <div class="state-samples">
+            <div class="demo">
+              <button id="demo-dialog-state-open" class="ambar-button" type="button" data-variant="secondary" commandfor="state-dialog" command="show-modal">Open modal state</button>
+              <span class="state">Default</span>
+            </div>
+            <div class="demo">
+              <button id="demo-state-dialog-open" class="ambar-button" type="button" data-variant="secondary" commandfor="state-dialog" command="show-modal">Open long-title state</button>
+              <span class="state">Long title</span>
+            </div>
+          </div>
+        </section>
       </div>
       <dialog class="ambar-dialog" id="state-dialog" closedby="any" aria-labelledby="state-dialog-title">
         <div class="ambar-dialog__header">

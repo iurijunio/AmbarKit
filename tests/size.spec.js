@@ -16,7 +16,7 @@ const BUDGETS = {
   "src/foundations/tokens.css": 3200,
   "src/foundations/fonts.css": 600,
   "src/index.css": 8900,
-  "src/components/tooltip/tooltip.js": 3500,
+  "src/components/tooltip/tooltip.js": 4200,
   "src/components/dialog/dialog.js": 1700,
   "src/components/button/button.css": 1600,
   "src/components/card/card.css": 1400,

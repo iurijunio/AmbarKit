@@ -52,6 +52,29 @@ test("open menu makes content and skip link inert; Tab past the last link stays 
   }
 });
 
+for (const route of ["input", "checkbox"]) {
+  test(`${route} layers stay behind the open menu`, async ({ browser }) => {
+    const { context, page } = await openMenuPage(browser);
+    try {
+      await page.goto(`/?theme=dark#/components/${route}`);
+      await expect(page.locator("h1")).toHaveText(route, { ignoreCase: true });
+      // Opaque marks: the checkbox input is transparent, so its layer would not show in the picture.
+      await page.addStyleTag({ content: ".ambar-checkbox__input { opacity: 1 !important; } * { transition: none !important; }" });
+      await page.locator("#menu-toggle").tap();
+      const nav = page.locator("#catalog-nav");
+      await expect(nav).toBeVisible();
+      // Whole pixels only: the last row of a fractional height blends with the page behind it.
+      const box = await nav.boundingBox();
+      const clip = { x: box.x, y: Math.ceil(box.y), width: Math.floor(box.width), height: Math.floor(box.height) - 1 };
+      const withContent = await page.screenshot({ clip });
+      await page.addStyleTag({ content: "#main-content, #main-content * { visibility: hidden !important; }" });
+      expect(withContent.equals(await page.screenshot({ clip }))).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 test("Escape and outside tap close the menu, clear inert and keep skip and focus working", async ({ browser }) => {
   const { context, page } = await openMenuPage(browser);
   try {

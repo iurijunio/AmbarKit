@@ -193,22 +193,138 @@ test("touch and pointercancel clear stale hover state", async ({ page }) => {
   await expect.poll(() => isOpen(page, "#st-trigger-tip")).toBe(false);
 });
 
-test("touch context ignores hover and tap", async ({ browser, baseURL }) => {
+test("touch tap info opens, long press runs no action, tap runs action and outside tap closes", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 900, height: 600 } });
   const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  const touch = (type, x, y) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
   try {
     await page.goto("/?theme=dark");
     await page.evaluate(() => document.fonts.ready);
-    await append(page, fixture("touch-trigger", "Touch should not open", "top:180px;left:120px;"));
-    const box = await page.locator("#touch-trigger").boundingBox();
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForTimeout(120);
-    expect(await isOpen(page, "#touch-trigger-tip")).toBe(false);
+    await append(
+      page,
+      `<div style="position:fixed;top:160px;left:100px;z-index:5;display:flex;gap:16px;align-items:center;">
+        <button id="touch-tap" class="ambar-button" type="button" data-variant="secondary" data-tooltip data-tooltip-trigger="tap" aria-describedby="touch-tap-tip">Info</button>
+        <div class="ambar-tooltip" id="touch-tap-tip" role="tooltip" popover="hint">Tap info hint</div>
+        <button id="touch-hold" class="ambar-button" type="button" data-tooltip aria-describedby="touch-hold-tip">Delete</button>
+        <div class="ambar-tooltip" id="touch-hold-tip" role="tooltip" popover="hint">Long press hint</div>
+        <span id="touch-outside" style="padding:16px">Outside</span>
+      </div>`,
+    );
     await page.evaluate(() => {
-      document.getElementById("touch-trigger").dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "touch" }));
+      window.__touchClicks = 0;
+      document.getElementById("touch-hold").addEventListener("click", () => {
+        window.__touchClicks += 1;
+      });
     });
-    await page.waitForTimeout(60);
-    expect(await isOpen(page, "#touch-trigger-tip")).toBe(false);
+    const center = async (selector) => {
+      const box = await page.locator(selector).boundingBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const tap = async (selector) => {
+      const point = await center(selector);
+      await page.touchscreen.tap(point.x, point.y);
+      await page.waitForTimeout(80);
+    };
+
+    await tap("#touch-tap");
+    await expect.poll(() => isOpen(page, "#touch-tap-tip")).toBe(true);
+    await page.evaluate(() => {
+      const tip = document.getElementById("touch-tap-tip");
+      window.__tapToggles = [];
+      tip.addEventListener("toggle", (event) => window.__tapToggles.push(event.newState));
+    });
+    await tap("#touch-tap");
+    await expect.poll(() => isOpen(page, "#touch-tap-tip")).toBe(true);
+    expect(await page.evaluate(() => window.__tapToggles)).toEqual([]);
+    await tap("#touch-outside");
+    await expect.poll(() => isOpen(page, "#touch-tap-tip")).toBe(false);
+
+    const hold = await center("#touch-hold");
+    await touch("touchStart", hold.x, hold.y);
+    await page.waitForTimeout(600);
+    await expect.poll(() => isOpen(page, "#touch-hold-tip")).toBe(true);
+    expect(await page.evaluate(() => window.__touchClicks)).toBe(0);
+    await touch("touchEnd", hold.x, hold.y);
+    await page.waitForTimeout(120);
+    await expect.poll(() => isOpen(page, "#touch-hold-tip")).toBe(true);
+    expect(await page.evaluate(() => window.__touchClicks)).toBe(0);
+    await tap("#touch-outside");
+    await expect.poll(() => isOpen(page, "#touch-hold-tip")).toBe(false);
+
+    await tap("#touch-hold");
+    await expect.poll(() => page.evaluate(() => window.__touchClicks)).toBe(1);
+    await expect.poll(() => isOpen(page, "#touch-hold-tip")).toBe(false);
+  } finally {
+    await context.close();
+  }
+});
+
+test("long press cancel clears the click shield and touch tooltips close for mouse and keyboard", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 900, height: 600 } });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  const touch = (type, point = {}) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" || type === "touchCancel" ? [] : [{ x: point.x, y: point.y, id: 1 }],
+    });
+  try {
+    await page.goto("/?theme=dark");
+    await page.evaluate(() => document.fonts.ready);
+    await append(
+      page,
+      `<div style="position:fixed;top:160px;left:80px;z-index:5;display:flex;gap:16px;align-items:center;">
+        <button id="cancel-hold" class="ambar-button" type="button" data-tooltip aria-describedby="cancel-tip">Hold</button>
+        <div class="ambar-tooltip" id="cancel-tip" role="tooltip" popover="hint">Hold hint</div>
+        <button id="tap-open" class="ambar-button" type="button" data-variant="secondary" data-tooltip data-tooltip-trigger="tap" aria-describedby="tap-open-tip">Info</button>
+        <div class="ambar-tooltip" id="tap-open-tip" role="tooltip" popover="hint">Tap hint</div>
+        <button id="other" class="ambar-button" type="button" data-variant="secondary">Other</button>
+      </div>`,
+    );
+    await page.evaluate(() => {
+      window.__otherClicks = 0;
+      document.getElementById("other").addEventListener("click", () => {
+        window.__otherClicks += 1;
+      });
+    });
+    const center = async (selector) => {
+      const box = await page.locator(selector).boundingBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const tap = async (selector) => {
+      const point = await center(selector);
+      await page.touchscreen.tap(point.x, point.y);
+      await page.waitForTimeout(80);
+    };
+
+    const hold = await center("#cancel-hold");
+    await touch("touchStart", hold);
+    await page.waitForTimeout(620);
+    await expect.poll(() => isOpen(page, "#cancel-tip")).toBe(true);
+    await touch("touchCancel");
+    await page.locator("#other").focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => window.__otherClicks)).toBe(1);
+    await page.keyboard.press("Escape");
+
+    await tap("#tap-open");
+    await expect.poll(() => isOpen(page, "#tap-open-tip")).toBe(true);
+    await page.locator("#other").click();
+    await expect.poll(() => isOpen(page, "#tap-open-tip")).toBe(false);
+    await expect(page.locator("#tap-open-tip")).toHaveAttribute("popover", "hint");
+
+    await tap("#tap-open");
+    await expect.poll(() => isOpen(page, "#tap-open-tip")).toBe(true);
+    await page.locator("#tap-open").hover();
+    await page.mouse.move(5, 5);
+    await expect.poll(() => isOpen(page, "#tap-open-tip")).toBe(false);
+
+    await tap("#tap-open");
+    await expect.poll(() => isOpen(page, "#tap-open-tip")).toBe(true);
+    await page.locator("#other").focus();
+    await expect.poll(() => isOpen(page, "#tap-open-tip")).toBe(false);
   } finally {
     await context.close();
   }

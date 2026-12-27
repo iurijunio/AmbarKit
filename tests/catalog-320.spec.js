@@ -50,7 +50,7 @@ test("coarse catalog button rows keep at least the 10px touch gap", async ({ bro
         topbarControls: gapOf(".topbar-controls"),
         themeGroup: gapOf(".theme-group"),
         previewStage: gapOf(".preview-stage"),
-        stateRow: gapOf(".state-row"),
+        stateSamples: gapOf(".state-samples"),
         snippetActions: gapOf(".snippet-actions"),
       };
     });
@@ -86,7 +86,7 @@ test("coarse pointers keep 44px button hit areas and 40px menu items", async ({ 
       pageGap: parseFloat(getComputedStyle(document.querySelector(".page")).rowGap),
       sectionGap: parseFloat(getComputedStyle(document.querySelector(".page-section")).rowGap),
     }));
-    expect(spacing).toEqual({ navGap: 4, groupGap: 12, pageGap: 20, sectionGap: 10 });
+    expect(spacing).toEqual({ navGap: 4, groupGap: 12, pageGap: 28, sectionGap: 10 });
   } finally {
     await context.close();
   }

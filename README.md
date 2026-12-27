@@ -109,6 +109,8 @@ Tooltip markup links a trigger to a `popover="hint"` bubble:
 <div class="ambar-tooltip" id="save-tip" role="tooltip" popover="hint">Saves changes to the workspace.</div>
 ```
 
+On touch, an info-only trigger marked with `data-tooltip-trigger="tap"` opens the bubble on a single tap. Any other trigger opens on a long press of about 500 ms without running its action; a normal tap runs the action and shows no tooltip. Tapping outside or pressing Esc dismisses the bubble, including in the manual and no-Popover fallbacks.
+
 ## Icons
 
 The published package ships the `.ambar-icon` contract, not icon files. Any inline SVG with `class="ambar-icon"` renders at 16 px in `sm` and `md` controls and 20 px in `lg` controls. It inherits colour, ignores pointer events and keeps its own stroke width. Decorative icons use `aria-hidden="true"`; icon-only controls need an `aria-label`.
@@ -281,17 +283,17 @@ Measured with Node `zlib` gzip level 9; budgets live in `tests/size.spec.js`.
 | File | Gzip bytes |
 | --- | ---: |
 | `src/foundations/tokens.css` | 2,928 |
-| `src/index.css` (imports resolved) | 8,619 |
+| `src/index.css` (imports resolved) | 8,667 |
 | `src/foundations/fonts.css` | 468 |
 | `src/components/button/button.css` | 1,461 |
-| `src/components/input/input.css` | 1,328 |
+| `src/components/input/input.css` | 1,336 |
 | `src/components/field/field.css` | 487 |
 | `src/components/select/select.css` | 1,209 |
-| `src/components/checkbox/checkbox.css` | 1,441 |
+| `src/components/checkbox/checkbox.css` | 1,450 |
 | `src/components/card/card.css` | 1,209 |
 | `src/components/dialog/dialog.css` | 840 |
-| `src/components/tooltip/tooltip.css` | 903 |
-| `src/components/tooltip/tooltip.js` | 3,176 |
+| `src/components/tooltip/tooltip.css` | 954 |
+| `src/components/tooltip/tooltip.js` | 3,908 |
 | `src/components/dialog/dialog.js` | 1,465 |
 
 ## Development

@@ -30,7 +30,7 @@ for (const hash of ALL_ROUTES) {
     if (component) {
       await expect(page.locator(".preview-stage")).toHaveCount(1);
       await expect(page.locator(".states-grid .demo")).toHaveCount(STATE_COUNTS[component]);
-      await expect(page.locator(".states-grid .state-row")).not.toHaveCount(0);
+      await expect(page.locator(".states-grid .state-group")).not.toHaveCount(0);
       await expect(page.locator(".snippet")).toHaveCount(2);
       await expect(page.locator("[data-copy-snippet]")).toHaveCount(2);
       await expect(page.locator("[data-copy-status][role='status'][aria-live='polite']")).toHaveCount(2);
@@ -53,18 +53,23 @@ for (const hash of ALL_ROUTES) {
         await expect(importSnippet).toContainText(component === "dialog" ? "registerDialog" : "registerTooltip");
       }
       if (component === "button") {
-        const rows = await page.locator(".states-grid .state-row").evaluateAll((nodes) =>
-          nodes.map((node) => ({ label: node.getAttribute("aria-label"), count: node.querySelectorAll(".demo").length })),
+        const groups = await page.locator(".states-grid .state-group").evaluateAll((nodes) =>
+          nodes.map((node) => ({
+            title: node.querySelector(".state-group__title")?.textContent,
+            count: node.querySelectorAll(".demo").length,
+            labelledby: node.getAttribute("aria-labelledby"),
+          })),
         );
-        expect(rows).toEqual([
-          { label: "Primary", count: 4 },
-          { label: "Secondary", count: 4 },
-          { label: "Ghost", count: 4 },
-          { label: "Danger", count: 4 },
-          { label: "Link and sizes", count: 4 },
-          { label: "Icons", count: 4 },
+        expect(groups).toEqual([
+          { title: "Primary", count: 4, labelledby: "state-button-primary" },
+          { title: "Secondary", count: 4, labelledby: "state-button-secondary" },
+          { title: "Ghost", count: 4, labelledby: "state-button-ghost" },
+          { title: "Danger", count: 4, labelledby: "state-button-danger" },
+          { title: "Link", count: 1, labelledby: "state-button-link" },
+          { title: "Sizes", count: 3, labelledby: "state-button-sizes" },
+          { title: "Icons", count: 3, labelledby: "state-button-icons" },
         ]);
-        await expect(page.locator(".states-grid .demo").filter({ hasText: "Ghost · disabled" })).toHaveCount(1);
+        await expect(page.locator(".state-group[aria-labelledby='state-button-ghost'] .demo").filter({ hasText: "Disabled" })).toHaveCount(1);
       }
       const notes = await page.locator(".notes-list li").count();
       expect(notes).toBeGreaterThanOrEqual(2);
@@ -129,10 +134,12 @@ test("dialog and tooltip demos keep their accessible hooks", async ({ page }) =>
   await expect(page.locator("#demo-dialog .ambar-dialog__header button[data-icon-only][aria-label='Close']")).toHaveAttribute("command", "close");
 
   await page.goto(url("dark", "#/components/tooltip"));
-  await expect(page.locator(".ambar-tooltip[popover='hint'][role='tooltip']")).toHaveCount(3);
-  await expect(page.locator(".states-grid .ambar-tooltip[popover='hint'][role='tooltip']")).toHaveCount(2);
-  await expect(page.locator("[data-tooltip][aria-describedby]")).toHaveCount(3);
+  await expect(page.locator(".ambar-tooltip[popover='hint'][role='tooltip']")).toHaveCount(4);
+  await expect(page.locator(".states-grid .ambar-tooltip[popover='hint'][role='tooltip']")).toHaveCount(3);
+  await expect(page.locator("[data-tooltip][aria-describedby]")).toHaveCount(4);
   await expect(page.locator('[data-tooltip][aria-label="About tokens"]')).toHaveCount(1);
+  await expect(page.locator('[data-tooltip][data-tooltip-trigger="tap"]')).toHaveCount(3);
+  await expect(page.locator("#demo-delete[data-tooltip]")).toHaveCount(1);
 });
 
 test("theme controls update URL, nested scope, color swatches and component token values", async ({ page }) => {

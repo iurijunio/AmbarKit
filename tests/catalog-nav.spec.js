@@ -179,7 +179,7 @@ test("opening the menu dismisses an open Tooltip, makes content inert and Escape
   ).toEqual({ main: false, skip: false, scroll: "", focus: "menu-toggle" });
 });
 
-test("skip link keeps the route and demo anchors use valid hashes", async ({ page }) => {
+test("skip link keeps the route and same-route demo links stay put", async ({ page }) => {
   await page.goto("/?theme=dark#/components/button");
   const hashBefore = await page.evaluate(() => location.hash);
   await page.locator(".skip-link").focus();
@@ -192,12 +192,21 @@ test("skip link keeps the route and demo anchors use valid hashes", async ({ pag
   expect(hrefs.length).toBeGreaterThan(0);
   for (const href of hrefs) expect(href).toMatch(/^#\/(?:$|components\/[a-z-]+|foundations\/[a-z-]+)$/);
 
-  await page.locator('.preview-stage a[href="#/foundations/color"]').click();
-  await expect(page.locator("h1")).toHaveText("Color");
-  await expect(page.locator('[aria-current="page"]')).toHaveAttribute("href", "#/foundations/color");
+  await page.evaluate(() => window.scrollTo(0, 120));
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  await page.locator('.preview-stage a[href="#/components/button"]').click();
+  await expect(page.locator("h1")).toHaveText("Button");
+  await expect(page.locator('[aria-current="page"]')).toHaveAttribute("href", "#/components/button");
+  expect(await page.evaluate(() => location.hash)).toBe("#/components/button");
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("H1");
 
   await page.goto("/?theme=dark#/components/card");
+  await page.evaluate(() => window.scrollTo(0, 120));
+  const cardScroll = await page.evaluate(() => window.scrollY);
   await page.locator(".preview-stage a.ambar-card").click();
-  await expect(page.locator("h1")).toHaveText("Dialog");
-  await expect(page.locator('[aria-current="page"]')).toHaveAttribute("href", "#/components/dialog");
+  await expect(page.locator("h1")).toHaveText("Card");
+  await expect(page.locator('[aria-current="page"]')).toHaveAttribute("href", "#/components/card");
+  expect(await page.evaluate(() => location.hash)).toBe("#/components/card");
+  expect(await page.evaluate(() => window.scrollY)).toBe(cardScroll);
 });

@@ -8,7 +8,7 @@ export default {
   content: `
     <pre class="snippet" data-label="Checkbox import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/checkbox.css";</code></pre>
-    <section class="page-section" aria-labelledby="preview-title">
+    <section class="page-section page-panel" aria-labelledby="preview-title">
       <header class="section-head"><h2 id="preview-title">Live preview</h2><p>Click the label or press Space while the hidden native input has focus.</p></header>
       <div class="preview-stage">
         <label class="ambar-checkbox">
@@ -22,67 +22,70 @@ import "@gemakit/ambar/checkbox.css";</code></pre>
     <section class="page-section" aria-labelledby="states-title">
       <header class="section-head"><h2 id="states-title">States</h2><p><code>data-indeterminate</code> sets the native <code>indeterminate</code> property after render.</p></header>
       <div class="states-grid">
-        <div class="state-row">
-        <div class="demo">
-          <label class="ambar-checkbox">
-            <input class="ambar-checkbox__input" type="checkbox" name="notifications">
-            <span class="ambar-checkbox__box" aria-hidden="true"></span>
-            <span class="ambar-checkbox__label">Email notifications</span>
-          </label>
-          <span class="state">Default</span>
-        </div>
-        <div class="demo">
-          <label class="ambar-checkbox">
-            <input class="ambar-checkbox__input" type="checkbox" name="digest" checked>
-            <span class="ambar-checkbox__box" aria-hidden="true"></span>
-            <span class="ambar-checkbox__label">Weekly digest</span>
-          </label>
-          <span class="state">Checked</span>
-        </div>
-        <div class="demo">
-          <label class="ambar-checkbox">
-            <input class="ambar-checkbox__input" type="checkbox" name="beta" data-indeterminate>
-            <span class="ambar-checkbox__box" aria-hidden="true"></span>
-            <span class="ambar-checkbox__label">Beta features</span>
-          </label>
-          <span class="state">Indeterminate</span>
-        </div>
-        <div class="demo">
-          <label class="ambar-checkbox" data-hover>
-            <input class="ambar-checkbox__input" type="checkbox" name="updates">
-            <span class="ambar-checkbox__box" aria-hidden="true"></span>
-            <span class="ambar-checkbox__label">Product updates</span>
-          </label>
-          <span class="state">Hover</span>
-        </div>
-        <div class="demo">
-          <label class="ambar-checkbox" data-focus>
-            <input class="ambar-checkbox__input" type="checkbox" name="security">
-            <span class="ambar-checkbox__box" aria-hidden="true"></span>
-            <span class="ambar-checkbox__label">Security alerts</span>
-          </label>
-          <span class="state">Focus</span>
-        </div>
-        <div class="demo">
-          <label class="ambar-checkbox">
-            <input class="ambar-checkbox__input" type="checkbox" name="archive" disabled>
-            <span class="ambar-checkbox__box" aria-hidden="true"></span>
-            <span class="ambar-checkbox__label">Auto-archive</span>
-          </label>
-          <span class="state">Disabled</span>
-        </div>
-        <div class="demo">
-          <div class="ambar-field">
-            <label class="ambar-checkbox">
-              <input class="ambar-checkbox__input" type="checkbox" name="terms" aria-invalid="true" aria-describedby="cb-terms-error">
-              <span class="ambar-checkbox__box" aria-hidden="true"></span>
-              <span class="ambar-checkbox__label">Accept the terms</span>
-            </label>
-            <p class="ambar-field__error" id="cb-terms-error">You must accept the terms to continue.</p>
+        <section class="state-group" aria-labelledby="state-checkbox-group">
+          <h3 class="state-group__title" id="state-checkbox-group">Checkbox</h3>
+          <div class="state-samples">
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" type="checkbox" name="notifications">
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Email notifications</span>
+              </label>
+              <span class="state">Default</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" type="checkbox" name="digest" checked>
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Weekly digest</span>
+              </label>
+              <span class="state">Checked</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" type="checkbox" name="beta" data-indeterminate>
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Beta features</span>
+              </label>
+              <span class="state">Indeterminate</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox" data-hover>
+                <input class="ambar-checkbox__input" type="checkbox" name="updates">
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Product updates</span>
+              </label>
+              <span class="state">Hover</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox" data-focus>
+                <input class="ambar-checkbox__input" type="checkbox" name="security">
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Security alerts</span>
+              </label>
+              <span class="state">Focus</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" type="checkbox" name="archive" disabled>
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Auto-archive</span>
+              </label>
+              <span class="state">Disabled</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-checkbox">
+                  <input class="ambar-checkbox__input" type="checkbox" name="terms" aria-invalid="true" aria-describedby="cb-terms-error">
+                  <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                  <span class="ambar-checkbox__label">Accept the terms</span>
+                </label>
+                <p class="ambar-field__error" id="cb-terms-error">You must accept the terms to continue.</p>
+              </div>
+              <span class="state">Error</span>
+            </div>
           </div>
-          <span class="state">Error</span>
-        </div>
-        </div>
+        </section>
       </div>
     </section>
 

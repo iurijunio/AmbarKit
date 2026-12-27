@@ -20,14 +20,14 @@ export const TITLES = {
   ...Object.fromEntries(COMPONENT_ROUTES.map((hash) => [hash, titleCase(hash.split("/").pop())])),
 };
 export const STATE_COUNTS = {
-  button: 24,
+  button: 23,
   input: 8,
   field: 4,
   select: 5,
   checkbox: 7,
   card: 4,
   dialog: 2,
-  tooltip: 2,
+  tooltip: 3,
 };
 export const CATALOG_PAGES = readdirSync(path.join(root, "catalog/pages"))
   .filter((file) => file.endsWith(".js"))

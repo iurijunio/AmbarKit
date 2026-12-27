@@ -94,6 +94,7 @@
     color: var(--ambar-input-disabled-color);
   }
   .ambar-input-group {
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }

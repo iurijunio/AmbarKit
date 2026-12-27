@@ -3,7 +3,9 @@ import "../src/index.css";
 import { registerTooltip } from "../src/components/tooltip/tooltip.js";
 import { registerDialog } from "../src/components/dialog/dialog.js";
 import { refreshValues } from "./tokens.js";
+import { highlight } from "./highlight.js";
 import "./catalog.css";
+import "./snippets.css";
 
 registerTooltip();
 registerDialog();
@@ -138,6 +140,8 @@ function enhanceSnippets() {
     status.setAttribute("aria-live", "polite");
     status.dataset.copyStatus = "";
     actions.append(button, status);
+    const code = snippet.querySelector("code");
+    if (code) code.innerHTML = highlight(code.textContent ?? "");
     snippet.replaceWith(block);
     block.append(snippet, actions);
   }
@@ -152,9 +156,11 @@ function hydratePage() {
   refreshValues(document);
 }
 
+let renderedRoute = null;
 function renderRoute({ focus = true, scroll = true } = {}) {
   const route = currentRoute() ?? "/";
   const page = pagesByRoute.get(route) ?? overviewPage;
+  renderedRoute = page.route;
   const content = typeof page.content === "function" ? page.content({ pages, page }) : page.content;
   const kicker = page.group === page.title ? "" : `<p class="page-kicker">${page.group}</p>`;
   pageRoot.innerHTML = `<article class="page">
@@ -219,12 +225,35 @@ skipLink?.addEventListener("click", (event) => {
 });
 
 pageRoot.addEventListener("click", async (event) => {
+  const link = event.target.closest('a[href^="#/"]');
+  if (
+    link &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey &&
+    link.getAttribute("href").slice(1) === currentRoute()
+  ) {
+    event.preventDefault();
+    return;
+  }
   const clear = event.target.closest("[data-demo-clear]");
   if (clear) {
     const input = document.getElementById(clear.dataset.demoClear);
     if (input instanceof HTMLInputElement) {
       input.value = "";
       input.focus();
+    }
+    return;
+  }
+  const deleteButton = event.target.closest("[data-demo-delete]");
+  if (deleteButton) {
+    const status = document.getElementById(deleteButton.dataset.demoDelete);
+    if (status) {
+      const count = Number(status.dataset.count ?? 0) + 1;
+      status.dataset.count = String(count);
+      status.textContent = `${count} ${count === 1 ? "delete" : "deletes"}`;
     }
     return;
   }
@@ -263,7 +292,10 @@ pageRoot.addEventListener("click", async (event) => {
   }
 });
 
-window.addEventListener("hashchange", () => renderRoute({ focus: true, scroll: true }));
+window.addEventListener("hashchange", () => {
+  if ((currentRoute() ?? "/") === renderedRoute) return;
+  renderRoute({ focus: true, scroll: true });
+});
 
 applyTheme();
 renderRoute({ focus: false, scroll: false });

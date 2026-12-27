@@ -1,6 +1,9 @@
 // Tooltip behavior: WCAG 1.4.13 hover/focus, dismissible with Esc, hoverable, persistent.
 const REGISTRY = Symbol.for("@gemakit/ambar.tooltip");
 const TRIGGER = "[data-tooltip]";
+const TAP_TRIGGER = '[data-tooltip-trigger="tap"]';
+const LONG_PRESS_MS = 500;
+const MOVE_LIMIT = 10;
 
 function register() {
   if (typeof document === "undefined" || typeof window === "undefined") return () => {};
@@ -13,6 +16,8 @@ function register() {
   let cancelTimer = 0;
   let hintSupport;
   let entry;
+  let press = null;
+  let swallowClick = false;
 
   const getState = (trigger) => {
     let state = states.get(trigger);
@@ -25,6 +30,8 @@ function register() {
         observer: null,
         hover: false,
         focus: false,
+        touch: false,
+        popover: null,
         lengths: null,
       };
       states.set(trigger, state);
@@ -124,7 +131,10 @@ function register() {
     const state = states.get(trigger);
     if (!state?.open) return;
     const { tooltip, mode } = state;
+    const restorePopover = state.popover;
     state.open = false;
+    state.touch = false;
+    state.popover = null;
     state.tooltip = null;
     state.mode = null;
     state.lengths = null;
@@ -149,6 +159,7 @@ function register() {
         // The tooltip may already be detached.
       }
     }
+    if (restorePopover !== null && tooltip?.isConnected) tooltip.setAttribute("popover", restorePopover);
     if (options.dismiss) state.dismissed = true;
     if (activeTrigger === trigger) activeTrigger = null;
     if (candidate) open(candidate.trigger, candidate.tooltip);
@@ -156,33 +167,40 @@ function register() {
 
   const settle = (trigger, state) => {
     if (!state) return;
-    if (state.open && !state.hover && !state.focus) close(trigger);
-    if (state.dismissed && !state.hover && !state.focus) state.dismissed = false;
+    if (state.open && !state.hover && !state.focus && !state.touch) close(trigger);
+    if (state.dismissed && !state.hover && !state.focus && !state.touch) state.dismissed = false;
   };
 
-  const open = (trigger, tooltip) => {
+  const open = (trigger, tooltip, touch = false) => {
     const state = getState(trigger);
-    if (state.dismissed || !tooltip.isConnected) return;
-    if (state.open && state.tooltip === tooltip) return;
+    if (state.dismissed || !tooltip.isConnected) return false;
+    if (state.open && state.tooltip === tooltip) {
+      if (touch) state.touch = true;
+      return true;
+    }
     if (activeTrigger && activeTrigger !== trigger) {
       const previousTooltip = states.get(activeTrigger)?.tooltip;
       close(activeTrigger, { suppressRestore: true, skipHide: previousTooltip === tooltip });
     }
     if (state.open) close(trigger, { suppressRestore: true });
-    const mode = popoverMode(tooltip);
+    const nativeMode = popoverMode(tooltip);
+    const mode = touch && nativeMode !== "none" ? "manual" : nativeMode;
+    const previousPopover = tooltip.getAttribute("popover");
     try {
       if (mode === "none") {
         tooltip.setAttribute("data-open", "true");
       } else {
-        if (mode === "manual" && tooltip.getAttribute("popover") !== "manual") tooltip.setAttribute("popover", "manual");
+        if (mode === "manual" && previousPopover !== "manual") tooltip.setAttribute("popover", "manual");
         if (!isPopoverOpen(tooltip)) tooltip.showPopover();
       }
     } catch {
-      return;
+      return false;
     }
     state.open = true;
     state.tooltip = tooltip;
     state.mode = mode;
+    state.touch = touch;
+    state.popover = touch && mode === "manual" && previousPopover !== "manual" ? previousPopover : null;
     byTooltip.set(tooltip, trigger);
     activeTrigger = trigger;
     state.lengths = readLengths(tooltip, {
@@ -192,6 +210,7 @@ function register() {
     });
     positionTooltip(trigger, tooltip, state.lengths);
     watch(trigger, state);
+    return true;
   };
 
   const resolvePath = (path) => {
@@ -214,6 +233,7 @@ function register() {
       return;
     }
     state.hover = true;
+    state.touch = false;
     if (state.dismissed) return;
     const tooltip = findTooltip(trigger);
     if (tooltip) open(trigger, tooltip);
@@ -232,6 +252,8 @@ function register() {
   };
 
   const onPointerCancel = (event) => {
+    if (press?.pointerId === event.pointerId) clearPress();
+    swallowClick = false;
     const { trigger } = resolvePath(event.composedPath());
     if (!trigger) return;
     const state = states.get(trigger);
@@ -242,6 +264,10 @@ function register() {
 
   const onFocusIn = (event) => {
     const { trigger } = resolvePath(event.composedPath());
+    if (activeTrigger) {
+      const active = states.get(activeTrigger);
+      if (active?.open && active.touch && trigger !== activeTrigger) close(activeTrigger);
+    }
     if (!trigger) return;
     const state = getState(trigger);
     if (!trigger.matches(":focus-visible")) {
@@ -250,6 +276,7 @@ function register() {
       settle(trigger, state);
       return;
     }
+    state.touch = false;
     state.focus = true;
     focusedTrigger = trigger;
     if (state.dismissed) return;
@@ -268,6 +295,53 @@ function register() {
     state.focus = false;
     if (focusedTrigger === trigger) focusedTrigger = null;
     settle(trigger, state);
+  };
+
+  const triggerInPath = (path) => path.find((node) => node instanceof Element && node.matches(TRIGGER)) ?? null;
+  const clearPress = () => {
+    if (press) clearTimeout(press.timer);
+    press = null;
+  };
+  const onPointerDown = (event) => {
+    swallowClick = false;
+    const trigger = triggerInPath(event.composedPath());
+    const activeState = activeTrigger ? states.get(activeTrigger) : null;
+    const onTooltip = activeState?.open && activeState.touch && activeState.tooltip?.contains(event.target);
+    if (activeState?.open && activeState.touch && !onTooltip && trigger !== activeTrigger) close(activeTrigger);
+    if (event.pointerType !== "touch") return;
+    clearPress();
+    if (!trigger) return;
+    const tooltip = findTooltip(trigger);
+    if (!tooltip) return;
+    const current = { trigger, tooltip, pointerId: event.pointerId, x: event.clientX, y: event.clientY, timer: 0, opened: false };
+    press = current;
+    current.timer = setTimeout(() => {
+      if (press !== current) return;
+      current.timer = 0;
+      current.opened = open(trigger, tooltip, true);
+      if (current.opened) swallowClick = true;
+    }, LONG_PRESS_MS);
+  };
+  const onPointerMove = (event) => {
+    if (press && event.pointerId === press.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > MOVE_LIMIT) {
+      clearPress();
+    }
+  };
+  const onPointerUp = (event) => {
+    if (!press || event.pointerId !== press.pointerId) return;
+    const current = press;
+    clearPress();
+    if (!current.opened && current.trigger.matches(TAP_TRIGGER)) open(current.trigger, current.tooltip, true);
+  };
+  const onClickCapture = (event) => {
+    if (!swallowClick) return;
+    swallowClick = false;
+    if (event.detail === 0) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  const onContextMenu = (event) => {
+    if (press && triggerInPath(event.composedPath()) === press.trigger) event.preventDefault();
   };
 
   const armCancelGuard = () => {
@@ -316,6 +390,7 @@ function register() {
   };
 
   const onViewportChange = () => {
+    if (press) clearPress();
     if (!activeTrigger) return;
     const state = states.get(activeTrigger);
     if (!state?.open) return;
@@ -330,6 +405,11 @@ function register() {
   doc.addEventListener("pointerover", onPointerOver);
   doc.addEventListener("pointerout", onPointerOut);
   doc.addEventListener("pointercancel", onPointerCancel);
+  doc.addEventListener("pointerdown", onPointerDown, true);
+  doc.addEventListener("pointermove", onPointerMove, true);
+  doc.addEventListener("pointerup", onPointerUp, true);
+  doc.addEventListener("click", onClickCapture, true);
+  doc.addEventListener("contextmenu", onContextMenu, true);
   doc.addEventListener("focusin", onFocusIn);
   doc.addEventListener("focusout", onFocusOut);
   doc.addEventListener("keydown", onKeyDown, true);
@@ -342,10 +422,17 @@ function register() {
     if (globalThis[REGISTRY] !== entry) return;
     if (activeTrigger) close(activeTrigger, { suppressRestore: true });
     focusedTrigger = null;
+    clearPress();
+    swallowClick = false;
     clearTimeout(cancelTimer);
     doc.removeEventListener("pointerover", onPointerOver);
     doc.removeEventListener("pointerout", onPointerOut);
     doc.removeEventListener("pointercancel", onPointerCancel);
+    doc.removeEventListener("pointerdown", onPointerDown, true);
+    doc.removeEventListener("pointermove", onPointerMove, true);
+    doc.removeEventListener("pointerup", onPointerUp, true);
+    doc.removeEventListener("click", onClickCapture, true);
+    doc.removeEventListener("contextmenu", onContextMenu, true);
     doc.removeEventListener("focusin", onFocusIn);
     doc.removeEventListener("focusout", onFocusOut);
     doc.removeEventListener("keydown", onKeyDown, true);
