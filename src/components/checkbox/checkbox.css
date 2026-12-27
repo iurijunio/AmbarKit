@@ -14,8 +14,9 @@
     --ambar-checkbox-border-color-hover: var(--ambar-color-border-control-hover);
     --ambar-checkbox-border-color-error: var(--ambar-color-danger);
     --ambar-checkbox-checked-bg: var(--ambar-color-primary);
-    --ambar-checkbox-checked-border-color: var(--ambar-color-primary);
+    --ambar-checkbox-checked-border-color: var(--ambar-color-primary-border);
     --ambar-checkbox-checked-mark-color: var(--ambar-color-primary-text);
+    --ambar-checkbox-disabled-mark-color: var(--ambar-color-muted-text);
     --ambar-checkbox-focus-ring-width: var(--ambar-focus-ring-width);
     --ambar-checkbox-focus-ring-color: var(--ambar-focus-ring-color);
     --ambar-checkbox-focus-ring-offset: var(--ambar-focus-ring-offset);
@@ -37,13 +38,14 @@
     width: fit-content;
     max-width: 100%;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
   .ambar-checkbox:has(.ambar-checkbox__input:disabled) {
     cursor: not-allowed;
   }
   .ambar-checkbox__input {
     position: absolute;
-    top: 0;
+    top: calc(50% - var(--ambar-checkbox-size) / 2);
     left: 0;
     width: var(--ambar-checkbox-size);
     height: var(--ambar-checkbox-size);
@@ -58,6 +60,9 @@
     place-items: center;
     width: var(--ambar-checkbox-size);
     height: var(--ambar-checkbox-size);
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
     border: var(--ambar-checkbox-border-width) solid var(--ambar-checkbox-border-color);
     border-radius: var(--ambar-checkbox-radius);
     background: var(--ambar-checkbox-bg);
@@ -90,21 +95,28 @@
     opacity: 1;
     transform: none;
   }
-  .ambar-checkbox:hover .ambar-checkbox__input:not(:disabled) + .ambar-checkbox__box,
-  .ambar-checkbox[data-hover] .ambar-checkbox__input:not(:disabled) + .ambar-checkbox__box {
+  .ambar-checkbox:where(:active, [data-hover]) .ambar-checkbox__input:where(:not(:disabled):not(:checked):not(:indeterminate)) + .ambar-checkbox__box {
     border-color: var(--ambar-checkbox-border-color-hover);
+  }
+  @media (hover: hover) {
+    .ambar-checkbox:where(:hover) .ambar-checkbox__input:where(:not(:disabled):not(:checked):not(:indeterminate)) + .ambar-checkbox__box {
+      border-color: var(--ambar-checkbox-border-color-hover);
+    }
   }
   .ambar-checkbox__input:focus-visible + .ambar-checkbox__box,
   .ambar-checkbox[data-focus] .ambar-checkbox__box {
     outline: var(--ambar-checkbox-focus-ring-width) solid var(--ambar-checkbox-focus-ring-color);
     outline-offset: var(--ambar-checkbox-focus-ring-offset);
   }
-  .ambar-checkbox__input:user-invalid + .ambar-checkbox__box,
-  .ambar-checkbox__input[aria-invalid="true"] + .ambar-checkbox__box {
+  .ambar-checkbox__input:where(:user-invalid, [aria-invalid="true"]):not(:disabled) + .ambar-checkbox__box {
     border-color: var(--ambar-checkbox-border-color-error);
   }
-  .ambar-checkbox__input:disabled:not(:checked):not(:indeterminate) + .ambar-checkbox__box {
+  .ambar-checkbox__input:disabled + .ambar-checkbox__box {
     background: var(--ambar-checkbox-disabled-bg);
+    border-color: var(--ambar-checkbox-border-color);
+  }
+  .ambar-checkbox__input:disabled + .ambar-checkbox__box::after {
+    border-color: var(--ambar-checkbox-disabled-mark-color);
   }
   .ambar-checkbox__input:disabled ~ .ambar-checkbox__label {
     color: var(--ambar-checkbox-disabled-label-color);
@@ -141,6 +153,10 @@
     .ambar-checkbox__input:disabled + .ambar-checkbox__box {
       border-color: GrayText;
       color: GrayText;
+    }
+    .ambar-checkbox__input:disabled:checked + .ambar-checkbox__box,
+    .ambar-checkbox__input:disabled:indeterminate + .ambar-checkbox__box {
+      background: GrayText;
     }
   }
 }

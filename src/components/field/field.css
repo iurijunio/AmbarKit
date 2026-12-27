@@ -26,6 +26,7 @@
     font-size: var(--ambar-field-label-size);
     font-weight: var(--ambar-field-label-weight);
     line-height: var(--ambar-field-label-line-height);
+    -webkit-tap-highlight-color: transparent;
   }
   .ambar-field__required {
     color: var(--ambar-field-required-color);

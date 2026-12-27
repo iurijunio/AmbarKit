@@ -3,7 +3,7 @@
   Every rule lives in @layer ambar, so app CSS overrides tokens without specificity fights.
   Semantic tokens declare var() on :root and [data-theme] so nested themes re-resolve; component tokens live in each component CSS.
   Dark OLED is the default. Light is [data-theme="light"]; [data-theme="dark"] works nested in light.
-  Amber appears only in focus rings; checked, selected, required and text selection stay neutral.
+  Amber is the single accent: primary action, checked and selected cues and focus. Required, text selection, secondary and ghost stay neutral.
 */
 @layer ambar {
   /* ---------- 1. Primitives (raw scales) ---------- */
@@ -27,8 +27,11 @@
     --ambar-neutral-950: #0a0a0a;
     --ambar-neutral-1000: #000000;
 
-    /* Amber (focus only), danger and success (Orca OLED starting values for dark) */
+    /* Amber accent family, danger and success (dark neutrals, red and green start from Orca OLED) */
+    --ambar-amber-300: #f6d779;
     --ambar-amber-400: #f2c94c;
+    --ambar-amber-500: #f0ba19;
+    --ambar-amber-600: #c99a0d;
     --ambar-amber-700: #8a5a00;
     --ambar-red-300: #ff8c8c;
     --ambar-red-400: #ff6b6b;
@@ -204,10 +207,13 @@
     --ambar-color-border-control-hover: var(--ambar-neutral-300);
     --ambar-color-text: var(--ambar-neutral-150);
     --ambar-color-muted-text: var(--ambar-neutral-300);
-    --ambar-color-primary: var(--ambar-neutral-150);
+    --ambar-color-primary: var(--ambar-amber-400);
     --ambar-color-primary-text: var(--ambar-neutral-1000);
-    --ambar-color-primary-hover: var(--ambar-neutral-0);
+    --ambar-color-primary-hover: var(--ambar-amber-300);
     --ambar-color-primary-hover-text: var(--ambar-neutral-1000);
+    --ambar-color-primary-active: var(--ambar-amber-500);
+    --ambar-color-primary-active-text: var(--ambar-neutral-1000);
+    --ambar-color-primary-border: var(--ambar-amber-400);
     --ambar-color-selection: var(--ambar-neutral-700);
     --ambar-color-selection-text: var(--ambar-neutral-100);
     --ambar-color-focus: var(--ambar-amber-400);
@@ -243,13 +249,16 @@
     --ambar-color-border-control-hover: var(--ambar-neutral-600);
     --ambar-color-text: var(--ambar-neutral-950);
     --ambar-color-muted-text: var(--ambar-neutral-600);
-    --ambar-color-primary: var(--ambar-neutral-950);
-    --ambar-color-primary-text: var(--ambar-neutral-0);
-    --ambar-color-primary-hover: var(--ambar-neutral-800);
-    --ambar-color-primary-hover-text: var(--ambar-neutral-0);
+    --ambar-color-primary: var(--ambar-amber-400);
+    --ambar-color-primary-text: var(--ambar-neutral-1000);
+    --ambar-color-primary-hover: var(--ambar-amber-500);
+    --ambar-color-primary-hover-text: var(--ambar-neutral-1000);
+    --ambar-color-primary-active: var(--ambar-amber-600);
+    --ambar-color-primary-active-text: var(--ambar-neutral-1000);
     --ambar-color-selection: var(--ambar-neutral-250);
     --ambar-color-selection-text: var(--ambar-neutral-950);
-    /* Darker amber: #f2c94c on white is under 3:1, so it cannot mark focus here. */
+    /* The lighter amber fill is under 3:1 on white, so edges and focus use a darker amber that reaches 3:1. */
+    --ambar-color-primary-border: var(--ambar-amber-700);
     --ambar-color-focus: var(--ambar-amber-700);
     --ambar-color-danger: var(--ambar-red-700);
     --ambar-color-danger-hover: var(--ambar-red-800);

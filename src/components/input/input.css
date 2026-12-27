@@ -41,6 +41,7 @@
     font-size: var(--ambar-input-font-size);
     font-weight: var(--ambar-input-font-weight);
     line-height: var(--ambar-input-line-height);
+    -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--ambar-input-transition-duration) var(--ambar-input-transition-easing),
       border-color var(--ambar-input-transition-duration) var(--ambar-input-transition-easing);
@@ -49,8 +50,17 @@
     color: var(--ambar-input-placeholder-color);
     opacity: 1;
   }
-  .ambar-input:hover:not(:disabled):not(:focus),
-  .ambar-input[data-hover]:not(:disabled) {
+  .ambar-input:where([data-hover]:not(:disabled)) {
+    background: var(--ambar-input-bg-hover);
+    border-color: var(--ambar-input-border-color-hover);
+  }
+  @media (hover: hover) {
+    .ambar-input:where(:hover:not(:disabled):not(:focus)) {
+      background: var(--ambar-input-bg-hover);
+      border-color: var(--ambar-input-border-color-hover);
+    }
+  }
+  .ambar-input:where(:active:not(:disabled)) {
     background: var(--ambar-input-bg-hover);
     border-color: var(--ambar-input-border-color-hover);
   }

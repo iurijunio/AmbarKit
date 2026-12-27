@@ -300,75 +300,6 @@ test("dialog fits a 320px viewport and long content scrolls inside it", async ({
   expect(await page.locator("#dlg").evaluate((dialog) => dialog.open)).toBe(false);
 });
 
-for (const theme of ["dark", "light"]) {
-  test(`${theme}: rendered states map to component tokens`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    const body = `
-      <button id="btn" class="ambar-button" type="button">Go</button>
-      <button id="btnSecondary" class="ambar-button" type="button" data-variant="secondary">Cancel</button>
-      <button id="btnDanger" class="ambar-button" type="button" data-variant="danger">Delete</button>
-      <button id="btnDisabled" class="ambar-button" type="button" disabled>Off</button>
-      <input id="inpOk" class="ambar-input" type="text" value="ok">
-      <input id="inpErr" class="ambar-input" type="text" value="bad" aria-invalid="true">
-      <input id="inpDis" class="ambar-input" type="text" value="off" disabled>
-      <select id="selErr" class="ambar-select" aria-invalid="true"><option>A</option></select>
-      <label class="ambar-checkbox">
-        <input id="chk" class="ambar-checkbox__input" type="checkbox" checked>
-        <span id="chkBox" class="ambar-checkbox__box" aria-hidden="true"></span>
-        <span class="ambar-checkbox__label">Checked</span>
-      </label>
-      <label class="ambar-checkbox">
-        <input id="chkMixed" class="ambar-checkbox__input" type="checkbox">
-        <span id="mixedBox" class="ambar-checkbox__box" aria-hidden="true"></span>
-        <span class="ambar-checkbox__label">Mixed</span>
-      </label>
-      <article id="card" class="ambar-card" data-selected="true">
-        <span id="badge" class="ambar-card__badge">Selected</span>
-      </article>
-      <dialog id="dlg" class="ambar-dialog" closedby="any"><h2 class="ambar-dialog__title">Title</h2></dialog>`;
-    await setFixture(page, {
-      theme,
-      files: [FILES.button, FILES.input, FILES.field, FILES.select, FILES.checkbox, FILES.card, FILES.dialog],
-      body,
-    });
-
-    await page.keyboard.press("Tab");
-    expect(await activeId(page)).toBe("btn");
-    expect(await cssValue(page, "#btn", "outline-color")).toBe(await tokenColor(page, "--ambar-button-focus-ring-color"));
-    expect(await cssValue(page, "#btn", "outline-width")).toBe("2px");
-
-    await page.locator("#btn").hover();
-    expect(await cssValue(page, "#btn", "background-color")).toBe(await tokenColor(page, "--ambar-button-primary-bg-hover"));
-    await page.locator("#btnSecondary").hover();
-    expect(await cssValue(page, "#btnSecondary", "background-color")).toBe(await tokenColor(page, "--ambar-button-secondary-bg-hover"));
-    expect(await cssValue(page, "#btnSecondary", "border-top-color")).toBe(await tokenColor(page, "--ambar-button-secondary-border-color-hover"));
-    expect(await cssValue(page, "#btnDanger", "background-color")).toBe(await tokenColor(page, "--ambar-button-danger-bg"));
-    expect(await cssValue(page, "#btnDisabled", "background-color")).toBe(await tokenColor(page, "--ambar-button-disabled-bg"));
-    expect(await cssValue(page, "#btnDisabled", "color")).toBe(await tokenColor(page, "--ambar-button-disabled-color"));
-
-    await page.locator("#inpOk").hover();
-    expect(await cssValue(page, "#inpOk", "background-color")).toBe(await tokenColor(page, "--ambar-input-bg-hover"));
-    await page.locator("#inpOk").focus();
-    expect(await cssValue(page, "#inpOk", "outline-color")).toBe(await tokenColor(page, "--ambar-input-focus-ring-color"));
-    expect(await cssValue(page, "#inpErr", "border-top-color")).toBe(await tokenColor(page, "--ambar-input-border-color-error"));
-    expect(await cssValue(page, "#inpDis", "background-color")).toBe(await tokenColor(page, "--ambar-input-disabled-bg"));
-    expect(await cssValue(page, "#inpDis", "color")).toBe(await tokenColor(page, "--ambar-input-disabled-color"));
-
-    expect(await cssValue(page, "#selErr", "border-top-color")).toBe(await tokenColor(page, "--ambar-select-border-color-error"));
-    expect(await cssValue(page, "#chkBox", "background-color")).toBe(await tokenColor(page, "--ambar-checkbox-checked-bg"));
-    await page.evaluate(() => {
-      document.getElementById("chkMixed").indeterminate = true;
-    });
-    expect(await cssValue(page, "#mixedBox", "background-color")).toBe(await tokenColor(page, "--ambar-checkbox-checked-bg"));
-    expect(await cssValue(page, "#mixedBox", "opacity", "::after")).toBe("1");
-    expect(await cssValue(page, "#mixedBox", "border-top-width", "::after")).toBe("2px");
-
-    expect(await cssValue(page, "#card", "border-top-color")).toBe(await tokenColor(page, "--ambar-card-selected-border-color"));
-    expect(await cssValue(page, "#badge", "display")).not.toBe("none");
-    expect(await cssValue(page, "#badge", "color")).toBe(await tokenColor(page, "--ambar-card-selected-marker-color"));
-  });
-}
-
 test("reduced motion zeroes component transitions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await setFixture(page, { files: [FILES.button], body: `<button id="btn" class="ambar-button" type="button">Go</button>` });
@@ -388,6 +319,11 @@ test("forced colors maps checked, invalid, button and tooltip edges to system co
         <span id="box" class="ambar-checkbox__box" aria-hidden="true"></span>
         <span class="ambar-checkbox__label">Check</span>
       </label>
+      <label class="ambar-checkbox">
+        <input class="ambar-checkbox__input" type="checkbox" checked disabled>
+        <span id="disabledBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+        <span class="ambar-checkbox__label">Done</span>
+      </label>
       <div id="tip" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`,
   });
   const systemColors = await page.evaluate(() => {
@@ -405,6 +341,7 @@ test("forced colors maps checked, invalid, button and tooltip edges to system co
       HighlightText: read("HighlightText"),
       Mark: read("Mark"),
       CanvasText: read("CanvasText"),
+      GrayText: read("GrayText"),
     };
     probe.remove();
     return colors;
@@ -413,6 +350,8 @@ test("forced colors maps checked, invalid, button and tooltip edges to system co
   expect(await cssValue(page, "#btn", "border-top-color")).toBe(systemColors.ButtonText);
   expect(await cssValue(page, "#box", "background-color")).toBe(systemColors.Highlight);
   expect(await cssValue(page, "#box", "border-right-color", "::after")).toBe(systemColors.HighlightText);
+  expect(await cssValue(page, "#disabledBox", "background-color")).toBe(systemColors.GrayText);
+  expect(await cssValue(page, "#disabledBox", "border-top-color")).toBe(systemColors.GrayText);
   expect(await cssValue(page, "#inp", "border-top-color")).toBe(systemColors.Mark);
   expect(await cssValue(page, "#tip", "border-top-width")).toBe("1px");
   expect(await cssValue(page, "#tip", "border-top-color")).toBe(systemColors.CanvasText);

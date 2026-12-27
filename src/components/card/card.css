@@ -24,9 +24,12 @@
     --ambar-card-hover-color: var(--ambar-color-hover-text);
     --ambar-card-hover-border-color: var(--ambar-color-border-control-hover);
     --ambar-card-selected-border-width: var(--ambar-border-width-surface);
-    --ambar-card-selected-border-color: var(--ambar-color-border-control-hover);
+    --ambar-card-selected-border-color: var(--ambar-color-primary-border);
     --ambar-card-selected-marker-bg: var(--ambar-color-muted);
     --ambar-card-selected-marker-color: var(--ambar-color-text);
+    --ambar-card-selected-marker-border-width: var(--ambar-border-width-control);
+    --ambar-card-selected-marker-border-color: var(--ambar-color-border-control);
+    --ambar-card-selected-marker-mark-color: var(--ambar-color-primary-border);
     --ambar-card-selected-marker-size: var(--ambar-text-caption-size);
     --ambar-card-selected-marker-weight: var(--ambar-text-caption-weight);
     --ambar-card-selected-marker-gap: var(--ambar-spacing-2xs);
@@ -52,6 +55,7 @@
     background: var(--ambar-card-bg);
     color: var(--ambar-card-color);
     box-shadow: var(--ambar-card-shadow);
+    -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--ambar-card-transition-duration) var(--ambar-card-transition-easing),
       color var(--ambar-card-transition-duration) var(--ambar-card-transition-easing),
@@ -93,6 +97,7 @@
     gap: var(--ambar-card-selected-marker-gap);
     flex: none;
     padding: var(--ambar-card-selected-marker-padding-y) var(--ambar-card-selected-marker-padding-x);
+    border: var(--ambar-card-selected-marker-border-width) solid var(--ambar-card-selected-marker-border-color);
     border-radius: var(--ambar-card-selected-marker-radius);
     background: var(--ambar-card-selected-marker-bg);
     color: var(--ambar-card-selected-marker-color);
@@ -104,12 +109,13 @@
   .ambar-card__badge svg {
     width: var(--ambar-card-selected-marker-size);
     height: var(--ambar-card-selected-marker-size);
+    color: var(--ambar-card-selected-marker-mark-color);
   }
   .ambar-card[data-interactive="true"] {
     cursor: pointer;
     text-decoration: none;
   }
-  .ambar-card[data-interactive="true"]:is(:hover, [data-hover]) {
+  .ambar-card[data-interactive="true"]:is([data-hover], :active) {
     background: var(--ambar-card-hover-bg);
     border-color: var(--ambar-card-hover-border-color);
     color: var(--ambar-card-hover-color);
@@ -122,6 +128,19 @@
   .ambar-card[data-selected="true"] {
     border-width: var(--ambar-card-selected-border-width);
     border-color: var(--ambar-card-selected-border-color);
+  }
+  .ambar-card[data-interactive="true"][data-selected="true"]:is([data-hover], :active) {
+    border-color: var(--ambar-card-selected-border-color);
+  }
+  @media (hover: hover) {
+    .ambar-card[data-interactive="true"]:hover {
+      background: var(--ambar-card-hover-bg);
+      border-color: var(--ambar-card-hover-border-color);
+      color: var(--ambar-card-hover-color);
+    }
+    .ambar-card[data-interactive="true"][data-selected="true"]:hover {
+      border-color: var(--ambar-card-selected-border-color);
+    }
   }
   .ambar-card:not([data-selected="true"]) .ambar-card__badge {
     display: none;
