@@ -7,8 +7,8 @@ import eyeIcon from "lucide-static/icons/eye.svg?raw";
 import eyeOffIcon from "lucide-static/icons/eye-off.svg?raw";
 
 export default {
-  group: "Controls",
-  order: 50,
+  group: "Forms",
+  order: 60,
   title: "Input",
   summary: "Native text-like inputs with default, hover, focus, invalid and disabled states, plus icon and action groups.",
   content: `

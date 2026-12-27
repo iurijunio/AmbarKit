@@ -1,7 +1,7 @@
 import { tokenTable } from "../tokens.js";
 
 export default {
-  group: "Controls",
+  group: "Forms",
   order: 70,
   title: "Select",
   summary: "Native select with an optional base-select picker enhancement inside @supports.",

@@ -8,7 +8,7 @@ const closeButton = `<button class="ambar-button ambar-toast__close" type="butto
 
 export default {
   group: "Feedback",
-  order: 170,
+  order: 140,
   title: "Toast",
   summary: "Stacked notices with polite or assertive announcements, paused timers and modal dialog support.",
   content: `

@@ -58,6 +58,9 @@
     cursor: pointer;
     z-index: 1;
   }
+  .ambar-checkbox__input:disabled {
+    cursor: not-allowed;
+  }
   .ambar-checkbox__box {
     box-sizing: border-box;
     flex: none;
@@ -143,6 +146,8 @@
     cursor: not-allowed;
   }
   .ambar-checkbox__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--ambar-checkbox-label-color);
     font-size: var(--ambar-checkbox-label-size);
     font-weight: var(--ambar-checkbox-label-weight);

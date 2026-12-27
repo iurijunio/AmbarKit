@@ -3,8 +3,8 @@ import { icon, iconCode } from "../icon.js";
 import xIcon from "lucide-static/icons/x.svg?raw";
 
 export default {
-  group: "Surfaces",
-  order: 100,
+  group: "Overlays",
+  order: 110,
   title: "Dialog",
   summary: "Native dialog with command triggers, a header close icon button, backdrop dismissal and a JS fallback.",
   content: `

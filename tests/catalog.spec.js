@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { ALL_ROUTES, CATALOG_PAGES, COMPONENT_ROUTES, STATE_COUNTS, TITLES, componentNames } from "./catalog-helpers.js";
+import { CATEGORIES } from "../catalog/categories.js";
 
 const componentOf = (hash) => (hash.startsWith("#/components/") ? hash.split("/").pop() : null);
 const url = (theme, hash) => `/?theme=${theme}${hash}`;
@@ -90,8 +91,9 @@ test("overview derives the directory from pages and shows install, import and to
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(url("dark", "#/"));
   await expect(page.locator(".page-kicker")).toHaveCount(0);
-  await expect(page.locator(".directory-card")).toHaveCount(componentNames.length);
-  await expect(page.locator(".directory-card").first()).toHaveAttribute("href", "#/components/button");
+  await expect(page.locator(".directory-card")).toHaveCount(CATALOG_PAGES.length - 1);
+  await expect(page.locator(".directory-card").first()).toHaveAttribute("href", "#/foundations/type");
+  expect(await page.locator(".directory-heading").allTextContents()).toEqual(CATEGORIES);
   await expect(page.locator("[data-token-layer]")).toHaveCount(3);
   await expect(page.locator(".snippet")).toHaveCount(3);
   await expect(page.locator(".copy-status")).toHaveCount(3);
@@ -145,19 +147,17 @@ test("dialog and tooltip demos keep their accessible hooks", async ({ page }) =>
   await expect(page.locator("#demo-delete[data-tooltip]")).toHaveCount(1);
 });
 
-test("theme controls update URL, nested scope, color swatches and component token values", async ({ page }) => {
+test("theme switch keeps URL, nested scope, color swatches and token values in sync", async ({ page }) => {
   await page.goto("/?variant=block&theme=light#/foundations/themes");
   const html = page.locator("html");
+  const themeSwitch = page.locator("#theme-toggle");
   await expect(html).toHaveAttribute("data-theme", "light");
-  await expect(page.locator('[data-theme-option]')).toHaveCount(2);
-  await expect(page.locator(".switch-btn")).toHaveCount(0);
-  for (const button of await page.locator("[data-theme-option]").all()) {
-    await expect(button).toHaveClass(/\bambar-button\b/);
-    await expect(button).toHaveAttribute("data-size", "sm");
-    await expect(button).not.toHaveAttribute("data-variant", "primary");
-  }
-  await expect(page.locator('[data-theme-option="light"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator('[data-theme-option="dark"]')).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".theme-switch")).toHaveCount(1);
+  await expect(themeSwitch).toHaveAttribute("type", "checkbox");
+  await expect(themeSwitch).toHaveAttribute("role", "switch");
+  await expect(themeSwitch).toHaveAttribute("aria-label", "Dark theme");
+  await expect(themeSwitch).not.toBeChecked();
+  await expect(page.locator(".theme-switch .ambar-icon")).toHaveCount(2);
   await expect(page.locator("#nested-scope")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("#nested-note")).toHaveText("Dark scope inside a light page.");
   const firstUrl = new URL(page.url());
@@ -165,10 +165,9 @@ test("theme controls update URL, nested scope, color swatches and component toke
   expect(firstUrl.searchParams.get("theme")).toBe("light");
   expect(firstUrl.hash).toBe("#/foundations/themes");
 
-  await page.locator('[data-theme-option="dark"]').click();
+  await themeSwitch.click();
+  await expect(themeSwitch).toBeChecked();
   await expect(html).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator('[data-theme-option="dark"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator('[data-theme-option="light"]')).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#nested-scope")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("#nested-note")).toHaveText("Light scope inside a dark page.");
   await expect(page.locator("h1")).toHaveText("Themes");
@@ -178,6 +177,7 @@ test("theme controls update URL, nested scope, color swatches and component toke
 
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(themeSwitch).toBeChecked();
   await expect(page.locator("#nested-scope")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("h1")).toHaveText("Themes");
 
@@ -192,7 +192,8 @@ test("theme controls update URL, nested scope, color swatches and component toke
     return `#${channels.join("")}`;
   });
   expect(lightBg).toBe(match);
-  await page.locator('[data-theme-option="dark"]').click();
+  await themeSwitch.click();
+  await expect(themeSwitch).toBeChecked();
   const darkBg = await swatchHex("--ambar-color-bg");
   expect(darkBg).not.toBe(lightBg);
   expect(await page.locator('[data-color-token]').count()).toBe(16);
@@ -201,10 +202,83 @@ test("theme controls update URL, nested scope, color swatches and component toke
   const secondaryBg = page.locator('[data-token-value="--ambar-button-secondary-bg"]');
   const darkValue = await secondaryBg.textContent();
   expect(darkValue).not.toBe("");
-  await page.locator('[data-theme-option="light"]').click();
+  await themeSwitch.click();
+  await expect(themeSwitch).not.toBeChecked();
   const lightValue = await secondaryBg.textContent();
   expect(lightValue).not.toBe(darkValue);
   await expect(page.locator('[aria-current="page"]')).toHaveAttribute("href", "#/components/button");
+  await expect(page.locator("#theme-toggle")).toHaveAttribute("aria-label", "Dark theme");
+
+  await page.evaluate(() => {
+    location.hash = "#/components/card";
+  });
+  await expect(page.locator("h1")).toHaveText("Card");
+  await expect(themeSwitch).not.toBeChecked();
+  await themeSwitch.click();
+  await expect(themeSwitch).toBeChecked();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.goBack();
+  await expect(page.locator("h1")).toHaveText("Button");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(themeSwitch).not.toBeChecked();
+  await page.goForward();
+  await expect(page.locator("h1")).toHaveText("Card");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(themeSwitch).toBeChecked();
+});
+
+test("static HTML applies theme, checked and icons before main.js runs", async ({ page }) => {
+  await page.route(/\/main\.js(?:\?.*)?$/, (route) => route.abort());
+  for (const [theme, query] of [["dark", ""], ["light", "?theme=light"]]) {
+    await page.goto(`/${query}#/`);
+    const state = await page.evaluate(() => ({
+      dataTheme: document.documentElement.dataset.theme,
+      checked: document.getElementById("theme-toggle").checked,
+      switchIcons: [...document.querySelectorAll(".theme-switch .ambar-icon")].map((icon) => icon.getAttribute("aria-hidden")),
+      menuIcons: [...document.querySelectorAll("#menu-toggle .ambar-icon")].map((icon) => icon.getAttribute("aria-hidden")),
+      closeIcons: [...document.querySelectorAll("#menu-close .ambar-icon")].map((icon) => icon.getAttribute("aria-hidden")),
+    }));
+    expect(state.dataTheme, `${theme} data-theme`).toBe(theme);
+    expect(state.checked, `${theme} checked`).toBe(theme === "dark");
+    expect(state.switchIcons, `${theme} theme icons`).toEqual(["true", "true"]);
+    expect(state.menuIcons, `${theme} menu icon`).toEqual(["true"]);
+    expect(state.closeIcons, `${theme} close icon`).toEqual(["true"]);
+  }
+});
+
+test("theme switch starts in its final position without animating on load", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__themeSwitchTransitions = 0;
+    window.addEventListener(
+      "transitionrun",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest(".theme-switch")) window.__themeSwitchTransitions += 1;
+      },
+      true,
+    );
+  });
+  for (const theme of ["dark", "light"]) {
+    await page.goto(url(theme, "#/"));
+    await page.locator("h1").waitFor();
+    const read = () =>
+      page.evaluate(() => {
+        const thumb = document.querySelector(".theme-switch .ambar-switch__thumb").getBoundingClientRect();
+        const track = document.querySelector(".theme-switch .ambar-switch__track").getBoundingClientRect();
+        return {
+          checked: document.getElementById("theme-toggle").checked,
+          offset: Math.round(thumb.left - track.left),
+          transitions: window.__themeSwitchTransitions,
+        };
+      });
+    const first = await read();
+    await page.waitForTimeout(160);
+    const settled = await read();
+    expect(first.checked, `${theme} checked state`).toBe(theme === "dark");
+    expect(first.offset, `${theme} thumb position on load`).toBe(theme === "dark" ? 22 : 2);
+    expect(settled.offset, `${theme} thumb does not move after load`).toBe(first.offset);
+    expect(first.transitions, `${theme} no load transition`).toBe(0);
+    expect(settled.transitions, `${theme} no late transition`).toBe(0);
+  }
 });
 
 test("copy button reports success and writes the snippet text", async ({ page }) => {

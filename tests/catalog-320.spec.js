@@ -48,7 +48,6 @@ test("coarse catalog button rows keep at least the 10px touch gap", async ({ bro
       };
       return {
         topbarControls: gapOf(".topbar-controls"),
-        themeGroup: gapOf(".theme-group"),
         previewStage: gapOf(".preview-stage"),
         stateSamples: gapOf(".state-samples"),
         snippetActions: gapOf(".snippet-actions"),
@@ -70,23 +69,39 @@ test("coarse pointers keep 44px button hit areas and 40px menu items", async ({ 
     await page.goto("/?theme=dark#/");
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     await page.locator("#menu-toggle").click();
-    for (const selector of ["#menu-toggle", '[data-theme-option="dark"]', '[data-theme-option="light"]']) {
-      const target = await page.locator(selector).evaluate((element) => ({
-        height: element.getBoundingClientRect().height,
-        hit: parseFloat(getComputedStyle(element, "::after").height),
-      }));
-      expect(target.height, `${selector} visual height`).toBe(32);
-      expect(target.hit, `${selector} hit height`).toBeGreaterThanOrEqual(44);
-    }
-    const link = await page.locator('#catalog-nav a[href="#/"]').boundingBox();
-    expect(link?.height, "navigation link").toBe(40);
+    const menuTarget = await page.locator("#menu-toggle").evaluate((element) => ({
+      height: element.getBoundingClientRect().height,
+      hit: parseFloat(getComputedStyle(element, "::after").height),
+    }));
+    expect(menuTarget.height, "menu button visual height").toBe(32);
+    expect(menuTarget.hit, "menu button hit height").toBeGreaterThanOrEqual(44);
+    const themeTarget = await page.locator(".theme-switch").evaluate((element) => ({
+      height: element.getBoundingClientRect().height,
+      hit: parseFloat(getComputedStyle(element, "::after").height),
+    }));
+    expect(themeTarget.height, "theme switch hit height").toBeGreaterThanOrEqual(44);
+    expect(themeTarget.hit, "theme switch target height").toBeGreaterThanOrEqual(44);
+    const link = await page.locator('#catalog-nav .nav-link[href="#/"]').boundingBox();
+    expect(link?.height, "overview link matches a category row").toBe(44);
     const spacing = await page.evaluate(() => ({
       navGap: parseFloat(getComputedStyle(document.getElementById("catalog-nav").querySelector(".nav")).rowGap),
       groupGap: parseFloat(getComputedStyle(document.querySelector(".nav-group")).marginTop),
       pageGap: parseFloat(getComputedStyle(document.querySelector(".page")).rowGap),
       sectionGap: parseFloat(getComputedStyle(document.querySelector(".page-section")).rowGap),
     }));
-    expect(spacing).toEqual({ navGap: 4, groupGap: 12, pageGap: 28, sectionGap: 10 });
+    expect(spacing).toEqual({ navGap: 4, groupGap: 0, pageGap: 28, sectionGap: 10 });
+    await page.locator('#catalog-nav details[data-category="Forms"] > summary').tap();
+    const openGroup = await page.evaluate(() => {
+      const group = document.querySelector('#catalog-nav details[data-category="Forms"]');
+      return {
+        openGap: parseFloat(getComputedStyle(group).marginBottom),
+        summaryHeight: group.querySelector("summary").getBoundingClientRect().height,
+      };
+    });
+    expect(openGroup.openGap).toBeGreaterThan(spacing.navGap);
+    expect(openGroup.summaryHeight).toBeGreaterThanOrEqual(44);
+    const item = await page.locator('#catalog-nav a[href="#/components/input"]').boundingBox();
+    expect(item?.height, "touch item").toBe(40);
   } finally {
     await context.close();
   }

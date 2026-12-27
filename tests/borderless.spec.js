@@ -77,6 +77,16 @@ const REST_BODY = `
     <span id="chkBoxChecked" class="ambar-checkbox__box" aria-hidden="true"></span>
     <span class="ambar-checkbox__label">Checked</span>
   </label>
+  <label class="ambar-switch">
+    <input class="ambar-switch__input" type="checkbox" role="switch">
+    <span id="swTrack" class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
+    <span class="ambar-switch__label">Off</span>
+  </label>
+  <label class="ambar-switch">
+    <input class="ambar-switch__input" type="checkbox" role="switch" checked>
+    <span id="swTrackChecked" class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
+    <span class="ambar-switch__label">On</span>
+  </label>
   <article id="card" class="ambar-card" tabindex="0">Card</article>
   <dialog id="dlg" class="ambar-dialog" open>Dialog</dialog>
   <div id="tip" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`;
@@ -112,6 +122,8 @@ for (const theme of ["dark", "light"]) {
       "#btnDanger",
       "#btnDisabled",
       "#chkBoxChecked",
+      "#swTrack",
+      "#swTrackChecked",
       "#card",
       "#dlg",
       "#tip",
@@ -150,6 +162,20 @@ for (const theme of ["dark", "light"]) {
         <span id="chkErr" class="ambar-checkbox__box" aria-hidden="true"></span>
         <span class="ambar-checkbox__label">Invalid</span>
       </label>
+      <label class="ambar-switch" data-focus>
+        <input class="ambar-switch__input" type="checkbox" role="switch">
+        <span id="swFocusOff" class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
+        <span class="ambar-switch__label">Off</span>
+      </label>
+      <label class="ambar-switch" data-focus>
+        <input class="ambar-switch__input" type="checkbox" role="switch" checked>
+        <span id="swFocusOn" class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
+        <span class="ambar-switch__label">On</span>
+      </label>
+      <label class="ambar-switch" data-focus>
+        <input class="ambar-switch__input" type="checkbox" role="switch" checked aria-label="Icon switch">
+        <span id="swFocusIcon" class="ambar-switch__track" aria-hidden="true"><svg class="ambar-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg><svg class="ambar-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg><span class="ambar-switch__thumb"></span></span>
+      </label>
       <a id="card" class="ambar-card" data-interactive="true" data-selected="true" data-focus href="#/components/card">Selected card</a>`;
     await setFixture(page, { theme, body });
     const regularFocus = await tokenColor(page, "--ambar-focus-ring-color");
@@ -161,6 +187,9 @@ for (const theme of ["dark", "light"]) {
       "#sel": regularFocus,
       "#chk": onPrimaryFocus,
       "#chkErr": regularFocus,
+      "#swFocusOff": regularFocus,
+      "#swFocusOn": onPrimaryFocus,
+      "#swFocusIcon": regularFocus,
       "#card": regularFocus,
     };
     for (const selector of Object.keys(focusBySelector)) {
@@ -194,6 +223,8 @@ for (const theme of ["dark", "light"]) {
     expect(await cssValue(page, "#chkBoxChecked", "border-top-color"), "checked checkbox has no grey line in contrast").toBe(
       await tokenColor(page, "--ambar-transparent"),
     );
+    expect(await cssValue(page, "#swTrack", "box-shadow"), "switch edge in contrast").toContain(expected);
+    expect(await cssValue(page, "#inp", "border-top-color")).toBe(expected);
   });
 }
 
@@ -222,6 +253,20 @@ for (const theme of ["dark", "light"]) {
         <span id="mixedBox" class="ambar-checkbox__box" aria-hidden="true"></span>
         <span class="ambar-checkbox__label">Mixed</span>
       </label>
+      <label class="ambar-switch" data-focus>
+        <input class="ambar-switch__input" type="checkbox" role="switch">
+        <span id="swUnchecked" class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
+        <span class="ambar-switch__label">Off</span>
+      </label>
+      <label class="ambar-switch" data-focus>
+        <input class="ambar-switch__input" type="checkbox" role="switch" checked>
+        <span id="swChecked" class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
+        <span class="ambar-switch__label">On</span>
+      </label>
+      <label class="ambar-switch" data-focus>
+        <input class="ambar-switch__input" type="checkbox" role="switch" checked aria-label="Icon switch">
+        <span id="swCheckedIcon" class="ambar-switch__track" aria-hidden="true"><svg class="ambar-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg><svg class="ambar-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg><span class="ambar-switch__thumb"></span></span>
+      </label>
       <a id="card" class="ambar-card" data-interactive="true" data-focus href="#/components/card">Card</a>`;
     await setFixture(page, { theme, body });
     await page.evaluate(() => {
@@ -232,10 +277,10 @@ for (const theme of ["dark", "light"]) {
     for (const id of ["primaryDefault", "primaryExplicit"]) {
       expect(await cssValue(page, `#${id}`, "outline-color"), `${id} on-primary focus`).toBe(onPrimary);
     }
-    for (const id of ["checkedBox", "mixedBox"]) {
+    for (const id of ["checkedBox", "mixedBox", "swChecked"]) {
       expect(await cssValue(page, `#${id}`, "outline-color"), `${id} on-primary focus`).toBe(onPrimary);
     }
-    for (const id of ["secondary", "ghost", "danger", "input", "select", "uncheckedBox", "card"]) {
+    for (const id of ["secondary", "ghost", "danger", "input", "select", "uncheckedBox", "swUnchecked", "swCheckedIcon", "card"]) {
       expect(await cssValue(page, `#${id}`, "outline-color"), `${id} regular focus`).toBe(regular);
     }
     await page.goto(`/?theme=${theme}#/components/button`);

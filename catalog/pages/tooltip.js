@@ -4,8 +4,8 @@ import infoIcon from "lucide-static/icons/info.svg?raw";
 import trashIcon from "lucide-static/icons/trash-2.svg?raw";
 
 export default {
-  group: "Surfaces",
-  order: 110,
+  group: "Overlays",
+  order: 120,
   title: "Tooltip",
   summary: "Hover and focus hints with native popover dismissal, a hover bridge and arrow placement.",
   content: `

@@ -8,7 +8,7 @@ import xIcon from "lucide-static/icons/x.svg?raw";
 
 export default {
   group: "Feedback",
-  order: 160,
+  order: 130,
   title: "Alert",
   summary: "Neutral message panel with icon, title, text, optional actions and an optional close button.",
   content: `

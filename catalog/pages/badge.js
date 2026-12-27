@@ -4,8 +4,8 @@ import checkIcon from "lucide-static/icons/check.svg?raw";
 import circleAlertIcon from "lucide-static/icons/circle-alert.svg?raw";
 
 export default {
-  group: "Feedback",
-  order: 150,
+  group: "Content",
+  order: 100,
   title: "Badge",
   summary: "Compact one-line status label with a neutral fill, optional icon and tabular numbers.",
   content: `

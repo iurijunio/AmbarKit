@@ -1,8 +1,8 @@
 import { tokenTable } from "../tokens.js";
 
 export default {
-  group: "Controls",
-  order: 60,
+  group: "Forms",
+  order: 50,
   title: "Field",
   summary: "Label, required marker, hint and error text wired to a control by id.",
   content: `

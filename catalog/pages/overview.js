@@ -1,25 +1,23 @@
+import { CATEGORIES } from "../categories.js";
+
 export default {
   group: "Overview",
   order: 0,
   title: "Overview",
   summary:
-    "Ambar is a flat UI kit built from semantic CSS tokens: soft fills, tight spacing, small radii and fifteen native-first components.",
+    "Ambar is a flat UI kit built from semantic CSS tokens: soft fills, tight spacing, small radii and native-first components.",
   content: ({ pages }) => {
     const foundations = pages.filter((page) => page.group === "Foundations");
-    const groups = ["Controls", "Surfaces", "Feedback"];
-    const components = pages.filter((page) => groups.includes(page.group));
-    const directory = groups
-      .map((group) => {
-        const items = components.filter((page) => page.group === group);
-        if (items.length === 0) return "";
-        return `<div class="directory-group"><h3 class="directory-heading">${group}</h3><div class="directory-grid">${items
-          .map(
-            (page) =>
-              `<a class="directory-card" href="#${page.route}"><span class="directory-title">${page.title}</span><span class="directory-summary">${page.summary}</span></a>`,
-          )
-          .join("")}</div></div>`;
-      })
-      .join("");
+    const directory = CATEGORIES.map((group) => {
+      const items = pages.filter((page) => page.group === group);
+      if (items.length === 0) return "";
+      return `<div class="directory-group"><h3 class="directory-heading">${group}</h3><div class="directory-grid">${items
+        .map(
+          (page) =>
+            `<a class="directory-card" href="#${page.route}"><span class="directory-title">${page.title}</span><span class="directory-summary">${page.summary}</span></a>`,
+        )
+        .join("")}</div></div>`;
+    }).join("");
 
     return `
       <div class="overview-grid">
@@ -52,7 +50,7 @@ npm install @lucide/vue</code></pre>
       </section>
 
       <section class="page-section" aria-labelledby="directory-title">
-        <header class="section-head"><h2 id="directory-title">Component directory</h2><p>Each component ships as its own CSS file and has a live preview, states, HTML and computed token values.</p></header>
+        <header class="section-head"><h2 id="directory-title">Directory</h2><p>Each component ships as its own CSS file and has a live preview, states, HTML and computed token values.</p></header>
         <div class="directory">${directory}</div>
       </section>`;
   },

@@ -6,17 +6,19 @@ import { highlight } from "../catalog/highlight.js";
 
 const pkg = JSON.parse(read("package.json"));
 
-test("side menu headings are muted and items use main text colour in both themes and at 320px", async ({ page }) => {
+test("side menu category rows are muted and items use main text colour in both themes and at 320px", async ({ page }) => {
   for (const theme of ["dark", "light"]) {
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`/?theme=${theme}#/`);
       if (width === 320) {
         await page.locator("#menu-toggle").click();
-        await expect(page.locator(".nav-heading").first()).toBeVisible();
+        await expect(page.locator(".nav-summary").first()).toBeVisible();
       }
+      const actions = page.locator('#catalog-nav details[data-category="Actions"]');
+      if (!(await actions.evaluate((node) => node.open))) await actions.locator(":scope > summary").click();
       const style = await page.evaluate(() => {
-        const heading = document.querySelector(".nav-heading");
+        const heading = document.querySelector(".nav-summary");
         const item = document.querySelector('#catalog-nav a[href="#/components/button"]');
         const current = document.querySelector('#catalog-nav [aria-current="page"]');
         const headingStyle = getComputedStyle(heading);
@@ -26,20 +28,29 @@ test("side menu headings are muted and items use main text colour in both themes
           background: getComputedStyle(document.body).backgroundColor,
           headingColor: headingStyle.color,
           headingSize: headingStyle.fontSize,
+          headingTransform: getComputedStyle(document.querySelector(".nav-summary__label")).textTransform,
           itemColor: itemStyle.color,
           itemSize: itemStyle.fontSize,
           itemWeight: itemStyle.fontWeight,
           currentColor: currentStyle.color,
           currentWeight: currentStyle.fontWeight,
           currentBackground: currentStyle.backgroundColor,
-          currentGroupSpacing: getComputedStyle(document.querySelector(".nav-group")).marginTop,
+          currentGroupSpacing: getComputedStyle(document.querySelector(".nav-group[open]")).marginBottom,
         };
       });
-      expect(style.headingColor, `${theme} ${width} heading != item`).not.toBe(style.itemColor);
-      expect(parseFloat(style.headingSize), `${theme} ${width} heading smaller`).toBeLessThan(parseFloat(style.itemSize));
+      if (width === 320) {
+        expect(style.headingColor, `${theme} ${width} phone heading uses main text`).toBe(style.itemColor);
+        expect(style.headingTransform, `${theme} ${width} phone heading not caps`).toBe("none");
+        expect(parseFloat(style.headingSize), `${theme} ${width} phone heading larger`).toBeGreaterThan(
+          parseFloat(style.itemSize),
+        );
+      } else {
+        expect(style.headingColor, `${theme} ${width} heading != item`).not.toBe(style.itemColor);
+        expect(parseFloat(style.headingSize), `${theme} ${width} heading smaller`).toBeLessThan(parseFloat(style.itemSize));
+      }
       expect(Number(style.currentWeight), `${theme} ${width} current stronger`).toBeGreaterThan(Number(style.itemWeight));
       expect(style.currentBackground, `${theme} ${width} current background`).not.toBe("rgba(0, 0, 0, 0)");
-      expect(parseFloat(style.currentGroupSpacing), `${theme} ${width} group spacing`).toBeGreaterThan(0);
+      expect(parseFloat(style.currentGroupSpacing), `${theme} ${width} open group spacing`).toBeGreaterThan(0);
       expect(contrast(style.headingColor, style.background), `${theme} ${width} heading contrast`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(style.itemColor, style.background), `${theme} ${width} item contrast`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(style.currentColor, style.currentBackground), `${theme} ${width} current contrast`).toBeGreaterThanOrEqual(4.5);
@@ -47,48 +58,65 @@ test("side menu headings are muted and items use main text colour in both themes
   }
 });
 
-test("forced colors keeps the pressed theme button and current nav item visibly distinct", async ({ page }) => {
+test("forced colors keeps the theme switch and current nav item visibly distinct", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   await page.goto("/?theme=dark#/");
   await expect(page.locator("h1")).toHaveText("Overview");
   await expect(page.locator('#catalog-nav [aria-current="page"]')).toHaveAttribute("href", "#/");
   expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true);
-  const result = await page.evaluate(() => {
-    const probe = document.createElement("span");
-    probe.style.display = "none";
-    document.body.append(probe);
-    const readColor = (value) => {
-      probe.style.color = value;
-      return getComputedStyle(probe).color;
-    };
-    const readBackground = (value) => {
-      probe.style.backgroundColor = value;
-      return getComputedStyle(probe).backgroundColor;
-    };
-    const activeTheme = getComputedStyle(document.querySelector('[data-theme-option="dark"]'));
-    const inactiveTheme = getComputedStyle(document.querySelector('[data-theme-option="light"]'));
-    const current = getComputedStyle(document.querySelector('#catalog-nav [aria-current="page"]'));
-    const other = getComputedStyle(document.querySelector('#catalog-nav a[href="#/components/button"]'));
-    const out = {
-      activeThemeBg: activeTheme.backgroundColor,
-      activeThemeColor: activeTheme.color,
-      inactiveThemeBg: inactiveTheme.backgroundColor,
-      currentOutlineStyle: current.outlineStyle,
-      currentOutlineColor: current.outlineColor,
-      otherOutlineStyle: other.outlineStyle,
-      highlight: readBackground("Highlight"),
-      highlightText: readColor("HighlightText"),
-      highlightOutline: readColor("Highlight"),
-    };
-    probe.remove();
-    return out;
-  });
-  expect(result.activeThemeBg).toBe(result.highlight);
-  expect(result.activeThemeColor).toBe(result.highlightText);
-  expect(result.activeThemeBg).not.toBe(result.inactiveThemeBg);
-  expect(result.currentOutlineStyle).toBe("solid");
-  expect(result.currentOutlineColor).toBe(result.highlightOutline);
-  expect(result.otherOutlineStyle).not.toBe("solid");
+  const read = () =>
+    page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.display = "none";
+      document.body.append(probe);
+      const readColor = (value) => {
+        probe.style.color = value;
+        return getComputedStyle(probe).color;
+      };
+      const readBackground = (value) => {
+        probe.style.backgroundColor = value;
+        return getComputedStyle(probe).backgroundColor;
+      };
+      const track = document.getElementById("theme-track");
+      const thumb = track.querySelector(".ambar-switch__thumb");
+      const icons = [...track.querySelectorAll(".ambar-icon")];
+      const current = getComputedStyle(document.querySelector('#catalog-nav [aria-current="page"]'));
+      const other = getComputedStyle(document.querySelector('#catalog-nav a[href="#/components/button"]'));
+      const out = {
+        checked: document.getElementById("theme-toggle").checked,
+        trackBg: getComputedStyle(track).backgroundColor,
+        thumbBg: getComputedStyle(thumb).backgroundColor,
+        thumbTransform: getComputedStyle(thumb).transform,
+        firstIcon: getComputedStyle(icons[0]).color,
+        secondIcon: getComputedStyle(icons[1]).color,
+        buttonFace: readBackground("ButtonFace"),
+        buttonText: readColor("ButtonText"),
+        currentOutlineStyle: current.outlineStyle,
+        currentOutlineColor: current.outlineColor,
+        otherOutlineStyle: other.outlineStyle,
+        highlightOutline: readColor("Highlight"),
+      };
+      probe.remove();
+      return out;
+    });
+  const dark = await read();
+  expect(dark.checked).toBe(true);
+  expect(dark.trackBg).toBe(dark.buttonFace);
+  expect(dark.thumbBg).toBe(dark.buttonText);
+  expect(dark.firstIcon).toBe(dark.buttonText);
+  expect(dark.secondIcon).toBe(dark.buttonFace);
+  expect(dark.thumbTransform).not.toBe("none");
+  expect(dark.currentOutlineStyle).toBe("solid");
+  expect(dark.currentOutlineColor).toBe(dark.highlightOutline);
+  expect(dark.otherOutlineStyle).not.toBe("solid");
+
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("#theme-toggle")).not.toBeChecked();
+  const light = await read();
+  expect(light.trackBg).toBe(light.buttonFace);
+  expect(light.firstIcon).toBe(light.buttonFace);
+  expect(light.secondIcon).toBe(light.buttonText);
+  expect(light.thumbTransform).toBe("none");
 });
 
 for (const hash of COMPONENT_ROUTES) {
@@ -99,7 +127,7 @@ for (const hash of COMPONENT_ROUTES) {
       const htmlText = document.querySelector('.snippet[data-label$="HTML example"] code').textContent;
       const preview = document.querySelector(".preview-stage").closest(".page-section");
       const markup = `${htmlText} ${preview ? preview.innerHTML : ""}`;
-      const used = [...new Set([...markup.matchAll(/\bambar-(button|input|field|select|checkbox|card|dialog|tooltip|spinner|skeleton|progress|badge|alert|toast|empty)\b/g)].map((match) => match[1]))].sort();
+      const used = [...new Set([...markup.matchAll(/\bambar-(button|input|field|select|checkbox|switch|card|dialog|tooltip|spinner|skeleton|progress|badge|alert|toast|empty)\b/g)].map((match) => match[1]))].sort();
       return { importText, used };
     });
     const specifiers = [...info.importText.matchAll(/@gemakit\/ambar\/([a-z0-9-]+\.(?:css|js))/g)].map((match) => `./${match[1]}`);

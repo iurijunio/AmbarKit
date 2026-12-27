@@ -1,0 +1,266 @@
+/* Switch: native checkbox switch with neutral off state, amber on state and optional track icons. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Switch tokens */
+    --ambar-switch-width: calc(var(--ambar-indicator-size) * 2 + var(--ambar-spacing-2xs));
+    --ambar-switch-height: calc(var(--ambar-indicator-size) + var(--ambar-border-width-strong));
+    --ambar-switch-padding: var(--ambar-border-width-strong);
+    --ambar-switch-radius: calc(var(--ambar-switch-height) / 2);
+    --ambar-switch-thumb-size: calc(var(--ambar-switch-height) - 2 * var(--ambar-switch-padding));
+    --ambar-switch-thumb-travel: calc(var(--ambar-switch-width) - 2 * var(--ambar-switch-padding) - var(--ambar-switch-thumb-size));
+    --ambar-switch-thumb-radius: calc(var(--ambar-switch-thumb-size) / 2);
+    --ambar-switch-icon-size: calc(var(--ambar-switch-thumb-size) - var(--ambar-spacing-2xs));
+    --ambar-switch-gap: var(--ambar-spacing-xs);
+    --ambar-switch-touch-target: var(--ambar-touch-target-min);
+    --ambar-switch-bg: var(--ambar-color-field);
+    --ambar-switch-bg-hover: var(--ambar-color-field-hover);
+    --ambar-switch-checked-bg: var(--ambar-color-primary);
+    --ambar-switch-checked-bg-hover: var(--ambar-color-primary-hover);
+    --ambar-switch-thumb-bg: var(--ambar-color-control);
+    --ambar-switch-thumb-checked-bg: var(--ambar-color-primary-text);
+    --ambar-switch-icon-bg: var(--ambar-color-field);
+    --ambar-switch-icon-bg-hover: var(--ambar-color-field-hover);
+    --ambar-switch-icon-thumb-bg: var(--ambar-color-control);
+    --ambar-switch-icon-color: var(--ambar-color-muted-text);
+    --ambar-switch-icon-active-color: var(--ambar-color-bg);
+    --ambar-switch-disabled-bg: var(--ambar-color-muted);
+    --ambar-switch-disabled-thumb-bg: var(--ambar-color-selection);
+    --ambar-switch-disabled-label-color: var(--ambar-color-muted-text);
+    --ambar-switch-label-color: var(--ambar-color-text);
+    --ambar-switch-label-size: var(--ambar-text-small-size);
+    --ambar-switch-label-weight: var(--ambar-text-body-weight);
+    --ambar-switch-label-line-height: var(--ambar-text-small-line-height);
+    --ambar-switch-error-line-width: var(--ambar-focus-ring-width);
+    --ambar-switch-error-line-color: var(--ambar-color-danger);
+    --ambar-switch-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-switch-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-switch-focus-ring-color-on-primary: var(--ambar-color-focus-on-primary);
+    --ambar-switch-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-switch-edge-width: var(--ambar-border-width-control);
+    --ambar-switch-edge-color: var(--ambar-color-control-edge);
+    --ambar-switch-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-switch-transition-easing: var(--ambar-motion-easing);
+  }
+
+  .ambar-switch {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ambar-switch-gap);
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ambar-switch:has(.ambar-switch__input:disabled) {
+    cursor: not-allowed;
+  }
+  .ambar-switch__input {
+    position: absolute;
+    top: calc(50% - var(--ambar-switch-height) / 2);
+    inset-inline-start: 0;
+    width: var(--ambar-switch-width);
+    height: var(--ambar-switch-height);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .ambar-switch__input:disabled {
+    cursor: not-allowed;
+  }
+  .ambar-switch__track {
+    position: relative;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--ambar-switch-width);
+    height: var(--ambar-switch-height);
+    border-radius: var(--ambar-switch-radius);
+    background: var(--ambar-switch-bg);
+    box-shadow: inset 0 0 0 var(--ambar-switch-edge-width) var(--ambar-switch-edge-color);
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition:
+      background-color var(--ambar-switch-transition-duration) var(--ambar-switch-transition-easing),
+      box-shadow var(--ambar-switch-transition-duration) var(--ambar-switch-transition-easing);
+  }
+  .ambar-switch__thumb {
+    position: absolute;
+    top: var(--ambar-switch-padding);
+    inset-inline-start: var(--ambar-switch-padding);
+    width: var(--ambar-switch-thumb-size);
+    height: var(--ambar-switch-thumb-size);
+    border-radius: var(--ambar-switch-thumb-radius);
+    background: var(--ambar-switch-thumb-bg);
+    pointer-events: none;
+    transition:
+      transform var(--ambar-switch-transition-duration) var(--ambar-switch-transition-easing),
+      background-color var(--ambar-switch-transition-duration) var(--ambar-switch-transition-easing);
+  }
+  .ambar-switch__track > .ambar-icon {
+    position: absolute;
+    top: calc((var(--ambar-switch-height) - var(--ambar-switch-icon-size)) / 2);
+    z-index: 1;
+    width: var(--ambar-switch-icon-size);
+    height: var(--ambar-switch-icon-size);
+    color: var(--ambar-switch-icon-color);
+    pointer-events: none;
+  }
+  .ambar-switch__track > .ambar-icon:first-of-type {
+    inset-inline-start: calc(var(--ambar-switch-padding) + (var(--ambar-switch-thumb-size) - var(--ambar-switch-icon-size)) / 2);
+    color: var(--ambar-switch-icon-active-color);
+  }
+  .ambar-switch__track > .ambar-icon:last-of-type {
+    inset-inline-end: calc(var(--ambar-switch-padding) + (var(--ambar-switch-thumb-size) - var(--ambar-switch-icon-size)) / 2);
+  }
+  .ambar-switch__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--ambar-switch-label-color);
+    font-size: var(--ambar-switch-label-size);
+    font-weight: var(--ambar-switch-label-weight);
+    line-height: var(--ambar-switch-label-line-height);
+  }
+  .ambar-switch__input:checked + .ambar-switch__track {
+    background: var(--ambar-switch-checked-bg);
+  }
+  .ambar-switch__input:checked + .ambar-switch__track .ambar-switch__thumb {
+    transform: translateX(var(--ambar-switch-thumb-travel));
+    background: var(--ambar-switch-thumb-checked-bg);
+  }
+  .ambar-switch__input:checked:dir(rtl) + .ambar-switch__track .ambar-switch__thumb {
+    transform: translateX(calc(-1 * var(--ambar-switch-thumb-travel)));
+  }
+  .ambar-switch__input:checked + .ambar-switch__track > .ambar-icon:first-of-type {
+    color: var(--ambar-switch-icon-color);
+  }
+  .ambar-switch__input:checked + .ambar-switch__track > .ambar-icon:last-of-type {
+    color: var(--ambar-switch-icon-active-color);
+  }
+  .ambar-switch__input + .ambar-switch__track:has(> .ambar-icon) {
+    background: var(--ambar-switch-icon-bg);
+  }
+  .ambar-switch__input + .ambar-switch__track:has(> .ambar-icon) .ambar-switch__thumb {
+    background: var(--ambar-switch-icon-thumb-bg);
+  }
+  .ambar-switch:where(:active, [data-hover]) .ambar-switch__input:where(:not(:disabled):not(:checked)) + .ambar-switch__track {
+    background: var(--ambar-switch-bg-hover);
+  }
+  .ambar-switch:where(:active, [data-hover]) .ambar-switch__input:where(:not(:disabled)):checked + .ambar-switch__track {
+    background: var(--ambar-switch-checked-bg-hover);
+  }
+  .ambar-switch:where(:active, [data-hover]) .ambar-switch__input:where(:not(:disabled)) + .ambar-switch__track:has(> .ambar-icon) {
+    background: var(--ambar-switch-icon-bg-hover);
+  }
+  @media (hover: hover) {
+    .ambar-switch:hover .ambar-switch__input:where(:not(:disabled):not(:checked)) + .ambar-switch__track {
+      background: var(--ambar-switch-bg-hover);
+    }
+    .ambar-switch:hover .ambar-switch__input:where(:not(:disabled)):checked + .ambar-switch__track {
+      background: var(--ambar-switch-checked-bg-hover);
+    }
+    .ambar-switch:hover .ambar-switch__input:where(:not(:disabled)) + .ambar-switch__track:has(> .ambar-icon) {
+      background: var(--ambar-switch-icon-bg-hover);
+    }
+  }
+  .ambar-switch__input:where(:user-invalid, [aria-invalid="true"]):not(:disabled) + .ambar-switch__track {
+    outline: var(--ambar-switch-error-line-width) solid var(--ambar-switch-error-line-color);
+    outline-offset: var(--ambar-switch-focus-ring-offset);
+  }
+  .ambar-switch__input:focus-visible + .ambar-switch__track,
+  .ambar-switch[data-focus] .ambar-switch__input + .ambar-switch__track {
+    outline: var(--ambar-switch-focus-ring-width) solid var(--ambar-switch-focus-ring-color);
+    outline-offset: var(--ambar-switch-focus-ring-offset);
+  }
+  .ambar-switch__input:checked:focus-visible + .ambar-switch__track:not(:has(> .ambar-icon)),
+  .ambar-switch[data-focus] .ambar-switch__input:checked + .ambar-switch__track:not(:has(> .ambar-icon)) {
+    outline-color: var(--ambar-switch-focus-ring-color-on-primary);
+  }
+  .ambar-switch__input:disabled + .ambar-switch__track {
+    background: var(--ambar-switch-disabled-bg);
+  }
+  .ambar-switch__input:disabled + .ambar-switch__track .ambar-switch__thumb {
+    background: var(--ambar-switch-disabled-thumb-bg);
+  }
+  .ambar-switch__input:disabled + .ambar-switch__track > .ambar-icon,
+  .ambar-switch__input:disabled + .ambar-switch__track > .ambar-icon:first-of-type,
+  .ambar-switch__input:disabled + .ambar-switch__track > .ambar-icon:last-of-type {
+    color: var(--ambar-switch-disabled-label-color);
+  }
+  .ambar-switch__input:disabled ~ .ambar-switch__label {
+    color: var(--ambar-switch-disabled-label-color);
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    .ambar-switch {
+      min-height: var(--ambar-switch-touch-target);
+      min-width: var(--ambar-switch-touch-target);
+    }
+    .ambar-switch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      inset-inline-start: 0;
+      width: var(--ambar-switch-touch-target);
+      height: var(--ambar-switch-touch-target);
+      transform: translateY(-50%);
+    }
+  }
+  @media (forced-colors: active) {
+    .ambar-switch__track,
+    .ambar-switch__input + .ambar-switch__track:has(> .ambar-icon) {
+      background: ButtonFace;
+      box-shadow: none;
+    }
+    .ambar-switch__thumb,
+    .ambar-switch__input + .ambar-switch__track:has(> .ambar-icon) .ambar-switch__thumb {
+      background: ButtonText;
+    }
+    .ambar-switch__track > .ambar-icon {
+      color: ButtonText;
+    }
+    .ambar-switch__track > .ambar-icon:first-of-type {
+      color: ButtonFace;
+    }
+    .ambar-switch__input:checked:not(:disabled) + .ambar-switch__track:not(:has(> .ambar-icon)) {
+      background: Highlight;
+    }
+    .ambar-switch__input:checked:not(:disabled) + .ambar-switch__track:not(:has(> .ambar-icon)) .ambar-switch__thumb {
+      background: HighlightText;
+    }
+    .ambar-switch__input:checked:not(:disabled) + .ambar-switch__track > .ambar-icon:first-of-type {
+      color: ButtonText;
+    }
+    .ambar-switch__input:checked:not(:disabled) + .ambar-switch__track > .ambar-icon:last-of-type {
+      color: ButtonFace;
+    }
+    .ambar-switch__input:where(:user-invalid, [aria-invalid="true"]):not(:disabled) + .ambar-switch__track {
+      outline-color: Mark;
+    }
+    .ambar-switch__input:focus-visible + .ambar-switch__track,
+    .ambar-switch[data-focus] .ambar-switch__input + .ambar-switch__track {
+      outline-color: Highlight;
+    }
+    .ambar-switch__input:checked:focus-visible + .ambar-switch__track:not(:has(> .ambar-icon)),
+    .ambar-switch[data-focus] .ambar-switch__input:checked + .ambar-switch__track:not(:has(> .ambar-icon)) {
+      outline-color: Highlight;
+    }
+    .ambar-switch__input:disabled + .ambar-switch__track {
+      background: GrayText;
+    }
+    .ambar-switch__input:disabled + .ambar-switch__track .ambar-switch__thumb {
+      background: Canvas;
+    }
+    .ambar-switch__input:disabled + .ambar-switch__track > .ambar-icon,
+    .ambar-switch__input:disabled + .ambar-switch__track > .ambar-icon:first-of-type,
+    .ambar-switch__input:disabled + .ambar-switch__track > .ambar-icon:last-of-type {
+      color: CanvasText;
+    }
+    .ambar-switch__input:disabled ~ .ambar-switch__label {
+      color: GrayText;
+    }
+  }
+}

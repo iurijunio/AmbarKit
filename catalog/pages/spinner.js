@@ -4,7 +4,7 @@ import saveIcon from "lucide-static/icons/save.svg?raw";
 
 export default {
   group: "Feedback",
-  order: 120,
+  order: 160,
   title: "Spinner",
   summary: "A currentColor ring with a moving arc, sized for buttons and standalone loading states.",
   content: `

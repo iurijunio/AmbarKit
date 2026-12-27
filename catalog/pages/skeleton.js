@@ -2,7 +2,7 @@ import { tokenTable } from "../tokens.js";
 
 export default {
   group: "Feedback",
-  order: 130,
+  order: 170,
   title: "Skeleton",
   summary: "Neutral text, block and circle placeholders with a quiet pulse; a card skeleton matches the loaded card.",
   content: `

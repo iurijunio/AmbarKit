@@ -11,15 +11,30 @@
   <header class="topbar">
     <a class="brand" href="#/" aria-label="Ambar catalog home">Ambar</a>
     <div class="topbar-controls">
-      <div class="theme-group" role="group" aria-label="Theme">
-        <button class="ambar-button" type="button" data-size="sm" data-variant="ghost" data-theme-option="dark" aria-pressed="true">Dark</button>
-        <button class="ambar-button" type="button" data-size="sm" data-variant="ghost" data-theme-option="light" aria-pressed="false">Light</button>
-      </div>
-      <button id="menu-toggle" class="ambar-button menu-toggle" type="button" data-size="sm" data-variant="ghost" aria-expanded="false" aria-controls="catalog-nav">Menu</button>
+      <label class="ambar-switch theme-switch">
+        <input id="theme-toggle" class="ambar-switch__input" type="checkbox" role="switch" aria-label="Dark theme" checked>
+        <span class="ambar-switch__track" id="theme-track" aria-hidden="true">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ambar-icon lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ambar-icon lucide lucide-moon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <span class="ambar-switch__thumb"></span>
+        </span>
+      </label>
+      <button id="menu-toggle" class="ambar-button menu-toggle" type="button" data-size="sm" data-variant="ghost" data-icon-only aria-label="Menu" aria-expanded="false" aria-controls="catalog-nav"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ambar-icon lucide lucide-menu"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
     </div>
   </header>
+  <script>
+    const theme = new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    document.getElementById("theme-toggle").checked = theme === "dark";
+  </script>
   <div class="shell">
-    <aside class="sidebar" id="catalog-nav" aria-label="Catalog navigation"></aside>
+    <aside class="sidebar" id="catalog-nav" aria-label="Catalog navigation">
+      <div class="menu-header">
+        <a class="brand menu-brand" href="#/" aria-label="Ambar catalog home">Ambar</a>
+        <button id="menu-close" class="ambar-button menu-close" type="button" data-size="sm" data-variant="ghost" data-icon-only aria-label="Close menu"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ambar-icon lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="menu-content" id="menu-content"></div>
+    </aside>
     <main class="content" id="main-content" tabindex="-1">
       <div id="page-content"></div>
       <footer class="footer">

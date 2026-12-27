@@ -2,7 +2,7 @@ import { tokenTable } from "../tokens.js";
 
 export default {
   group: "Feedback",
-  order: 140,
+  order: 150,
   title: "Progress",
   summary: "Native progress element with determinate value or indeterminate motion, amber fill and neutral track.",
   content: `

@@ -3,7 +3,7 @@ import { icon, iconCode } from "../icon.js";
 import checkIcon from "lucide-static/icons/check.svg?raw";
 
 export default {
-  group: "Surfaces",
+  group: "Content",
   order: 90,
   title: "Card",
   summary: "Default, selected and interactive surfaces with optional actions and a check badge.",

@@ -5,45 +5,62 @@ import { registerDialog } from "../src/components/dialog/dialog.js";
 import { toast } from "../src/components/toast/toast.js";
 import { refreshValues } from "./tokens.js";
 import { highlight } from "./highlight.js";
+import { icon } from "./icon.js";
+import { CATEGORIES, CATEGORY_DETAILS_NAME, OVERVIEW_GROUP, categoryPath } from "./categories.js";
+import chevronIcon from "lucide-static/icons/chevron-right.svg?raw";
 import "./catalog.css";
+import "./navigation.css";
 import "./snippets.css";
 
 registerTooltip();
 registerDialog();
 
 const PAGE_MODULES = import.meta.glob("./pages/*.js", { eager: true });
-const GROUP_ORDER = ["Overview", "Foundations", "Controls", "Surfaces", "Feedback"];
-const GROUP_PATH = { Foundations: "foundations", Controls: "components", Surfaces: "components", Feedback: "components" };
 const pages = Object.entries(PAGE_MODULES)
   .map(([file, module]) => {
     const id = file.split("/").pop().replace(/\.js$/, "");
     const page = module.default;
     if (!page?.title || !page?.content) throw new Error(`Invalid catalog page: ${file}`);
-    const route = page.group === "Overview" ? "/" : `/${GROUP_PATH[page.group] ?? "components"}/${id}`;
+    if (page.group !== OVERVIEW_GROUP && !CATEGORIES.includes(page.group)) {
+      throw new Error(`Unknown catalog category "${page.group}" in ${file}`);
+    }
+    const route = page.group === OVERVIEW_GROUP ? "/" : `/${categoryPath(page.group)}/${id}`;
     return { ...page, id, route };
   })
-  .sort(
-    (a, b) =>
-      GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) ||
-      a.order - b.order ||
-      a.title.localeCompare(b.title),
-  );
+  .sort((a, b) => {
+    const rank = (group) => (group === OVERVIEW_GROUP ? -1 : CATEGORIES.indexOf(group));
+    return rank(a.group) - rank(b.group) || a.order - b.order || a.title.localeCompare(b.title);
+  });
 const pagesByRoute = new Map(pages.map((page) => [page.route, page]));
 const overviewPage = pages.find((page) => page.group === "Overview") ?? pages[0];
 
 const root = document.documentElement;
 const nav = document.getElementById("catalog-nav");
+const navContent = document.getElementById("menu-content");
 const pageRoot = document.getElementById("page-content");
 const mainRegion = document.getElementById("main-content");
+const footer = document.querySelector(".footer");
 const menuButton = document.getElementById("menu-toggle");
+const menuClose = document.getElementById("menu-close");
 const topbar = document.querySelector(".topbar");
 const desktopQuery = window.matchMedia("(min-width: 961px)");
 const skipLink = document.querySelector(".skip-link");
-const themeButtons = [...document.querySelectorAll("[data-theme-option]")];
+const themeToggle = document.getElementById("theme-toggle");
 const state = {
   theme: new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark",
   menuOpen: false,
 };
+
+let themeAnimationTimer;
+function stopThemeAnimation() {
+  clearTimeout(themeAnimationTimer);
+  delete root.dataset.themeAnimating;
+}
+function animateThemeToggle() {
+  clearTimeout(themeAnimationTimer);
+  root.dataset.themeAnimating = "true";
+  themeAnimationTimer = setTimeout(() => delete root.dataset.themeAnimating, 160);
+}
 
 function syncUrl() {
   const url = new URL(location.href);
@@ -61,14 +78,12 @@ function updateNestedScopes() {
   }
 }
 
-function applyTheme() {
+function applyTheme({ sync = true } = {}) {
   root.dataset.theme = state.theme;
-  for (const button of themeButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.themeOption === state.theme));
-  }
+  if (themeToggle) themeToggle.checked = state.theme === "dark";
   updateNestedScopes();
   refreshValues(document);
-  syncUrl();
+  if (sync) syncUrl();
 }
 
 function updateTopbarHeight() {
@@ -77,38 +92,73 @@ function updateTopbarHeight() {
 
 function syncMenuState() {
   const locked = state.menuOpen && !desktopQuery.matches;
+  topbar.inert = locked;
   mainRegion.inert = locked;
+  footer.inert = locked;
   if (skipLink) skipLink.inert = locked;
+  nav.inert = !state.menuOpen && !desktopQuery.matches;
   root.style.overflowY = locked ? "hidden" : "";
 }
 
-function setMenu(open) {
+let menuAnimationTimer;
+function stopMenuAnimation() {
+  clearTimeout(menuAnimationTimer);
+  delete root.dataset.menuAnimating;
+}
+
+function setMenu(open, { returnFocus = false, animate = true } = {}) {
+  const wasOpen = state.menuOpen;
+  const mobile = !desktopQuery.matches;
+  if (animate && mobile && wasOpen !== open) {
+    clearTimeout(menuAnimationTimer);
+    root.dataset.menuAnimating = "true";
+    menuAnimationTimer = setTimeout(() => delete root.dataset.menuAnimating, 220);
+  } else if (!animate || !mobile) {
+    stopMenuAnimation();
+  }
   state.menuOpen = open;
   if (open) updateTopbarHeight();
   menuButton.setAttribute("aria-expanded", String(open));
   root.dataset.menuOpen = String(open);
   syncMenuState();
+  if (open && mobile) menuClose.focus();
+  else if (!open && returnFocus && wasOpen) (mobile ? menuButton : pageRoot.querySelector("h1"))?.focus({ preventScroll: true });
 }
 
 function buildNav() {
-  const overview = pages.find((page) => page.group === "Overview");
+  const overview = pages.find((page) => page.group === OVERVIEW_GROUP);
   const links = overview ? [`<a class="nav-link" data-route="/" href="#/">${overview.title}</a>`] : [];
-  for (const group of ["Foundations", "Controls", "Surfaces", "Feedback"]) {
-    const items = pages.filter((page) => page.group === group);
+  for (const category of CATEGORIES) {
+    const items = pages.filter((page) => page.group === category);
     if (items.length === 0) continue;
     links.push(
-      `<div class="nav-group"><p class="nav-heading">${group}</p>${items
-        .map((page) => `<a class="nav-link" data-route="${page.route}" href="#${page.route}">${page.title}</a>`)
-        .join("")}</div>`,
+      `<details class="nav-group" name="${CATEGORY_DETAILS_NAME}" data-category="${category}">
+        <summary class="nav-summary">
+          <span class="nav-summary__label">${category}</span>
+          <span class="nav-summary__current">Current</span>
+          <span class="nav-summary__count">${items.length}</span>
+          ${icon(chevronIcon)}
+        </summary>
+        <div class="nav-items">${items
+          .map((page) => `<a class="nav-link" data-route="${page.route}" href="#${page.route}">${page.title}</a>`)
+          .join("")}</div>
+      </details>`,
     );
   }
-  nav.innerHTML = `<nav class="nav" aria-label="Catalog">${links.join("")}</nav>`;
+  navContent.innerHTML = `<nav class="nav" aria-label="Catalog">${links.join("")}</nav>`;
 }
 
 function setActiveNav(route) {
+  const active = pagesByRoute.get(route);
+  const activeCategory = active && active.group !== OVERVIEW_GROUP ? active.group : null;
   for (const link of nav.querySelectorAll("a[data-route]")) {
     if (link.dataset.route === route) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
+  }
+  for (const group of nav.querySelectorAll("details.nav-group")) {
+    const current = group.dataset.category === activeCategory;
+    group.open = current;
+    group.dataset.current = String(current);
   }
 }
 
@@ -183,26 +233,25 @@ function renderRoute({ focus = true, scroll = true } = {}) {
 buildNav();
 setMenu(false);
 
-for (const button of themeButtons) {
-  button.addEventListener("click", () => {
-    const next = button.dataset.themeOption;
-    if (next !== "dark" && next !== "light") return;
-    state.theme = next;
-    applyTheme();
-  });
-}
+themeToggle.addEventListener("change", () => {
+  animateThemeToggle();
+  state.theme = themeToggle.checked ? "dark" : "light";
+  applyTheme();
+});
 
 menuButton.addEventListener("click", () => setMenu(!state.menuOpen));
+menuClose.addEventListener("click", () => setMenu(false, { returnFocus: true }));
 nav.addEventListener("click", (event) => {
-  if (event.target.closest("a")) setMenu(false);
-});
-document.querySelector(".brand")?.addEventListener("click", () => setMenu(false));
-document.addEventListener("pointerdown", (event) => {
-  if (!state.menuOpen || event.target.closest("#catalog-nav, #menu-toggle")) return;
+  const link = event.target.closest("a");
+  if (!link) return;
   setMenu(false);
+  if (link.getAttribute("href") === `#${currentRoute()}`) {
+    pageRoot.querySelector("h1")?.focus({ preventScroll: true });
+  }
 });
 desktopQuery.addEventListener("change", (event) => {
-  if (event.matches) setMenu(false);
+  if (event.matches) setMenu(false, { returnFocus: true });
+  else syncMenuState();
 });
 updateTopbarHeight();
 window.addEventListener("resize", updateTopbarHeight);
@@ -213,8 +262,7 @@ document.addEventListener(
   (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || !state.menuOpen) return;
     if (document.querySelector("dialog[open]")) return;
-    setMenu(false);
-    menuButton.focus();
+    setMenu(false, { returnFocus: true });
   },
   true,
 );
@@ -316,5 +364,16 @@ window.addEventListener("hashchange", () => {
   renderRoute({ focus: true, scroll: true });
 });
 
+window.addEventListener("popstate", () => {
+  const theme = new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark";
+  if (theme !== state.theme) {
+    stopThemeAnimation();
+    state.theme = theme;
+    applyTheme({ sync: false });
+  }
+  if ((currentRoute() ?? "/") !== renderedRoute) renderRoute({ focus: true, scroll: true });
+});
+
+stopThemeAnimation();
 applyTheme();
 renderRoute({ focus: false, scroll: false });

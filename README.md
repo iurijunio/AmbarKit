@@ -1,13 +1,12 @@
 # Ambar
 
-Ambar is a flat CSS UI kit built from semantic design tokens, with fifteen native-first components: button, input, field, select, checkbox, card, dialog, tooltip, spinner, skeleton, progress, badge, alert, toast and empty state. It ships as plain CSS with no build step, plus small ESM modules for tooltip and toast behavior and a dialog fallback. The current version is `0.0.0` and is not published on npm yet: install it from a local checkout or packed tarball, not from the npm registry.
+Ambar is a flat CSS UI kit built from semantic design tokens, with sixteen native-first components: button, input, field, select, checkbox, switch, card, dialog, tooltip, spinner, skeleton, progress, badge, alert, toast and empty state. It ships as plain CSS with no build step, plus small ESM modules for tooltip and toast behavior and a dialog fallback. The current version is `0.0.0` and is not published on npm yet: install it from a local checkout or packed tarball, not from the npm registry.
 
 ## Quick start
 
 ```bash
 npm install ./path/to/AmbarKit
 ```
-
 ```js
 import "@gemakit/ambar/index.css";
 import "@gemakit/ambar/fonts.css"; // optional Poppins
@@ -21,7 +20,6 @@ For one component, import the tokens and that component only:
 import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/button.css";
 ```
-
 ```html
 <button class="ambar-button" type="button">Save changes</button>
 <button class="ambar-button" type="button" data-variant="secondary">Cancel</button>
@@ -77,6 +75,7 @@ The values above are an example. Check readable contrast in both themes after ch
 | Field | `@gemakit/ambar/field.css` | No |
 | Select | `@gemakit/ambar/select.css` | No |
 | Checkbox | `@gemakit/ambar/checkbox.css` | No |
+| Switch | `@gemakit/ambar/switch.css` | No |
 | Card | `@gemakit/ambar/card.css` | No |
 | Dialog | `@gemakit/ambar/dialog.css` | Optional fallback: `registerDialog()` for browsers without `commandfor`/`closedby` |
 | Tooltip | `@gemakit/ambar/tooltip.css` | Yes: `registerTooltip()` |
@@ -88,9 +87,9 @@ The values above are an example. Check readable contrast in both themes after ch
 | Toast | `@gemakit/ambar/toast.css` | Yes: `toast()` |
 | Empty State | `@gemakit/ambar/empty.css` | No |
 
-`@gemakit/ambar/tokens.css` supplies the shared tokens; every component stylesheet works with it alone. `@gemakit/ambar/index.css` combines tokens and all fifteen components. `@gemakit/ambar/fonts.css` is optional.
+`@gemakit/ambar/tokens.css` supplies the shared tokens; every component stylesheet works with it alone. `@gemakit/ambar/index.css` combines tokens and all sixteen components. `@gemakit/ambar/fonts.css` is optional.
 
-On coarse pointer devices, button, input and select accept `data-size` (`sm`, `md`, `lg`) at 32/40/48 px, with 16 px field text; desktop keeps 28/34/42 px. Small and medium buttons and checkboxes keep 44×44 px hit areas; large buttons do not get an extra hit area. Small or medium buttons need at least 10 px (`--ambar-spacing-sm`) between them. A narrow button's hit area extends past its visible edge, so leave about 10 px at viewport edges and inside scroll or overflow containers.
+On coarse pointer devices, button, input and select accept `data-size` (`sm`, `md`, `lg`) at 32/40/48 px, with 16 px field text; desktop keeps 28/34/42 px. Small and medium buttons, checkboxes and switches keep 44×44 px hit areas; large buttons do not get an extra hit area. Small or medium buttons and switches need at least 10 px (`--ambar-spacing-sm`) between them. A narrow button's hit area extends past its visible edge, so leave about 10 px at viewport edges and inside scroll or overflow containers.
 
 Dialog markup uses native `<button commandfor command>` and `<dialog closedby>` attributes:
 
@@ -118,6 +117,18 @@ Tooltip markup links a trigger to a `popover="hint"` bubble:
 
 On touch, an info-only trigger marked with `data-tooltip-trigger="tap"` opens the bubble on a single tap. Any other trigger opens on a long press of about 500 ms without running its action; a normal tap runs the action and shows no tooltip. Tapping outside or pressing Esc dismisses the bubble, including in the manual and no-Popover fallbacks.
 
+### Switch
+
+Switch styles a native checkbox with `role="switch"` in a label; off is neutral, on is amber and touch keeps a 44 px target. The icon version puts two `aria-hidden` `.ambar-icon` SVGs in the track, first unchecked and second checked. The thumb marks the active one and stays neutral for equal choices. Use `aria-invalid` with `aria-describedby` and native `disabled`; motion and contrast follow the shared tokens.
+
+```js
+import "@gemakit/ambar/tokens.css";
+import "@gemakit/ambar/switch.css";
+```
+```html
+<label class="ambar-switch"><input class="ambar-switch__input" type="checkbox" role="switch" name="digest" checked><span class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span><span class="ambar-switch__label">Weekly digest</span></label>
+```
+
 ## Loading states
 
 Spinner, Skeleton and Progress are CSS only and need no JavaScript module.
@@ -129,7 +140,6 @@ import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/button.css";
 import "@gemakit/ambar/spinner.css";
 ```
-
 ```html
 <button class="ambar-button" type="button" aria-busy="true">
   <span class="ambar-spinner" aria-hidden="true"></span>
@@ -145,7 +155,6 @@ Skeleton shapes are decorative and always `aria-hidden="true"`. Set `aria-busy="
 import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/skeleton.css";
 ```
-
 ```html
 <div aria-busy="true">
   <span class="ambar-skeleton" data-shape="circle" aria-hidden="true"></span>
@@ -452,13 +461,14 @@ Measured with Node `zlib` gzip level 9; budgets live in `tests/size.spec.js`.
 | File | Gzip bytes |
 | --- | ---: |
 | `src/foundations/tokens.css` | 2,940 |
-| `src/index.css` (imports resolved) | 11,525 |
+| `src/index.css` (imports resolved) | 12,634 |
 | `src/foundations/fonts.css` | 468 |
 | `src/components/button/button.css` | 1,461 |
 | `src/components/input/input.css` | 1,336 |
 | `src/components/field/field.css` | 487 |
 | `src/components/select/select.css` | 1,209 |
-| `src/components/checkbox/checkbox.css` | 1,450 |
+| `src/components/checkbox/checkbox.css` | 1,476 |
+| `src/components/switch/switch.css` | 1,782 |
 | `src/components/card/card.css` | 1,209 |
 | `src/components/dialog/dialog.css` | 840 |
 | `src/components/tooltip/tooltip.css` | 954 |

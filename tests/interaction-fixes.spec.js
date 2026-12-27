@@ -140,6 +140,17 @@ test("touch context suppresses component :hover while [data-hover] and :active s
         active: "--ambar-checkbox-bg-hover",
       },
       {
+        name: "switch",
+        files: [FILES.switch],
+        body: `<label class="ambar-switch"><input class="ambar-switch__input" type="checkbox" role="switch"><span id="target" class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span><span class="ambar-switch__label">Switch</span></label>`,
+        selector: "#target",
+        action: ".ambar-switch",
+        property: "background-color",
+        rest: "--ambar-switch-bg",
+        hover: "--ambar-switch-bg-hover",
+        active: "--ambar-switch-bg-hover",
+      },
+      {
         name: "card",
         files: [FILES.card],
         body: `<a id="target" class="ambar-card" data-interactive="true" href="#card">Card</a>`,
@@ -179,6 +190,7 @@ test("touch context suppresses catalog link :hover while :active keeps working",
   try {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/?theme=dark#/");
+    await page.locator('#catalog-nav details[data-category="Actions"] > summary').tap();
     expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
     for (const [selector, activeToken] of [
       ['#catalog-nav a[href="#/components/button"]', "--ambar-color-secondary"],

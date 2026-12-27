@@ -2,6 +2,10 @@ import { test, expect } from "@playwright/test";
 
 const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? "");
 const activeTag = (page) => page.evaluate(() => document.activeElement?.tagName ?? "");
+const openCategory = async (page, category) => {
+  const details = page.locator(`#catalog-nav details[data-category="${category}"]`);
+  if (!(await details.evaluate((node) => node.open))) await details.locator(":scope > summary").click();
+};
 
 test("desktop uses a sticky topbar and sidebar without the menu button", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -18,6 +22,7 @@ test("first load does not steal focus; route changes focus the h1 and scroll to 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
+  await openCategory(page, "Actions");
   await page.locator('#catalog-nav a[href="#/components/button"]').click();
   await expect(page.locator("h1")).toHaveText("Button");
   await expect(page).toHaveTitle("Button — Ambar");
@@ -29,6 +34,7 @@ test("first load does not steal focus; route changes focus the h1 and scroll to 
 
 test("reload keeps theme and route; Back and Forward restore history entries", async ({ page }) => {
   await page.goto("/?theme=light#/");
+  await openCategory(page, "Foundations");
   await page.locator('#catalog-nav a[href="#/foundations/color"]').click();
   await expect(page.locator("h1")).toHaveText("Color");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -41,6 +47,7 @@ test("reload keeps theme and route; Back and Forward restore history entries", a
   expect(current.searchParams.get("theme")).toBe("light");
   expect(current.hash).toBe("#/foundations/color");
 
+  await page.locator("#catalog-nav details[data-category='Forms'] > summary").click();
   await page.locator('#catalog-nav a[href="#/components/select"]').click();
   await expect(page.locator("h1")).toHaveText("Select");
   await page.goBack();
@@ -66,37 +73,85 @@ test("unknown hashes show the overview with overview current", async ({ page }) 
   }
 });
 
-test("mobile menu opens as an overlay below the topbar, moves with Tab, chooses with Enter and closes", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+test("mobile menu is full screen, focuses close, moves with Tab, chooses with Enter and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?theme=dark#/");
   const menuButton = page.locator("#menu-toggle");
+  const closeButton = page.locator("#menu-close");
   const nav = page.locator("#catalog-nav");
   await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute("aria-label", "Menu");
+  await expect(menuButton).toHaveAttribute("aria-controls", "catalog-nav");
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
   await expect(nav).toBeHidden();
+  expect(await nav.evaluate((node) => node.inert)).toBe(true);
 
   await menuButton.click();
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   await expect(nav).toBeVisible();
+  await expect(nav).toHaveCSS("transform", "none");
+  await expect(closeButton).toBeVisible();
+  await expect(closeButton).toHaveAttribute("aria-label", "Close menu");
+  expect(await activeId(page)).toBe("menu-close");
   const overlay = await page.evaluate(() => {
     const sheet = document.getElementById("catalog-nav");
     const rect = sheet.getBoundingClientRect();
     const topbar = document.querySelector(".topbar").getBoundingClientRect();
+    const header = document.querySelector(".menu-header").getBoundingClientRect();
+    const close = document.getElementById("menu-close").getBoundingClientRect();
+    const menu = document.getElementById("menu-toggle").getBoundingClientRect();
     return {
       position: getComputedStyle(sheet).position,
       top: rect.top,
+      left: rect.left,
+      width: rect.width,
       bottom: rect.bottom,
-      topbarBottom: topbar.bottom,
       innerHeight: window.innerHeight,
+      bodyWidth: document.body.getBoundingClientRect().width,
+      zIndex: Number(getComputedStyle(sheet).zIndex),
+      topbarZ: Number(getComputedStyle(document.querySelector(".topbar")).zIndex),
+      background: getComputedStyle(sheet).backgroundColor,
+      pageBackground: getComputedStyle(document.body).backgroundColor,
+      boxShadow: getComputedStyle(sheet).boxShadow,
+      headerHeight: header.height,
+      topbarHeight: topbar.height,
+      closeRight: close.right,
+      menuRight: menu.right,
+      headerBrandVisible: Boolean(document.querySelector(".menu-header .brand")?.getBoundingClientRect().width),
     };
   });
   expect(overlay.position).toBe("fixed");
-  expect(overlay.top).toBeGreaterThanOrEqual(overlay.topbarBottom - 1);
-  expect(overlay.bottom).toBeLessThanOrEqual(overlay.innerHeight + 1);
+  expect(overlay.top).toBe(0);
+  expect(overlay.left).toBe(0);
+  expect(overlay.width).toBeCloseTo(overlay.bodyWidth, 0);
+  expect(overlay.bottom).toBeCloseTo(overlay.innerHeight, 0);
+  expect(overlay.zIndex).toBeGreaterThan(overlay.topbarZ);
+  expect(overlay.background).toBe(overlay.pageBackground);
+  expect(overlay.boxShadow).toBe("none");
+  expect(overlay.headerHeight).toBeCloseTo(overlay.topbarHeight, 0);
+  expect(overlay.closeRight).toBeCloseTo(overlay.menuRight, 0);
+  expect(overlay.headerBrandVisible).toBe(true);
+  expect(
+    await page.evaluate(() => ({
+      topbar: document.querySelector(".topbar").inert,
+      main: document.getElementById("main-content").inert,
+      footer: document.querySelector(".footer").inert,
+      skip: document.querySelector(".skip-link").inert,
+      nav: document.getElementById("catalog-nav").inert,
+      scroll: document.documentElement.style.overflowY,
+    })),
+  ).toEqual({ topbar: true, main: true, footer: true, skip: true, nav: false, scroll: "hidden" });
 
   let reached = false;
-  for (let index = 0; index < 12; index += 1) {
+  for (let index = 0; index < 14; index += 1) {
     await page.keyboard.press("Tab");
+    const onActions = await page.evaluate(() =>
+      Boolean(document.activeElement?.matches('#catalog-nav details[data-category="Actions"] > summary')),
+    );
+    if (onActions) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+    }
     if ((await page.evaluate(() => document.activeElement?.getAttribute("href"))) === "#/components/button") {
       reached = true;
       break;
@@ -111,15 +166,41 @@ test("mobile menu opens as an overlay below the topbar, moves with Tab, chooses 
 
   await menuButton.click();
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
-  await menuButton.click();
+  await closeButton.click();
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
   await expect(nav).toBeHidden();
+  expect(await activeId(page)).toBe("menu-toggle");
+  expect(await page.evaluate(() => document.querySelector(".topbar").inert)).toBe(false);
 
   await menuButton.click();
   await page.keyboard.press("Escape");
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
   await expect(nav).toBeHidden();
   expect(await activeId(page)).toBe("menu-toggle");
+});
+
+test("mobile close button keeps the menu button box with a category open", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const page = await context.newPage();
+  try {
+    await page.goto("/?theme=dark#/");
+    await page.locator("h1").waitFor();
+    const menuBox = await page.locator("#menu-toggle").boundingBox();
+    await page.locator("#menu-toggle").tap();
+    await expect(page.locator("#catalog-nav")).toHaveCSS("transform", "none");
+    const closeBefore = await page.locator("#menu-close").boundingBox();
+    await page.locator('#catalog-nav details[data-category="Forms"] > summary').tap();
+    await expect(page.locator('#catalog-nav details[data-category="Forms"]')).toHaveJSProperty("open", true);
+    const closeAfter = await page.locator("#menu-close").boundingBox();
+    for (const box of [closeBefore, closeAfter]) {
+      expect(box.x).toBeCloseTo(menuBox.x, 0);
+      expect(box.y).toBeCloseTo(menuBox.y, 0);
+      expect(box.width).toBeCloseTo(menuBox.width, 0);
+      expect(box.height).toBeCloseTo(menuBox.height, 0);
+    }
+  } finally {
+    await context.close();
+  }
 });
 
 test("Escape closes an open Dialog without closing the menu first", async ({ page }) => {

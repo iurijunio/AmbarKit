@@ -143,6 +143,7 @@ const ISOLATED = [
   { name: "field", body: `<div id="target" class="ambar-field"><span class="ambar-field__label">Label</span></div>`, checks: [["display", "flex"], ["row-gap", "4px"]] },
   { name: "select", body: `<select id="target" class="ambar-select"><option>A</option></select>`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
   { name: "checkbox", body: `<label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="target" class="ambar-checkbox__box"></span><span class="ambar-checkbox__label">Label</span></label>`, checks: [["width", "18px"], ["border-radius", "2px"]] },
+  { name: "switch", body: `<label class="ambar-switch"><input class="ambar-switch__input" type="checkbox" role="switch"><span id="target" class="ambar-switch__track"><span class="ambar-switch__thumb"></span></span><span class="ambar-switch__label">Label</span></label>`, checks: [["width", "40px"], ["height", "20px"], ["border-radius", "10px"]] },
   { name: "card", body: `<article id="target" class="ambar-card">Card</article>`, checks: [["padding-top", "20px"], ["border-radius", "4px"]] },
   { name: "dialog", body: `<dialog id="target" class="ambar-dialog" open>Dialog</dialog>`, checks: [["max-width", "448px"], ["border-radius", "4px"], ["overflow-y", "auto"]] },
   { name: "tooltip", body: `<div id="target" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`, checks: [["display", "block"], ["position", "fixed"], ["border-radius", "2px"], ["padding-left", "10px"]] },
@@ -165,6 +166,45 @@ for (const name of componentNames) {
     }
   });
 }
+
+test("long unbroken switch and checkbox labels wrap at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await setFixture(page, {
+    files: [FILES.switch, FILES.checkbox],
+    body: `<style>body{margin:0}</style>
+      <div id="swBox" style="width:200px">
+        <label class="ambar-switch">
+          <input class="ambar-switch__input" type="checkbox" role="switch">
+          <span class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
+          <span id="swLabel" class="ambar-switch__label">notifications@company.example.com</span>
+        </label>
+      </div>
+      <div id="cbBox" style="width:200px">
+        <label class="ambar-checkbox">
+          <input class="ambar-checkbox__input" type="checkbox">
+          <span class="ambar-checkbox__box" aria-hidden="true"></span>
+          <span id="cbLabel" class="ambar-checkbox__label">notifications@company.example.com</span>
+        </label>
+      </div>`,
+  });
+  const result = await page.evaluate(() => {
+    const rect = (selector) => {
+      const { left, right } = document.querySelector(selector).getBoundingClientRect();
+      return { left, right };
+    };
+    return {
+      viewport: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      switchBox: rect("#swBox"),
+      switchLabel: rect("#swLabel"),
+      checkboxBox: rect("#cbBox"),
+      checkboxLabel: rect("#cbLabel"),
+    };
+  });
+  expect(result.switchLabel.right, "switch label inside its box").toBeLessThanOrEqual(result.switchBox.right);
+  expect(result.checkboxLabel.right, "checkbox label inside its box").toBeLessThanOrEqual(result.checkboxBox.right);
+  expect(result.scrollWidth, "document width").toBeLessThanOrEqual(result.viewport);
+});
 
 test("keyboard: tab order, Space/Enter, checkbox toggle, select, dialog open, Esc and focus return", async ({ page }) => {
   const body = `

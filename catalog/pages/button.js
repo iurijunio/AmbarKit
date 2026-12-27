@@ -7,7 +7,7 @@ import downloadIcon from "lucide-static/icons/download.svg?raw";
 import xIcon from "lucide-static/icons/x.svg?raw";
 
 export default {
-  group: "Controls",
+  group: "Actions",
   order: 40,
   title: "Button",
   summary: "Primary, secondary, ghost and danger actions with leading or trailing icons, icon-only squares and three heights.",

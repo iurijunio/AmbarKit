@@ -26,6 +26,7 @@ export const STATE_COUNTS = {
   field: 4,
   select: 5,
   checkbox: 7,
+  switch: 12,
   card: 4,
   dialog: 2,
   tooltip: 3,

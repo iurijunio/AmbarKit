@@ -13,7 +13,7 @@ const interactive = componentNames.filter((name) =>
 );
 
 test("interactive component roots suppress the tap highlight in a touch context", async ({ browser }) => {
-  expect(interactive).toEqual(["button", "card", "checkbox", "input", "select"]);
+  expect(interactive).toEqual(["button", "card", "checkbox", "input", "select", "switch"]);
   expect(interactive.some((name) => name === "dialog" || name === "tooltip")).toBe(false);
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
   const page = await context.newPage();

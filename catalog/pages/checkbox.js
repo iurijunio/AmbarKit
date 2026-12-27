@@ -1,7 +1,7 @@
 import { tokenTable } from "../tokens.js";
 
 export default {
-  group: "Controls",
+  group: "Forms",
   order: 80,
   title: "Checkbox",
   summary: "Native checkbox input with a drawn box, including checked, indeterminate, invalid and disabled states.",
