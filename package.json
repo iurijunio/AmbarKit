@@ -55,7 +55,8 @@
     "dev": "vite catalog",
     "build:catalog": "vite build catalog --outDir ../dist --emptyOutDir",
     "cycles": "node scripts/cycles.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:frameworks": "node scripts/frameworks.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

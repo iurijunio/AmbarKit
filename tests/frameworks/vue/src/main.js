@@ -1,0 +1,13 @@
+import { createApp } from "vue";
+import "@gemakit/ambar/tokens.css";
+import "@gemakit/ambar/field.css";
+import "@gemakit/ambar/input.css";
+import "@gemakit/ambar/select.css";
+import "@gemakit/ambar/checkbox.css";
+import "@gemakit/ambar/button.css";
+import "@gemakit/ambar/card.css";
+import "@gemakit/ambar/dialog.css";
+import "@gemakit/ambar/tooltip.css";
+import App from "./App.vue";
+
+createApp(App).mount("#app");

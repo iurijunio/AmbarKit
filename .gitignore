@@ -10,6 +10,8 @@ opencode.json
 # adp:end ignore
 
 # Local build and test output
+tests/frameworks/.pack/
+tests/frameworks/*/.angular/
 test-results/
 playwright-report/
 blob-report/
