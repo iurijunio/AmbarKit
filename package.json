@@ -18,7 +18,18 @@
     "./select.css": "./src/select.css",
     "./checkbox.css": "./src/checkbox.css",
     "./card.css": "./src/card.css",
-    "./dialog.css": "./src/dialog.css"
+    "./dialog.css": "./src/dialog.css",
+    "./tooltip.css": "./src/tooltip.css",
+    "./tooltip.js": {
+      "types": "./src/tooltip.d.ts",
+      "import": "./src/tooltip.js",
+      "default": "./src/tooltip.js"
+    },
+    "./dialog.js": {
+      "types": "./src/dialog.d.ts",
+      "import": "./src/dialog.js",
+      "default": "./src/dialog.js"
+    }
   },
   "files": [
     "src/index.css",
@@ -31,6 +42,11 @@
     "src/checkbox.css",
     "src/card.css",
     "src/dialog.css",
+    "src/dialog.d.ts",
+    "src/dialog.js",
+    "src/tooltip.css",
+    "src/tooltip.d.ts",
+    "src/tooltip.js",
     "src/fonts",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

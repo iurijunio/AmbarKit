@@ -99,6 +99,7 @@
     /* Motion */
     --ambar-duration-0: 0ms;
     --ambar-duration-fast: 120ms;
+    --ambar-duration-medium: 160ms;
     --ambar-duration-normal: 200ms;
     --ambar-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
@@ -177,6 +178,7 @@
 
     /* Motion roles */
     --ambar-motion-duration-fast: var(--ambar-duration-fast);
+    --ambar-motion-duration-medium: var(--ambar-duration-medium);
     --ambar-motion-duration-normal: var(--ambar-duration-normal);
     --ambar-motion-easing: var(--ambar-ease-standard);
 
@@ -488,8 +490,12 @@
     --ambar-tooltip-max-width: var(--ambar-overlay-max-width-sm);
     --ambar-tooltip-gap: var(--ambar-spacing-xs);
     --ambar-tooltip-arrow-size: var(--ambar-spacing-xs);
-    --ambar-tooltip-shadow: var(--ambar-shadow-overlay);
+    --ambar-tooltip-arrow-x: 50%;
+    --ambar-tooltip-viewport-margin: var(--ambar-spacing-md);
+    --ambar-tooltip-border-width: var(--ambar-border-width-1);
     --ambar-tooltip-z: var(--ambar-z-tooltip);
+    --ambar-tooltip-transition-duration: var(--ambar-motion-duration-medium);
+    --ambar-tooltip-transition-easing: var(--ambar-motion-easing);
   }
 
   /* Reduced motion zeroes the motion roles; component tokens follow through var(). */
@@ -497,6 +503,7 @@
     :root,
     [data-theme] {
       --ambar-motion-duration-fast: var(--ambar-duration-0);
+      --ambar-motion-duration-medium: var(--ambar-duration-0);
       --ambar-motion-duration-normal: var(--ambar-duration-0);
     }
   }

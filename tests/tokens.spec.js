@@ -16,7 +16,7 @@ const componentFiles = [
   "src/checkbox.css",
   "src/card.css",
   "src/dialog.css",
-  "catalog/specimen.css",
+  "src/tooltip.css",
 ];
 const COMPONENT_TOKEN = /^--ambar-(button|input|field|select|checkbox|card|dialog|tooltip)-/;
 
@@ -52,7 +52,7 @@ test("component CSS reads only declared component tokens, and every component to
   for (const file of componentFiles) {
     const css = stripComments(read(file));
     expect(css.trim(), file).not.toBe("");
-    for (const match of css.matchAll(/var\((--ambar-[a-z0-9-]+)\)/g)) {
+    for (const match of css.matchAll(/var\((--ambar-[a-z0-9-]+)\s*[,)]/g)) {
       used.add(match[1]);
       if (!COMPONENT_TOKEN.test(match[1])) problems.push(`${file}: ${match[1]} is not a component token`);
       if (!declared.has(match[1])) problems.push(`${file}: ${match[1]} is not declared in tokens.css`);
@@ -74,7 +74,7 @@ test("component CSS reads only declared component tokens, and every component to
 
 test("index.css aggregates tokens and every component file, without fonts", () => {
   const index = stripComments(read("src/index.css"));
-  for (const file of ["./tokens.css", "./button.css", "./input.css", "./field.css", "./select.css", "./checkbox.css", "./card.css", "./dialog.css"]) {
+  for (const file of ["./tokens.css", "./button.css", "./input.css", "./field.css", "./select.css", "./checkbox.css", "./card.css", "./dialog.css", "./tooltip.css"]) {
     expect(index).toContain(`@import "${file}";`);
   }
   expect(index).not.toMatch(/fonts/i);
@@ -88,7 +88,7 @@ test("component tokens point at semantic roles or component aliases, never raw p
   for (const match of block.matchAll(/(--ambar-[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
     const [, name, value] = match;
     if (!COMPONENT_TOKEN.test(name)) continue;
-    for (const ref of value.matchAll(/var\((--ambar-[a-z0-9-]+)\)/g)) {
+    for (const ref of value.matchAll(/var\((--ambar-[a-z0-9-]+)\s*[,)]/g)) {
       if (primitive.test(ref[1])) offenders.push(`${name} -> ${ref[1]}`);
     }
   }

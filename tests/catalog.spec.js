@@ -21,6 +21,9 @@ test("catalog loads without console errors", async ({ page }) => {
   await expect(page.locator("#cb-indeterminate")).toHaveJSProperty("indeterminate", true);
   await expect(page.locator('[commandfor="demo-dialog"][command="show-modal"]')).toHaveCount(1);
   await expect(page.locator("dialog.ambar-dialog")).toHaveAttribute("closedby", "any");
+  await expect(page.locator(".ambar-tooltip[popover='hint'][role='tooltip']")).toHaveCount(2);
+  await expect(page.locator("[data-tooltip][aria-describedby]")).toHaveCount(2);
+  await expect(page.locator('[data-tooltip][aria-label="About tokens"]')).toHaveCount(1);
 
   const loadedWeights = await page.evaluate(async () => {
     await document.fonts.ready;

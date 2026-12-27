@@ -1,0 +1,75 @@
+/* Tooltip: popover="hint" surface with arrow and a hover bridge over the gap. */
+@layer ambar {
+  .ambar-tooltip {
+    position: fixed;
+    inset: auto;
+    z-index: var(--ambar-tooltip-z);
+    display: none;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(var(--ambar-tooltip-max-width), calc(100vw - 2 * var(--ambar-tooltip-viewport-margin)));
+    margin: 0;
+    padding: var(--ambar-tooltip-padding-y) var(--ambar-tooltip-padding-x);
+    border: 0;
+    border-radius: var(--ambar-tooltip-radius);
+    background: var(--ambar-tooltip-bg);
+    color: var(--ambar-tooltip-color);
+    font-family: inherit;
+    font-size: var(--ambar-tooltip-font-size);
+    font-weight: var(--ambar-tooltip-font-weight);
+    line-height: var(--ambar-tooltip-line-height);
+    text-align: start;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    transition:
+      opacity var(--ambar-tooltip-transition-duration) var(--ambar-tooltip-transition-easing),
+      display var(--ambar-tooltip-transition-duration) var(--ambar-tooltip-transition-easing) allow-discrete,
+      overlay var(--ambar-tooltip-transition-duration) var(--ambar-tooltip-transition-easing) allow-discrete;
+  }
+  .ambar-tooltip:popover-open,
+  .ambar-tooltip[data-open="true"] {
+    display: block;
+    opacity: 1;
+  }
+  @starting-style {
+    .ambar-tooltip:popover-open,
+    .ambar-tooltip[data-open="true"] {
+      opacity: 0;
+    }
+  }
+  .ambar-tooltip::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(-1 * var(--ambar-tooltip-gap));
+    height: var(--ambar-tooltip-gap);
+  }
+  .ambar-tooltip::after {
+    content: "";
+    position: absolute;
+    left: var(--ambar-tooltip-arrow-x);
+    bottom: calc(var(--ambar-tooltip-arrow-size) / -2);
+    width: var(--ambar-tooltip-arrow-size);
+    height: var(--ambar-tooltip-arrow-size);
+    background: var(--ambar-tooltip-bg);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .ambar-tooltip[data-placement="bottom"]::before {
+    top: calc(-1 * var(--ambar-tooltip-gap));
+    bottom: auto;
+  }
+  .ambar-tooltip[data-placement="bottom"]::after {
+    top: calc(var(--ambar-tooltip-arrow-size) / -2);
+    bottom: auto;
+  }
+  @media (forced-colors: active) {
+    .ambar-tooltip {
+      border: var(--ambar-tooltip-border-width) solid CanvasText;
+    }
+    .ambar-tooltip::after {
+      border: var(--ambar-tooltip-border-width) solid CanvasText;
+    }
+  }
+}

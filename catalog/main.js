@@ -1,7 +1,11 @@
 import "../src/fonts.css";
 import "../src/index.css";
+import { registerTooltip } from "../src/tooltip.js";
+import { registerDialog } from "../src/dialog.js";
 import "./catalog.css";
-import "./specimen.css";
+
+registerTooltip();
+registerDialog();
 
 const THEMES = ["dark", "light"];
 const params = new URLSearchParams(location.search);

@@ -15,6 +15,7 @@ const FILES = {
   checkbox: "src/checkbox.css",
   card: "src/card.css",
   dialog: "src/dialog.css",
+  tooltip: "src/tooltip.css",
 };
 
 function stripBaseSelectSupport(css) {
@@ -150,6 +151,7 @@ const ISOLATED = [
   { name: "checkbox", file: FILES.checkbox, body: `<label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="target" class="ambar-checkbox__box"></span><span class="ambar-checkbox__label">Label</span></label>`, checks: [["width", "18px"], ["border-radius", "2px"]] },
   { name: "card", file: FILES.card, body: `<article id="target" class="ambar-card">Card</article>`, checks: [["padding-top", "20px"], ["border-radius", "4px"]] },
   { name: "dialog", file: FILES.dialog, body: `<dialog id="target" class="ambar-dialog" open>Dialog</dialog>`, checks: [["max-width", "448px"], ["border-radius", "4px"], ["overflow-y", "auto"]] },
+  { name: "tooltip", file: FILES.tooltip, body: `<div id="target" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`, checks: [["display", "block"], ["position", "fixed"], ["border-radius", "2px"], ["padding-left", "10px"]] },
 ];
 
 for (const item of ISOLATED) {
@@ -378,10 +380,10 @@ test("reduced motion zeroes component transitions", async ({ page }) => {
   expect(durations.split(",").every((value) => value.trim() === "0s"), durations).toBe(true);
 });
 
-test("forced colors maps checked, invalid and button edges to system colors", async ({ page }) => {
+test("forced colors maps checked, invalid, button and tooltip edges to system colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await setFixture(page, {
-    files: [FILES.button, FILES.input, FILES.checkbox],
+    files: [FILES.button, FILES.input, FILES.checkbox, FILES.tooltip],
     body: `
       <button id="btn" class="ambar-button" type="button">Go</button>
       <input id="inp" class="ambar-input" type="text" aria-invalid="true">
@@ -389,7 +391,8 @@ test("forced colors maps checked, invalid and button edges to system colors", as
         <input class="ambar-checkbox__input" type="checkbox" checked>
         <span id="box" class="ambar-checkbox__box" aria-hidden="true"></span>
         <span class="ambar-checkbox__label">Check</span>
-      </label>`,
+      </label>
+      <div id="tip" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`,
   });
   const systemColors = await page.evaluate(() => {
     const probe = document.createElement("span");
@@ -400,7 +403,13 @@ test("forced colors maps checked, invalid and button edges to system colors", as
       probe.style.color = value;
       return getComputedStyle(probe).color;
     };
-    const colors = { ButtonText: read("ButtonText"), Highlight: read("Highlight"), HighlightText: read("HighlightText"), Mark: read("Mark") };
+    const colors = {
+      ButtonText: read("ButtonText"),
+      Highlight: read("Highlight"),
+      HighlightText: read("HighlightText"),
+      Mark: read("Mark"),
+      CanvasText: read("CanvasText"),
+    };
     probe.remove();
     return colors;
   });
@@ -409,6 +418,10 @@ test("forced colors maps checked, invalid and button edges to system colors", as
   expect(await cssValue(page, "#box", "background-color")).toBe(systemColors.Highlight);
   expect(await cssValue(page, "#box", "border-right-color", "::after")).toBe(systemColors.HighlightText);
   expect(await cssValue(page, "#inp", "border-top-color")).toBe(systemColors.Mark);
+  expect(await cssValue(page, "#tip", "border-top-width")).toBe("1px");
+  expect(await cssValue(page, "#tip", "border-top-color")).toBe(systemColors.CanvasText);
+  expect(await cssValue(page, "#tip", "border-top-width", "::after")).toBe("1px");
+  expect(await cssValue(page, "#tip", "border-top-color", "::after")).toBe(systemColors.CanvasText);
 });
 
 test("coarse pointer lifts controls to a 44px touch target", async ({ browser }) => {

@@ -473,22 +473,25 @@
         <section class="panel" aria-labelledby="p-tooltip">
           <div class="panel-head">
             <h3 class="panel-title" id="p-tooltip">Tooltip</h3>
-            <p class="panel-note">Draft markup and tokens until T-004 adds the tooltip module and replacement CSS.</p>
+            <p class="panel-note">Hover or focus a trigger to open; Esc dismisses. Mark triggers with <code>data-tooltip</code> and link them with <code>aria-describedby</code>.</p>
           </div>
-          <div class="panel-body panel-body--center">
+          <div class="panel-body demo-grid">
             <div class="demo demo--center">
-              <div class="spec-tooltip-anchor">
-                <div class="spec-tooltip" role="tooltip" id="tip-token">Tokens are CSS custom properties every component reads.</div>
-                <button class="ambar-button" type="button" data-variant="secondary" aria-describedby="tip-token">What is a token?</button>
-              </div>
-              <span class="state">Static draft · aria-describedby wired</span>
+              <button class="ambar-button" type="button" data-variant="secondary" data-tooltip aria-describedby="tip-token">What is a token?</button>
+              <div class="ambar-tooltip" id="tip-token" role="tooltip" popover="hint">Tokens are CSS custom properties every component reads.</div>
+              <span class="state">Hover or focus · Esc dismisses</span>
+            </div>
+            <div class="demo demo--center">
+              <button class="ambar-button" type="button" data-variant="secondary" aria-label="About tokens" data-tooltip aria-describedby="tip-icon">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v3.3M8 5.2v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+              <div class="ambar-tooltip" id="tip-icon" role="tooltip" popover="hint">Icon-only triggers keep an aria-label next to aria-describedby.</div>
+              <span class="state">Icon-only trigger · aria-label</span>
             </div>
           </div>
-          <pre class="snippet" aria-label="Tooltip draft HTML example"><code>&lt;!-- Draft until T-004 --&gt;
-&lt;div class="spec-tooltip-anchor"&gt;
-  &lt;div class="spec-tooltip" role="tooltip" id="tip"&gt;Short hint.&lt;/div&gt;
-  &lt;button class="ambar-button" type="button" data-variant="secondary" aria-describedby="tip"&gt;Help&lt;/button&gt;
-&lt;/div&gt;</code></pre>
+          <pre class="snippet" aria-label="Tooltip HTML example"><code>&lt;button class="ambar-button" type="button" data-tooltip aria-describedby="tip-save"&gt;Save&lt;/button&gt;
+&lt;div class="ambar-tooltip" id="tip-save" role="tooltip" popover="hint"&gt;Saves changes to the workspace.&lt;/div&gt;
+&lt;!-- icon-only trigger: keep aria-label="Help" on the button --&gt;</code></pre>
         </section>
       </section>
 
