@@ -1,24 +1,22 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(path.join(root, file), "utf8");
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-
-const tokensCss = stripComments(read("src/tokens.css"));
-const componentFiles = [
-  "src/button.css",
-  "src/input.css",
-  "src/field.css",
-  "src/select.css",
-  "src/checkbox.css",
-  "src/card.css",
-  "src/dialog.css",
-  "src/tooltip.css",
-];
-const COMPONENT_TOKEN = /^--ambar-(button|input|field|select|checkbox|card|dialog|tooltip)-/;
+const componentNames = readdirSync(path.join(root, "src/components"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+expect(componentNames).toEqual(["button", "card", "checkbox", "dialog", "field", "input", "select", "tooltip"]);
+const componentFiles = componentNames.map((name) => `src/components/${name}/${name}.css`);
+const tokensCss = stripComments(read("src/foundations/tokens.css"));
+const componentCss = Object.fromEntries(componentNames.map((name, index) => [name, stripComments(read(componentFiles[index]))]));
+const declarationsIn = (css) => [...css.matchAll(/(^|[\s;{])(--ambar-[a-z0-9-]+)\s*:/gim)].map((match) => match[2]);
+const declarations = Object.fromEntries(componentNames.map((name) => [name, declarationsIn(componentCss[name])]));
+const isComponentToken = (token) => componentNames.some((name) => token.startsWith(`--ambar-${name}-`));
 
 test("tokens.css wraps every rule in @layer ambar and prefixes every token with --ambar-", () => {
   const trimmed = tokensCss.trim();
@@ -41,21 +39,32 @@ test("tokens.css wraps every rule in @layer ambar and prefixes every token with 
   expect(declared.filter((name) => !name.startsWith("--ambar-"))).toEqual([]);
 });
 
-test("component CSS reads only declared component tokens, and every component token is used", () => {
-  const declared = new Set(
-    [...tokensCss.matchAll(/(^|[\s;{])(--ambar-[a-z0-9-]+)\s*:/gim)].map((match) => match[2]),
-  );
-  const componentTokens = new Set([...declared].filter((name) => COMPONENT_TOKEN.test(name)));
+test("component CSS reads only its declared component tokens, and every component token is used", () => {
+  const declared = new Set(declarationsIn(tokensCss));
+  expect([...declared].filter(isComponentToken), "tokens.css must not declare component tokens").toEqual([]);
+  for (const name of componentNames) {
+    declared.add(...declarations[name]);
+  }
   const used = new Set();
   const problems = [];
 
-  for (const file of componentFiles) {
-    const css = stripComments(read(file));
+  for (const [index, name] of componentNames.entries()) {
+    const file = componentFiles[index];
+    const css = componentCss[name];
     expect(css.trim(), file).not.toBe("");
-    for (const match of css.matchAll(/var\((--ambar-[a-z0-9-]+)\s*[,)]/g)) {
+    const ownPrefix = `--ambar-${name}-`;
+    for (const token of declarations[name]) {
+      if (!token.startsWith(ownPrefix)) problems.push(`${file}: declares ${token}, not ${ownPrefix}*`);
+    }
+    const tokenBlock = css.match(/:root,\s*\[data-theme\]\s*\{([\s\S]*?)\n  \}/);
+    expect(tokenBlock, `${file} must declare tokens under :root, [data-theme]`).not.toBeNull();
+    expect(declarationsIn(tokenBlock[1]), `${file} tokens belong in its :root, [data-theme] block`).toEqual(declarations[name]);
+    const rulesCss = css.replace(tokenBlock[0], "");
+    for (const match of rulesCss.matchAll(/var\((--ambar-[a-z0-9-]+)\s*[,)]/g)) {
       used.add(match[1]);
-      if (!COMPONENT_TOKEN.test(match[1])) problems.push(`${file}: ${match[1]} is not a component token`);
-      if (!declared.has(match[1])) problems.push(`${file}: ${match[1]} is not declared in tokens.css`);
+      if (!isComponentToken(match[1])) problems.push(`${file}: ${match[1]} is not a component token`);
+      if (!match[1].startsWith(ownPrefix)) problems.push(`${file}: ${match[1]} is not its own component token`);
+      if (!declarations[name].includes(match[1])) problems.push(`${file}: ${match[1]} is not declared in its file`);
     }
     const rawColors = css.match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi) ?? [];
     expect(rawColors, `${file} uses raw color literals`).toEqual([]);
@@ -64,17 +73,20 @@ test("component CSS reads only declared component tokens, and every component to
   }
   expect(problems).toEqual([]);
 
-  const unused = [...componentTokens].filter((name) => !used.has(name));
+  const unused = [...declared].filter((name) => isComponentToken(name) && !used.has(name));
   expect(unused, "component tokens without a planned use").toEqual([]);
 
-  for (const component of ["button", "input", "field", "select", "checkbox", "card", "dialog", "tooltip"]) {
-    expect([...componentTokens].some((name) => name.startsWith(`--ambar-${component}-`)), component).toBe(true);
+  for (const name of componentNames) {
+    expect(declarations[name].some((token) => token.startsWith(`--ambar-${name}-`)), name).toBe(true);
   }
 });
 
 test("index.css aggregates tokens and every component file, without fonts", () => {
   const index = stripComments(read("src/index.css"));
-  for (const file of ["./tokens.css", "./button.css", "./input.css", "./field.css", "./select.css", "./checkbox.css", "./card.css", "./dialog.css", "./tooltip.css"]) {
+  for (const file of [
+    "./foundations/tokens.css",
+    ...componentNames.map((name) => `./components/${name}/${name}.css`),
+  ]) {
     expect(index).toContain(`@import "${file}";`);
   }
   expect(index).not.toMatch(/fonts/i);
@@ -82,14 +94,15 @@ test("index.css aggregates tokens and every component file, without fonts", () =
 });
 
 test("component tokens point at semantic roles or component aliases, never raw primitives", () => {
-  const block = tokensCss.slice(tokensCss.indexOf("Component tokens"));
   const primitive = /^--ambar-(neutral|amber|red|green|alpha|shadow-none|font-sans|font-size|font-weight|line-height|tracking|space|radius-[0-9]|border-width-[0-9]|size-|opacity-|duration-|ease-|z-[0-9])/;
   const offenders = [];
-  for (const match of block.matchAll(/(--ambar-[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
-    const [, name, value] = match;
-    if (!COMPONENT_TOKEN.test(name)) continue;
-    for (const ref of value.matchAll(/var\((--ambar-[a-z0-9-]+)\s*[,)]/g)) {
-      if (primitive.test(ref[1])) offenders.push(`${name} -> ${ref[1]}`);
+  for (const name of componentNames) {
+    for (const match of componentCss[name].matchAll(/(--ambar-[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
+      const [, token, value] = match;
+      if (!token.startsWith(`--ambar-${name}-`)) continue;
+      for (const ref of value.matchAll(/var\((--ambar-[a-z0-9-]+)\s*[,)]/g)) {
+        if (primitive.test(ref[1])) offenders.push(`${token} -> ${ref[1]}`);
+      }
     }
   }
   expect(offenders).toEqual([]);

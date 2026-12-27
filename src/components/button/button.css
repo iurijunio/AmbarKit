@@ -1,5 +1,53 @@
 /* Button: primary (default), secondary, ghost and danger on <button> or <a>. */
 @layer ambar {
+  :root,
+  [data-theme] {
+    /* Button tokens */
+    --ambar-button-height-sm: var(--ambar-control-height-sm);
+    --ambar-button-height-md: var(--ambar-control-height-md);
+    --ambar-button-height-lg: var(--ambar-control-height-lg);
+    --ambar-button-padding-x: var(--ambar-spacing-md);
+    --ambar-button-padding-y: var(--ambar-spacing-2xs);
+    --ambar-button-gap: var(--ambar-spacing-xs);
+    --ambar-button-radius: var(--ambar-radius-control);
+    --ambar-button-border-width: var(--ambar-border-width-control);
+    --ambar-button-font-size: var(--ambar-text-control-size);
+    --ambar-button-font-weight: var(--ambar-text-label-weight);
+    --ambar-button-line-height: var(--ambar-text-control-line-height);
+    --ambar-button-primary-bg: var(--ambar-color-primary);
+    --ambar-button-primary-color: var(--ambar-color-primary-text);
+    --ambar-button-primary-border-color: var(--ambar-color-primary);
+    --ambar-button-primary-bg-hover: var(--ambar-color-primary-hover);
+    --ambar-button-primary-color-hover: var(--ambar-color-primary-hover-text);
+    --ambar-button-primary-border-color-hover: var(--ambar-color-primary-hover);
+    --ambar-button-secondary-bg: var(--ambar-color-secondary);
+    --ambar-button-secondary-color: var(--ambar-color-secondary-text);
+    --ambar-button-secondary-border-color: var(--ambar-color-border-control);
+    --ambar-button-secondary-bg-hover: var(--ambar-color-secondary-hover);
+    --ambar-button-secondary-color-hover: var(--ambar-color-hover-text);
+    --ambar-button-secondary-border-color-hover: var(--ambar-color-border-control-hover);
+    --ambar-button-ghost-bg: var(--ambar-color-bg);
+    --ambar-button-ghost-color: var(--ambar-color-text);
+    --ambar-button-ghost-border-color: var(--ambar-color-bg);
+    --ambar-button-ghost-bg-hover: var(--ambar-color-hover);
+    --ambar-button-ghost-color-hover: var(--ambar-color-hover-text);
+    --ambar-button-ghost-border-color-hover: var(--ambar-color-hover);
+    --ambar-button-danger-bg: var(--ambar-color-danger);
+    --ambar-button-danger-color: var(--ambar-color-danger-contrast);
+    --ambar-button-danger-border-color: var(--ambar-color-danger);
+    --ambar-button-danger-bg-hover: var(--ambar-color-danger-hover);
+    --ambar-button-danger-color-hover: var(--ambar-color-danger-contrast);
+    --ambar-button-danger-border-color-hover: var(--ambar-color-danger-hover);
+    --ambar-button-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-button-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-button-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-button-disabled-bg: var(--ambar-color-muted);
+    --ambar-button-disabled-color: var(--ambar-color-muted-text);
+    --ambar-button-disabled-border-color: var(--ambar-color-border-control);
+    --ambar-button-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-button-transition-easing: var(--ambar-motion-easing);
+  }
+
   .ambar-button {
     box-sizing: border-box;
     display: inline-flex;

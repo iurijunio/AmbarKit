@@ -1,5 +1,20 @@
 /* Field: label, required marker, hint and error text that wire to a control by id. */
 @layer ambar {
+  :root,
+  [data-theme] {
+    /* Field tokens */
+    --ambar-field-gap: var(--ambar-spacing-2xs);
+    --ambar-field-label-color: var(--ambar-color-text);
+    --ambar-field-label-size: var(--ambar-text-label-size);
+    --ambar-field-label-weight: var(--ambar-text-label-weight);
+    --ambar-field-label-line-height: var(--ambar-text-label-line-height);
+    --ambar-field-required-color: var(--ambar-color-muted-text);
+    --ambar-field-hint-color: var(--ambar-color-muted-text);
+    --ambar-field-error-color: var(--ambar-color-danger);
+    --ambar-field-message-size: var(--ambar-text-small-size);
+    --ambar-field-message-line-height: var(--ambar-text-small-line-height);
+  }
+
   .ambar-field {
     display: flex;
     flex-direction: column;

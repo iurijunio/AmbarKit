@@ -1,5 +1,45 @@
 /* Card: default, interactive (hover/focus) and selected (border plus check badge, not colour alone). */
 @layer ambar {
+  :root,
+  [data-theme] {
+    /* Card tokens */
+    --ambar-card-bg: var(--ambar-color-surface);
+    --ambar-card-color: var(--ambar-color-text);
+    --ambar-card-meta-color: var(--ambar-color-muted-text);
+    --ambar-card-border-width: var(--ambar-border-width-surface);
+    --ambar-card-border-color: var(--ambar-color-border);
+    --ambar-card-radius: var(--ambar-radius-surface);
+    --ambar-card-padding: var(--ambar-spacing-xl);
+    --ambar-card-gap: var(--ambar-spacing-sm);
+    --ambar-card-shadow: var(--ambar-shadow-card);
+    --ambar-card-title-size: var(--ambar-text-heading-size);
+    --ambar-card-title-weight: var(--ambar-text-heading-weight);
+    --ambar-card-title-line-height: var(--ambar-text-heading-line-height);
+    --ambar-card-body-size: var(--ambar-text-small-size);
+    --ambar-card-body-weight: var(--ambar-text-small-weight);
+    --ambar-card-body-line-height: var(--ambar-text-small-line-height);
+    --ambar-card-meta-size: var(--ambar-text-caption-size);
+    --ambar-card-meta-line-height: var(--ambar-text-caption-line-height);
+    --ambar-card-hover-bg: var(--ambar-color-hover);
+    --ambar-card-hover-color: var(--ambar-color-hover-text);
+    --ambar-card-hover-border-color: var(--ambar-color-border-control-hover);
+    --ambar-card-selected-border-width: var(--ambar-border-width-surface);
+    --ambar-card-selected-border-color: var(--ambar-color-border-control-hover);
+    --ambar-card-selected-marker-bg: var(--ambar-color-muted);
+    --ambar-card-selected-marker-color: var(--ambar-color-text);
+    --ambar-card-selected-marker-size: var(--ambar-text-caption-size);
+    --ambar-card-selected-marker-weight: var(--ambar-text-caption-weight);
+    --ambar-card-selected-marker-gap: var(--ambar-spacing-2xs);
+    --ambar-card-selected-marker-padding-x: var(--ambar-spacing-xs);
+    --ambar-card-selected-marker-padding-y: var(--ambar-spacing-2xs);
+    --ambar-card-selected-marker-radius: var(--ambar-radius-indicator);
+    --ambar-card-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-card-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-card-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-card-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-card-transition-easing: var(--ambar-motion-easing);
+  }
+
   .ambar-card {
     box-sizing: border-box;
     display: flex;

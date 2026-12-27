@@ -1,5 +1,27 @@
 /* Tooltip: popover="hint" surface with arrow and a hover bridge over the gap. */
 @layer ambar {
+  :root,
+  [data-theme] {
+    /* Tooltip tokens */
+    --ambar-tooltip-bg: var(--ambar-color-inverse-surface);
+    --ambar-tooltip-color: var(--ambar-color-inverse-text);
+    --ambar-tooltip-radius: var(--ambar-radius-control);
+    --ambar-tooltip-padding-x: var(--ambar-spacing-sm);
+    --ambar-tooltip-padding-y: var(--ambar-spacing-xs);
+    --ambar-tooltip-font-size: var(--ambar-text-caption-size);
+    --ambar-tooltip-line-height: var(--ambar-text-caption-line-height);
+    --ambar-tooltip-font-weight: var(--ambar-text-caption-weight);
+    --ambar-tooltip-max-width: var(--ambar-overlay-max-width-sm);
+    --ambar-tooltip-gap: var(--ambar-spacing-xs);
+    --ambar-tooltip-arrow-size: var(--ambar-spacing-xs);
+    --ambar-tooltip-arrow-x: 50%;
+    --ambar-tooltip-viewport-margin: var(--ambar-spacing-md);
+    --ambar-tooltip-border-width: var(--ambar-border-width-surface);
+    --ambar-tooltip-z: var(--ambar-z-tooltip);
+    --ambar-tooltip-transition-duration: var(--ambar-motion-duration-medium);
+    --ambar-tooltip-transition-easing: var(--ambar-motion-easing);
+  }
+
   .ambar-tooltip {
     position: fixed;
     inset: auto;

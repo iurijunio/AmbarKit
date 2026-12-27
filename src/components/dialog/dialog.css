@@ -1,5 +1,30 @@
 /* Dialog: native <dialog> driven by command/commandfor/closedby; long content scrolls inside. */
 @layer ambar {
+  :root,
+  [data-theme] {
+    /* Dialog tokens */
+    --ambar-dialog-bg: var(--ambar-color-surface-raised);
+    --ambar-dialog-color: var(--ambar-color-text);
+    --ambar-dialog-muted-color: var(--ambar-color-muted-text);
+    --ambar-dialog-border-width: var(--ambar-border-width-surface);
+    --ambar-dialog-border-color: var(--ambar-color-border);
+    --ambar-dialog-radius: var(--ambar-radius-surface);
+    --ambar-dialog-padding: var(--ambar-spacing-xl);
+    --ambar-dialog-gap: var(--ambar-spacing-md);
+    --ambar-dialog-max-width: var(--ambar-overlay-max-width-md);
+    --ambar-dialog-viewport-margin: var(--ambar-spacing-xl);
+    --ambar-dialog-shadow: var(--ambar-shadow-overlay);
+    --ambar-dialog-backdrop: var(--ambar-color-scrim);
+    --ambar-dialog-title-size: var(--ambar-text-title-size);
+    --ambar-dialog-title-weight: var(--ambar-text-title-weight);
+    --ambar-dialog-title-line-height: var(--ambar-text-title-line-height);
+    --ambar-dialog-title-tracking: var(--ambar-text-title-tracking);
+    --ambar-dialog-body-size: var(--ambar-text-small-size);
+    --ambar-dialog-body-line-height: var(--ambar-text-small-line-height);
+    --ambar-dialog-footer-gap: var(--ambar-spacing-xs);
+    --ambar-dialog-z: var(--ambar-z-dialog);
+  }
+
   .ambar-dialog {
     box-sizing: border-box;
     z-index: var(--ambar-dialog-z);

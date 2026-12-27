@@ -1,5 +1,34 @@
 /* Checkbox: native input with a drawn box, including :checked, :indeterminate and :user-invalid. */
 @layer ambar {
+  :root,
+  [data-theme] {
+    /* Checkbox tokens */
+    --ambar-checkbox-size: var(--ambar-indicator-size);
+    --ambar-checkbox-radius: var(--ambar-radius-indicator);
+    --ambar-checkbox-gap: var(--ambar-spacing-xs);
+    --ambar-checkbox-touch-target: var(--ambar-touch-target-min);
+    --ambar-checkbox-bg: var(--ambar-color-field);
+    --ambar-checkbox-border-width: var(--ambar-border-width-control);
+    --ambar-checkbox-mark-width: var(--ambar-border-width-strong);
+    --ambar-checkbox-border-color: var(--ambar-color-border-control);
+    --ambar-checkbox-border-color-hover: var(--ambar-color-border-control-hover);
+    --ambar-checkbox-border-color-error: var(--ambar-color-danger);
+    --ambar-checkbox-checked-bg: var(--ambar-color-primary);
+    --ambar-checkbox-checked-border-color: var(--ambar-color-primary);
+    --ambar-checkbox-checked-mark-color: var(--ambar-color-primary-text);
+    --ambar-checkbox-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-checkbox-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-checkbox-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-checkbox-disabled-bg: var(--ambar-color-muted);
+    --ambar-checkbox-disabled-label-color: var(--ambar-color-muted-text);
+    --ambar-checkbox-label-color: var(--ambar-color-text);
+    --ambar-checkbox-label-size: var(--ambar-text-small-size);
+    --ambar-checkbox-label-weight: var(--ambar-text-body-weight);
+    --ambar-checkbox-label-line-height: var(--ambar-text-small-line-height);
+    --ambar-checkbox-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-checkbox-transition-easing: var(--ambar-motion-easing);
+  }
+
   .ambar-checkbox {
     position: relative;
     display: inline-flex;

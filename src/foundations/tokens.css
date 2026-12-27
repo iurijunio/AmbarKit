@@ -1,0 +1,293 @@
+/*
+  Ambar tokens: Hairline defaults, primitives -> semantic -> component.
+  Every rule lives in @layer ambar, so app CSS overrides tokens without specificity fights.
+  Semantic tokens declare var() on :root and [data-theme] so nested themes re-resolve; component tokens live in each component CSS.
+  Dark OLED is the default. Light is [data-theme="light"]; [data-theme="dark"] works nested in light.
+  Amber appears only in focus rings; checked, selected, required and text selection stay neutral.
+*/
+@layer ambar {
+  /* ---------- 1. Primitives (raw scales) ---------- */
+  :root {
+    /* Neutrals (shared by both themes) */
+    --ambar-neutral-0: #ffffff;
+    --ambar-neutral-100: #f5f5f5;
+    --ambar-neutral-125: #f0f0f0;
+    --ambar-neutral-150: #e6e6e6;
+    --ambar-neutral-200: #e5e5e5;
+    --ambar-neutral-250: #d4d4d4;
+    --ambar-neutral-300: #a3a3a3;
+    --ambar-neutral-400: #808080;
+    --ambar-neutral-600: #666666;
+    --ambar-neutral-700: #3a3a3a;
+    --ambar-neutral-800: #262626;
+    --ambar-neutral-850: #1f1f1f;
+    --ambar-neutral-875: #1a1a1a;
+    --ambar-neutral-900: #141414;
+    --ambar-neutral-925: #0f0f0f;
+    --ambar-neutral-950: #0a0a0a;
+    --ambar-neutral-1000: #000000;
+
+    /* Amber (focus only), danger and success (Orca OLED starting values for dark) */
+    --ambar-amber-400: #f2c94c;
+    --ambar-amber-700: #8a5a00;
+    --ambar-red-300: #ff8c8c;
+    --ambar-red-400: #ff6b6b;
+    --ambar-red-700: #c92a2a;
+    --ambar-red-800: #a31f1f;
+    --ambar-green-400: #5fd38d;
+    --ambar-green-700: #157f4b;
+
+    /* Alpha blacks for shadows and scrims */
+    --ambar-alpha-black-8: rgb(0 0 0 / 0.08);
+    --ambar-alpha-black-16: rgb(0 0 0 / 0.16);
+    --ambar-alpha-black-24: rgb(0 0 0 / 0.24);
+    --ambar-alpha-black-48: rgb(0 0 0 / 0.48);
+    --ambar-alpha-black-72: rgb(0 0 0 / 0.72);
+    --ambar-shadow-none: none;
+
+    /* Type */
+    --ambar-font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ambar-font-size-1: 0.75rem;
+    --ambar-font-size-2: 0.875rem;
+    --ambar-font-size-3: 1rem;
+    --ambar-font-size-4: 1.125rem;
+    --ambar-font-size-5: 1.375rem;
+    --ambar-font-size-6: 2.25rem;
+    --ambar-font-weight-regular: 400;
+    --ambar-font-weight-medium: 500;
+    --ambar-font-weight-semibold: 600;
+    --ambar-line-height-tight: 1.2;
+    --ambar-line-height-snug: 1.4;
+    --ambar-line-height-normal: 1.55;
+    --ambar-tracking-tight: -0.02em;
+
+    /* Spacing (Hairline: tight rhythm) */
+    --ambar-space-4: 0.25rem;
+    --ambar-space-6: 0.375rem;
+    --ambar-space-10: 0.625rem;
+    --ambar-space-12: 0.75rem;
+    --ambar-space-16: 1rem;
+    --ambar-space-20: 1.25rem;
+    --ambar-space-28: 1.75rem;
+    --ambar-space-40: 2.5rem;
+    --ambar-space-56: 3.5rem;
+
+    /* Radius (Hairline: small radii) */
+    --ambar-radius-0: 0px;
+    --ambar-radius-2: 2px;
+    --ambar-radius-4: 4px;
+
+    /* Borders */
+    --ambar-border-width-1: 1px;
+    --ambar-border-width-2: 2px;
+
+    /* Sizes */
+    --ambar-size-2: 2px;
+    --ambar-size-16: 16px;
+    --ambar-size-18: 18px;
+    --ambar-size-28: 28px;
+    --ambar-size-34: 34px;
+    --ambar-size-42: 42px;
+    --ambar-size-44: 44px;
+    --ambar-size-48: 48px;
+    --ambar-size-256: 256px;
+    --ambar-size-448: 448px;
+
+    /* Motion */
+    --ambar-duration-0: 0ms;
+    --ambar-duration-fast: 120ms;
+    --ambar-duration-medium: 160ms;
+    --ambar-duration-normal: 200ms;
+    --ambar-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Stacking */
+    --ambar-z-100: 100;
+    --ambar-z-200: 200;
+    --ambar-z-300: 300;
+    --ambar-z-400: 400;
+    --ambar-z-500: 500;
+  }
+
+  /* ---------- 2a. Semantic roles: dimensions and type (theme-independent) ---------- */
+  :root {
+    /* Type roles (Hairline: medium headings, regular captions) */
+    --ambar-font-family: var(--ambar-font-sans);
+    --ambar-text-display-size: var(--ambar-font-size-6);
+    --ambar-text-display-line-height: var(--ambar-line-height-tight);
+    --ambar-text-display-weight: var(--ambar-font-weight-medium);
+    --ambar-text-display-tracking: var(--ambar-tracking-tight);
+    --ambar-text-title-size: var(--ambar-font-size-5);
+    --ambar-text-title-line-height: var(--ambar-line-height-tight);
+    --ambar-text-title-weight: var(--ambar-font-weight-medium);
+    --ambar-text-title-tracking: var(--ambar-tracking-tight);
+    --ambar-text-heading-size: var(--ambar-font-size-4);
+    --ambar-text-heading-line-height: var(--ambar-line-height-snug);
+    --ambar-text-heading-weight: var(--ambar-font-weight-medium);
+    --ambar-text-body-size: var(--ambar-font-size-3);
+    --ambar-text-body-line-height: var(--ambar-line-height-normal);
+    --ambar-text-body-weight: var(--ambar-font-weight-regular);
+    --ambar-text-small-size: var(--ambar-font-size-2);
+    --ambar-text-small-line-height: var(--ambar-line-height-snug);
+    --ambar-text-small-weight: var(--ambar-font-weight-regular);
+    --ambar-text-label-size: var(--ambar-font-size-2);
+    --ambar-text-label-line-height: var(--ambar-line-height-snug);
+    --ambar-text-label-weight: var(--ambar-font-weight-medium);
+    --ambar-text-caption-size: var(--ambar-font-size-1);
+    --ambar-text-caption-line-height: var(--ambar-line-height-snug);
+    --ambar-text-caption-weight: var(--ambar-font-weight-regular);
+    --ambar-text-control-size: var(--ambar-font-size-2);
+    --ambar-text-control-line-height: var(--ambar-line-height-snug);
+
+    /* Spacing roles */
+    --ambar-spacing-2xs: var(--ambar-space-4);
+    --ambar-spacing-xs: var(--ambar-space-6);
+    --ambar-spacing-sm: var(--ambar-space-10);
+    --ambar-spacing-md: var(--ambar-space-12);
+    --ambar-spacing-lg: var(--ambar-space-16);
+    --ambar-spacing-xl: var(--ambar-space-20);
+    --ambar-spacing-2xl: var(--ambar-space-28);
+    --ambar-spacing-3xl: var(--ambar-space-40);
+    --ambar-spacing-4xl: var(--ambar-space-56);
+
+    /* Shape */
+    --ambar-radius-control: var(--ambar-radius-2);
+    --ambar-radius-surface: var(--ambar-radius-4);
+    --ambar-radius-indicator: var(--ambar-radius-2);
+    --ambar-border-width-control: var(--ambar-border-width-1);
+    --ambar-border-width-surface: var(--ambar-border-width-1);
+    --ambar-border-width-strong: var(--ambar-border-width-2);
+
+    /* Control sizes (Hairline: compact) */
+    --ambar-control-height-sm: var(--ambar-size-28);
+    --ambar-control-height-md: var(--ambar-size-34);
+    --ambar-control-height-lg: var(--ambar-size-42);
+    --ambar-indicator-size: var(--ambar-size-18);
+    --ambar-icon-size: var(--ambar-size-16);
+    --ambar-touch-target-min: var(--ambar-size-44);
+
+    /* Overlay sizes */
+    --ambar-overlay-max-width-sm: var(--ambar-size-256);
+    --ambar-overlay-max-width-md: var(--ambar-size-448);
+
+    /* Focus and state */
+    --ambar-focus-ring-width: var(--ambar-border-width-2);
+    --ambar-focus-ring-offset: var(--ambar-size-2);
+
+    /* Motion roles */
+    --ambar-motion-duration-fast: var(--ambar-duration-fast);
+    --ambar-motion-duration-medium: var(--ambar-duration-medium);
+    --ambar-motion-duration-normal: var(--ambar-duration-normal);
+    --ambar-motion-easing: var(--ambar-ease-standard);
+
+    /* Overlay stacking */
+    --ambar-z-dialog: var(--ambar-z-400);
+    --ambar-z-tooltip: var(--ambar-z-500);
+  }
+
+  /* ---------- 2b. Semantic roles: color and depth, dark OLED default ---------- */
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --ambar-color-bg: var(--ambar-neutral-1000);
+    --ambar-color-surface: var(--ambar-neutral-1000);
+    --ambar-color-surface-raised: var(--ambar-neutral-1000);
+    --ambar-color-field: var(--ambar-neutral-1000);
+    --ambar-color-muted: var(--ambar-neutral-925);
+    --ambar-color-secondary: var(--ambar-neutral-900);
+    --ambar-color-secondary-text: var(--ambar-neutral-150);
+    --ambar-color-secondary-hover: var(--ambar-neutral-850);
+    --ambar-color-hover: var(--ambar-neutral-875);
+    --ambar-color-hover-text: var(--ambar-neutral-100);
+    --ambar-color-border: var(--ambar-neutral-800);
+    /* Control borders keep 3:1 on black, hover and field fills; #2a2a2a would fail. */
+    --ambar-color-border-control: var(--ambar-neutral-600);
+    --ambar-color-border-control-hover: var(--ambar-neutral-300);
+    --ambar-color-text: var(--ambar-neutral-150);
+    --ambar-color-muted-text: var(--ambar-neutral-300);
+    --ambar-color-primary: var(--ambar-neutral-150);
+    --ambar-color-primary-text: var(--ambar-neutral-1000);
+    --ambar-color-primary-hover: var(--ambar-neutral-0);
+    --ambar-color-primary-hover-text: var(--ambar-neutral-1000);
+    --ambar-color-selection: var(--ambar-neutral-700);
+    --ambar-color-selection-text: var(--ambar-neutral-100);
+    --ambar-color-focus: var(--ambar-amber-400);
+    --ambar-color-danger: var(--ambar-red-400);
+    --ambar-color-danger-hover: var(--ambar-red-300);
+    --ambar-color-danger-contrast: var(--ambar-neutral-1000);
+    --ambar-color-success: var(--ambar-green-400);
+    --ambar-color-inverse-surface: var(--ambar-neutral-800);
+    --ambar-color-inverse-text: var(--ambar-neutral-100);
+    --ambar-color-scrim: var(--ambar-alpha-black-72);
+    --ambar-shadow-sm: 0 1px 2px var(--ambar-alpha-black-72);
+    --ambar-shadow-md: 0 8px 24px var(--ambar-alpha-black-72);
+    --ambar-shadow-lg: 0 20px 48px var(--ambar-alpha-black-72);
+    --ambar-shadow-card: var(--ambar-shadow-none);
+    --ambar-shadow-overlay: var(--ambar-shadow-lg);
+  }
+
+  /* ---------- 2c. Semantic roles: color and depth, light ---------- */
+  [data-theme="light"] {
+    color-scheme: light;
+    --ambar-color-bg: var(--ambar-neutral-0);
+    --ambar-color-surface: var(--ambar-neutral-0);
+    --ambar-color-surface-raised: var(--ambar-neutral-0);
+    --ambar-color-field: var(--ambar-neutral-0);
+    --ambar-color-muted: var(--ambar-neutral-100);
+    --ambar-color-secondary: var(--ambar-neutral-125);
+    --ambar-color-secondary-text: var(--ambar-neutral-950);
+    --ambar-color-secondary-hover: var(--ambar-neutral-200);
+    --ambar-color-hover: var(--ambar-neutral-100);
+    --ambar-color-hover-text: var(--ambar-neutral-950);
+    --ambar-color-border: var(--ambar-neutral-200);
+    --ambar-color-border-control: var(--ambar-neutral-400);
+    --ambar-color-border-control-hover: var(--ambar-neutral-600);
+    --ambar-color-text: var(--ambar-neutral-950);
+    --ambar-color-muted-text: var(--ambar-neutral-600);
+    --ambar-color-primary: var(--ambar-neutral-950);
+    --ambar-color-primary-text: var(--ambar-neutral-0);
+    --ambar-color-primary-hover: var(--ambar-neutral-800);
+    --ambar-color-primary-hover-text: var(--ambar-neutral-0);
+    --ambar-color-selection: var(--ambar-neutral-250);
+    --ambar-color-selection-text: var(--ambar-neutral-950);
+    /* Darker amber: #f2c94c on white is under 3:1, so it cannot mark focus here. */
+    --ambar-color-focus: var(--ambar-amber-700);
+    --ambar-color-danger: var(--ambar-red-700);
+    --ambar-color-danger-hover: var(--ambar-red-800);
+    --ambar-color-danger-contrast: var(--ambar-neutral-0);
+    --ambar-color-success: var(--ambar-green-700);
+    --ambar-color-inverse-surface: var(--ambar-neutral-950);
+    --ambar-color-inverse-text: var(--ambar-neutral-0);
+    --ambar-color-scrim: var(--ambar-alpha-black-48);
+    --ambar-shadow-sm: 0 1px 2px var(--ambar-alpha-black-16);
+    --ambar-shadow-md: 0 6px 16px var(--ambar-alpha-black-16), 0 1px 2px var(--ambar-alpha-black-8);
+    --ambar-shadow-lg: 0 16px 40px var(--ambar-alpha-black-24), 0 2px 6px var(--ambar-alpha-black-8);
+    --ambar-shadow-card: var(--ambar-shadow-none);
+    --ambar-shadow-overlay: var(--ambar-shadow-lg);
+  }
+
+  /* ---------- 2d. Semantic alias, resolved at each [data-theme] boundary ---------- */
+  :root,
+  [data-theme] {
+    --ambar-focus-ring-color: var(--ambar-color-focus);
+  }
+
+  /* Reduced motion zeroes the motion roles; component tokens follow through var(). */
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-theme] {
+      --ambar-motion-duration-fast: var(--ambar-duration-0);
+      --ambar-motion-duration-medium: var(--ambar-duration-0);
+      --ambar-motion-duration-normal: var(--ambar-duration-0);
+    }
+  }
+
+  /* Coarse pointers lift compact controls to a comfortable touch target. */
+  @media (pointer: coarse) {
+    :root,
+    [data-theme] {
+      --ambar-control-height-sm: var(--ambar-size-44);
+      --ambar-control-height-md: var(--ambar-size-44);
+      --ambar-control-height-lg: var(--ambar-size-48);
+    }
+  }
+}

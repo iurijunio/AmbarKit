@@ -1,7 +1,7 @@
-import "../src/fonts.css";
+import "../src/foundations/fonts.css";
 import "../src/index.css";
-import { registerTooltip } from "../src/tooltip.js";
-import { registerDialog } from "../src/dialog.js";
+import { registerTooltip } from "../src/components/tooltip/tooltip.js";
+import { registerDialog } from "../src/components/dialog/dialog.js";
 import "./catalog.css";
 
 registerTooltip();

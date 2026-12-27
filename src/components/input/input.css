@@ -1,5 +1,33 @@
 /* Input: native text-like inputs with default, hover, focus, invalid and disabled states. */
 @layer ambar {
+  :root,
+  [data-theme] {
+    /* Input tokens */
+    --ambar-input-height: var(--ambar-control-height-md);
+    --ambar-input-padding-x: var(--ambar-spacing-sm);
+    --ambar-input-radius: var(--ambar-radius-control);
+    --ambar-input-bg: var(--ambar-color-field);
+    --ambar-input-bg-hover: var(--ambar-color-hover);
+    --ambar-input-color: var(--ambar-color-text);
+    --ambar-input-placeholder-color: var(--ambar-color-muted-text);
+    --ambar-input-border-width: var(--ambar-border-width-control);
+    --ambar-input-border-color: var(--ambar-color-border-control);
+    --ambar-input-border-color-hover: var(--ambar-color-border-control-hover);
+    --ambar-input-border-color-focus: var(--ambar-color-border-control-hover);
+    --ambar-input-border-color-error: var(--ambar-color-danger);
+    --ambar-input-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-input-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-input-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-input-font-size: var(--ambar-text-control-size);
+    --ambar-input-font-weight: var(--ambar-text-body-weight);
+    --ambar-input-line-height: var(--ambar-text-control-line-height);
+    --ambar-input-disabled-bg: var(--ambar-color-muted);
+    --ambar-input-disabled-color: var(--ambar-color-muted-text);
+    --ambar-input-disabled-border-color: var(--ambar-color-border-control);
+    --ambar-input-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-input-transition-easing: var(--ambar-motion-easing);
+  }
+
   .ambar-input {
     box-sizing: border-box;
     width: 100%;

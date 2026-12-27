@@ -2,7 +2,7 @@
 
 ## Orca OLED theme
 
-The dark palette in `src/tokens.css` starts from the Orca OLED theme.
+The dark palette in `src/foundations/tokens.css` starts from the Orca OLED theme.
 
 Source: https://github.com/stablyai/orca-plugins
 
@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## Poppins
 
-`src/fonts/` contains Poppins woff2 files from `@fontsource/poppins` 6.0.0.
+`src/foundations/fonts/` contains Poppins woff2 files from `@fontsource/poppins` 6.0.0.
 
 Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins).
-Licensed under the SIL Open Font License 1.1; see `src/fonts/OFL.txt`.
+Licensed under the SIL Open Font License 1.1; see `src/foundations/fonts/OFL.txt`.

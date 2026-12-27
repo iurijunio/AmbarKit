@@ -1,22 +1,16 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readCss = (file) => readFileSync(path.join(root, file), "utf8");
-const tokensCss = readCss("src/tokens.css");
-
-const FILES = {
-  button: "src/button.css",
-  input: "src/input.css",
-  field: "src/field.css",
-  select: "src/select.css",
-  checkbox: "src/checkbox.css",
-  card: "src/card.css",
-  dialog: "src/dialog.css",
-  tooltip: "src/tooltip.css",
-};
+const tokensCss = readCss("src/foundations/tokens.css");
+const componentNames = readdirSync(path.join(root, "src/components"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+const FILES = Object.fromEntries(componentNames.map((name) => [name, `src/components/${name}/${name}.css`]));
 
 function stripBaseSelectSupport(css) {
   const start = css.indexOf("@supports (appearance: base-select)");
@@ -144,19 +138,21 @@ function tokenColor(page, token) {
 const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? "");
 
 const ISOLATED = [
-  { name: "button", file: FILES.button, body: `<button id="target" class="ambar-button" type="button">Go</button>`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
-  { name: "input", file: FILES.input, body: `<input id="target" class="ambar-input" type="text" value="x">`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
-  { name: "field", file: FILES.field, body: `<div id="target" class="ambar-field"><span class="ambar-field__label">Label</span></div>`, checks: [["display", "flex"], ["row-gap", "4px"]] },
-  { name: "select", file: FILES.select, body: `<select id="target" class="ambar-select"><option>A</option></select>`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
-  { name: "checkbox", file: FILES.checkbox, body: `<label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="target" class="ambar-checkbox__box"></span><span class="ambar-checkbox__label">Label</span></label>`, checks: [["width", "18px"], ["border-radius", "2px"]] },
-  { name: "card", file: FILES.card, body: `<article id="target" class="ambar-card">Card</article>`, checks: [["padding-top", "20px"], ["border-radius", "4px"]] },
-  { name: "dialog", file: FILES.dialog, body: `<dialog id="target" class="ambar-dialog" open>Dialog</dialog>`, checks: [["max-width", "448px"], ["border-radius", "4px"], ["overflow-y", "auto"]] },
-  { name: "tooltip", file: FILES.tooltip, body: `<div id="target" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`, checks: [["display", "block"], ["position", "fixed"], ["border-radius", "2px"], ["padding-left", "10px"]] },
+  { name: "button", body: `<button id="target" class="ambar-button" type="button">Go</button>`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
+  { name: "input", body: `<input id="target" class="ambar-input" type="text" value="x">`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
+  { name: "field", body: `<div id="target" class="ambar-field"><span class="ambar-field__label">Label</span></div>`, checks: [["display", "flex"], ["row-gap", "4px"]] },
+  { name: "select", body: `<select id="target" class="ambar-select"><option>A</option></select>`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
+  { name: "checkbox", body: `<label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="target" class="ambar-checkbox__box"></span><span class="ambar-checkbox__label">Label</span></label>`, checks: [["width", "18px"], ["border-radius", "2px"]] },
+  { name: "card", body: `<article id="target" class="ambar-card">Card</article>`, checks: [["padding-top", "20px"], ["border-radius", "4px"]] },
+  { name: "dialog", body: `<dialog id="target" class="ambar-dialog" open>Dialog</dialog>`, checks: [["max-width", "448px"], ["border-radius", "4px"], ["overflow-y", "auto"]] },
+  { name: "tooltip", body: `<div id="target" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`, checks: [["display", "block"], ["position", "fixed"], ["border-radius", "2px"], ["padding-left", "10px"]] },
 ];
 
-for (const item of ISOLATED) {
+for (const name of componentNames) {
+  const item = ISOLATED.find((entry) => entry.name === name);
+  if (!item) throw new Error(`Missing isolated fixture for ${name}`);
   test(`${item.name}.css works when imported alone with tokens.css`, async ({ page }) => {
-    await setFixture(page, { files: [item.file], body: item.body });
+    await setFixture(page, { files: [FILES[item.name]], body: item.body });
     for (const [property, expected] of item.checks) {
       expect(await cssValue(page, "#target", property), `${item.name} ${property}`).toBe(expected);
     }

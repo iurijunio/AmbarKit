@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dialogModule = `${encodeURI(`/@fs/${path.join(root, "src/dialog.js").replace(/\\/g, "/")}`)}?v=${Date.now()}`;
+const dialogModule = `${encodeURI(`/@fs/${path.join(root, "src/components/dialog/dialog.js").replace(/\\/g, "/")}`)}?v=${Date.now()}`;
 
 async function openWithoutNativeSupport(page) {
   await page.addInitScript(() => {
