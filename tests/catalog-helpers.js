@@ -23,9 +23,11 @@ export const TITLES = {
 export const STATE_COUNTS = {
   button: 23,
   input: 8,
+  textarea: 5,
   field: 4,
   select: 5,
   checkbox: 7,
+  radio: 9,
   switch: 12,
   card: 4,
   dialog: 2,

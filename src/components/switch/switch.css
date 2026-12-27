@@ -199,14 +199,10 @@
       min-height: var(--ambar-switch-touch-target);
       min-width: var(--ambar-switch-touch-target);
     }
-    .ambar-switch::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      inset-inline-start: 0;
+    .ambar-switch__input {
+      top: calc(50% - var(--ambar-switch-touch-target) / 2);
       width: var(--ambar-switch-touch-target);
       height: var(--ambar-switch-touch-target);
-      transform: translateY(-50%);
     }
   }
   @media (forced-colors: active) {

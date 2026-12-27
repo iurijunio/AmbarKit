@@ -140,9 +140,11 @@ const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? "")
 const ISOLATED = [
   { name: "button", body: `<button id="target" class="ambar-button" type="button">Go</button>`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
   { name: "input", body: `<input id="target" class="ambar-input" type="text" value="x">`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
+  { name: "textarea", body: `<textarea id="target" class="ambar-textarea"></textarea>`, checks: [["display", "block"], ["border-radius", "2px"], ["resize", "vertical"]] },
   { name: "field", body: `<div id="target" class="ambar-field"><span class="ambar-field__label">Label</span></div>`, checks: [["display", "flex"], ["row-gap", "4px"]] },
   { name: "select", body: `<select id="target" class="ambar-select"><option>A</option></select>`, checks: [["min-height", "34px"], ["border-radius", "2px"]] },
   { name: "checkbox", body: `<label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="target" class="ambar-checkbox__box"></span><span class="ambar-checkbox__label">Label</span></label>`, checks: [["width", "18px"], ["border-radius", "2px"]] },
+  { name: "radio", body: `<label class="ambar-radio"><input class="ambar-radio__input" type="radio"><span id="target" class="ambar-radio__mark" aria-hidden="true"></span><span class="ambar-radio__label">Label</span></label>`, checks: [["width", "18px"], ["border-radius", "50%"]] },
   { name: "switch", body: `<label class="ambar-switch"><input class="ambar-switch__input" type="checkbox" role="switch"><span id="target" class="ambar-switch__track"><span class="ambar-switch__thumb"></span></span><span class="ambar-switch__label">Label</span></label>`, checks: [["width", "40px"], ["height", "20px"], ["border-radius", "10px"]] },
   { name: "card", body: `<article id="target" class="ambar-card">Card</article>`, checks: [["padding-top", "20px"], ["border-radius", "4px"]] },
   { name: "dialog", body: `<dialog id="target" class="ambar-dialog" open>Dialog</dialog>`, checks: [["max-width", "448px"], ["border-radius", "4px"], ["overflow-y", "auto"]] },
@@ -167,25 +169,14 @@ for (const name of componentNames) {
   });
 }
 
-test("long unbroken switch and checkbox labels wrap at 320px", async ({ page }) => {
+test("long unbroken switch, checkbox and radio labels wrap at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await setFixture(page, {
-    files: [FILES.switch, FILES.checkbox],
+    files: [FILES.switch, FILES.checkbox, FILES.radio],
     body: `<style>body{margin:0}</style>
-      <div id="swBox" style="width:200px">
-        <label class="ambar-switch">
-          <input class="ambar-switch__input" type="checkbox" role="switch">
-          <span class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span>
-          <span id="swLabel" class="ambar-switch__label">notifications@company.example.com</span>
-        </label>
-      </div>
-      <div id="cbBox" style="width:200px">
-        <label class="ambar-checkbox">
-          <input class="ambar-checkbox__input" type="checkbox">
-          <span class="ambar-checkbox__box" aria-hidden="true"></span>
-          <span id="cbLabel" class="ambar-checkbox__label">notifications@company.example.com</span>
-        </label>
-      </div>`,
+      <div id="swBox" style="width:200px"><label class="ambar-switch"><input class="ambar-switch__input" type="checkbox" role="switch"><span class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span><span id="swLabel" class="ambar-switch__label">notifications@company.example.com</span></label></div>
+      <div id="cbBox" style="width:200px"><label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span class="ambar-checkbox__box" aria-hidden="true"></span><span id="cbLabel" class="ambar-checkbox__label">notifications@company.example.com</span></label></div>
+      <div id="radBox" style="width:200px"><label class="ambar-radio"><input class="ambar-radio__input" type="radio" name="long-radio"><span class="ambar-radio__mark" aria-hidden="true"></span><span id="radLabel" class="ambar-radio__label">notifications@company.example.com</span></label></div>`,
   });
   const result = await page.evaluate(() => {
     const rect = (selector) => {
@@ -199,11 +190,53 @@ test("long unbroken switch and checkbox labels wrap at 320px", async ({ page }) 
       switchLabel: rect("#swLabel"),
       checkboxBox: rect("#cbBox"),
       checkboxLabel: rect("#cbLabel"),
+      radioBox: rect("#radBox"),
+      radioLabel: rect("#radLabel"),
     };
   });
   expect(result.switchLabel.right, "switch label inside its box").toBeLessThanOrEqual(result.switchBox.right);
   expect(result.checkboxLabel.right, "checkbox label inside its box").toBeLessThanOrEqual(result.checkboxBox.right);
+  expect(result.radioLabel.right, "radio label inside its box").toBeLessThanOrEqual(result.radioBox.right);
   expect(result.scrollWidth, "document width").toBeLessThanOrEqual(result.viewport);
+});
+
+test("radio group uses native arrow keys and a form reset restores the default", async ({ page }) => {
+  await setFixture(page, {
+    files: [FILES.radio],
+    body: `
+      <form id="radioForm">
+        <fieldset class="ambar-radio-group">
+          <legend>Delivery</legend>
+          <label class="ambar-radio">
+            <input id="standard" class="ambar-radio__input" type="radio" name="delivery" value="standard" checked>
+            <span class="ambar-radio__mark" aria-hidden="true"></span>
+            <span class="ambar-radio__label">Standard delivery</span>
+          </label>
+          <label class="ambar-radio">
+            <input id="express" class="ambar-radio__input" type="radio" name="delivery" value="express">
+            <span class="ambar-radio__mark" aria-hidden="true"></span>
+            <span class="ambar-radio__label">Express delivery</span>
+          </label>
+        </fieldset>
+        <button id="reset" type="reset">Reset</button>
+      </form>`,
+  });
+  const value = () => page.evaluate(() => new FormData(document.getElementById("radioForm")).get("delivery"));
+  expect(await value()).toBe("standard");
+  await page.locator("#standard").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#express")).toBeChecked();
+  await expect(page.locator("#standard")).not.toBeChecked();
+  expect(await value()).toBe("express");
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator("#standard")).toBeChecked();
+  expect(await value()).toBe("standard");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#express")).toBeChecked();
+  await page.locator("#reset").click();
+  await expect(page.locator("#standard")).toBeChecked();
+  await expect(page.locator("#express")).not.toBeChecked();
+  expect(await value()).toBe("standard");
 });
 
 test("keyboard: tab order, Space/Enter, checkbox toggle, select, dialog open, Esc and focus return", async ({ page }) => {
@@ -349,18 +382,26 @@ test("dialog fits a 320px viewport and long content scrolls inside it", async ({
 
 test("reduced motion zeroes component transitions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await setFixture(page, { files: [FILES.button], body: `<button id="btn" class="ambar-button" type="button">Go</button>` });
-  const durations = await cssValue(page, "#btn", "transition-duration");
-  expect(durations.split(",").every((value) => value.trim() === "0s"), durations).toBe(true);
+  await setFixture(page, {
+    files: [FILES.button, FILES.radio, FILES.textarea],
+    body: `<button id="btn" class="ambar-button" type="button">Go</button>
+      <label class="ambar-radio"><input class="ambar-radio__input" type="radio" name="rm-radio"><span id="rmRadio" class="ambar-radio__mark" aria-hidden="true"></span><span class="ambar-radio__label">Radio</span></label>
+      <textarea id="rmTextarea" class="ambar-textarea"></textarea>`,
+  });
+  for (const selector of ["#btn", "#rmRadio", "#rmTextarea"]) {
+    const durations = await cssValue(page, selector, "transition-duration");
+    expect(durations.split(",").every((value) => value.trim() === "0s"), `${selector} ${durations}`).toBe(true);
+  }
 });
 
 test("forced colors maps checked, invalid, button and tooltip edges to system colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await setFixture(page, {
-    files: [FILES.button, FILES.input, FILES.checkbox, FILES.tooltip],
+    files: [FILES.button, FILES.input, FILES.textarea, FILES.checkbox, FILES.radio, FILES.tooltip],
     body: `
       <button id="btn" class="ambar-button" type="button">Go</button>
       <input id="inp" class="ambar-input" type="text" aria-invalid="true">
+      <textarea id="ta" class="ambar-textarea" aria-invalid="true">Invalid</textarea>
       <label class="ambar-checkbox">
         <input class="ambar-checkbox__input" type="checkbox" checked>
         <span id="box" class="ambar-checkbox__box" aria-hidden="true"></span>
@@ -370,6 +411,16 @@ test("forced colors maps checked, invalid, button and tooltip edges to system co
         <input class="ambar-checkbox__input" type="checkbox" checked disabled>
         <span id="disabledBox" class="ambar-checkbox__box" aria-hidden="true"></span>
         <span class="ambar-checkbox__label">Done</span>
+      </label>
+      <label class="ambar-radio">
+        <input class="ambar-radio__input" type="radio" name="fc-radio" checked>
+        <span id="radioMark" class="ambar-radio__mark" aria-hidden="true"></span>
+        <span class="ambar-radio__label">Radio</span>
+      </label>
+      <label class="ambar-radio">
+        <input class="ambar-radio__input" type="radio" name="fc-radio-disabled" checked disabled>
+        <span id="radioDisabled" class="ambar-radio__mark" aria-hidden="true"></span>
+        <span class="ambar-radio__label">Disabled</span>
       </label>
       <div id="tip" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`,
   });
@@ -400,6 +451,13 @@ test("forced colors maps checked, invalid, button and tooltip edges to system co
   expect(await cssValue(page, "#disabledBox", "background-color")).toBe(systemColors.GrayText);
   expect(await cssValue(page, "#disabledBox", "border-top-color")).toBe(systemColors.GrayText);
   expect(await cssValue(page, "#inp", "outline-color")).toBe(systemColors.Mark);
+  expect(await cssValue(page, "#ta", "border-top-color")).toBe(systemColors.ButtonText);
+  expect(await cssValue(page, "#ta", "outline-color")).toBe(systemColors.Mark);
+  expect(await cssValue(page, "#radioMark", "background-color")).toBe(systemColors.Highlight);
+  expect(await cssValue(page, "#radioMark", "border-top-color")).toBe(systemColors.Highlight);
+  expect(await cssValue(page, "#radioMark", "background-color", "::after")).toBe(systemColors.HighlightText);
+  expect(await cssValue(page, "#radioDisabled", "background-color")).toBe(systemColors.GrayText);
+  expect(await cssValue(page, "#radioDisabled", "border-top-color")).toBe(systemColors.GrayText);
   expect(await cssValue(page, "#tip", "border-top-width")).toBe("1px");
   expect(await cssValue(page, "#tip", "border-top-color")).toBe(systemColors.CanvasText);
   expect(await cssValue(page, "#tip", "border-top-width", "::after")).toBe("1px");

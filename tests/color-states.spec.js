@@ -140,6 +140,7 @@ for (const theme of ["dark", "light"]) {
     expect(await cssValue(page, "#badge", "border-top-width")).toBe("0px");
     expect(await cssValue(page, "#badgeMark", "color")).toBe(await tokenColor(page, "--ambar-card-selected-marker-mark-color"));
     expect(await cssValue(page, "#chkDoneBox", "background-color")).toBe(await tokenColor(page, "--ambar-checkbox-disabled-bg"));
+    expect(await cssValue(page, "#chkDone", "cursor")).toBe("not-allowed");
     expect(await cssValue(page, "#chkDoneBox", "border-right-color", "::after")).toBe(
       await tokenColor(page, "--ambar-checkbox-disabled-mark-color"),
     );
@@ -271,10 +272,21 @@ for (const theme of ["dark", "light"]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await setFixture(page, {
       theme,
-      files: [FILES.input, FILES.select, FILES.checkbox],
+      files: [FILES.input, FILES.textarea, FILES.select, FILES.checkbox, FILES.radio],
       body: `
         <input id="inp" class="ambar-input" type="text" value="ok">
+        <textarea id="ta" class="ambar-textarea" rows="3">ok</textarea>
         <select id="sel" class="ambar-select"><option>A</option></select>
+        <label id="radLabel" class="ambar-radio">
+          <input id="rad" class="ambar-radio__input" type="radio" name="state-radio">
+          <span id="radMark" class="ambar-radio__mark" aria-hidden="true"></span>
+          <span class="ambar-radio__label">Unchecked</span>
+        </label>
+        <label class="ambar-radio">
+          <input id="radChecked" class="ambar-radio__input" type="radio" name="state-radio" checked>
+          <span id="radCheckedMark" class="ambar-radio__mark" aria-hidden="true"></span>
+          <span class="ambar-radio__label">Checked</span>
+        </label>
         <label id="chkLabel" class="ambar-checkbox">
           <input id="chk" class="ambar-checkbox__input" type="checkbox">
           <span id="chkBox" class="ambar-checkbox__box" aria-hidden="true"></span>
@@ -298,20 +310,31 @@ for (const theme of ["dark", "light"]) {
     expect(lineColor).toBe(await tokenColor(page, "--ambar-color-muted-text"));
     for (const [selector, token] of [
       ["#inp", "--ambar-input-border-color"],
+      ["#ta", "--ambar-textarea-border-color"],
       ["#sel", "--ambar-select-border-color"],
       ["#chkBox", "--ambar-checkbox-border-color"],
+      ["#radMark", "--ambar-radio-border-color"],
     ]) {
       expect(await cssValue(page, selector, "border-top-color"), `${selector} rest line`).toBe(lineColor);
       expect(await tokenColor(page, token), `${token} role`).toBe(lineColor);
     }
     expect(await cssValue(page, "#chkBox", "background-color")).toBe(await tokenColor(page, "--ambar-color-field"));
+    expect(await cssValue(page, "#ta", "background-color")).toBe(await tokenColor(page, "--ambar-color-field"));
+    expect(await cssValue(page, "#radMark", "background-color")).toBe(await tokenColor(page, "--ambar-color-field"));
 
     await page.locator("#inp").hover();
     expect(await cssValue(page, "#inp", "border-top-color"), "input hover keeps line").toBe(lineColor);
     expect(await cssValue(page, "#inp", "background-color"), "input hover fill").toBe(await tokenColor(page, "--ambar-input-bg-hover"));
+    await page.locator("#ta").hover();
+    expect(await cssValue(page, "#ta", "border-top-color"), "textarea hover keeps line").toBe(lineColor);
+    expect(await cssValue(page, "#ta", "background-color"), "textarea hover fill").toBe(await tokenColor(page, "--ambar-textarea-bg-hover"));
     await page.locator("#sel").hover();
     expect(await cssValue(page, "#sel", "border-top-color"), "select hover keeps line").toBe(lineColor);
     expect(await cssValue(page, "#sel", "background-color"), "select hover fill").toBe(await tokenColor(page, "--ambar-select-bg-hover"));
+    await page.evaluate(() => document.getElementById("radLabel").setAttribute("data-hover", ""));
+    expect(await cssValue(page, "#radMark", "border-top-color"), "radio hover keeps line").toBe(lineColor);
+    expect(await cssValue(page, "#radMark", "background-color"), "radio hover fill").toBe(await tokenColor(page, "--ambar-radio-bg-hover"));
+    await page.evaluate(() => document.getElementById("radLabel").removeAttribute("data-hover"));
     await page.evaluate(() => document.getElementById("chkLabel").setAttribute("data-hover", ""));
     expect(await cssValue(page, "#chkBox", "border-top-color"), "checkbox hover keeps line").toBe(lineColor);
     expect(await cssValue(page, "#chkBox", "background-color"), "checkbox hover fill").toBe(
@@ -320,11 +343,14 @@ for (const theme of ["dark", "light"]) {
     await page.evaluate(() => document.getElementById("chkLabel").removeAttribute("data-hover"));
     await page.mouse.move(0, 0);
 
-    for (const id of ["inp", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.setAttribute("data-focus", ""));
+    for (const id of ["inp", "ta", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.setAttribute("data-focus", ""));
+    await page.evaluate(() => document.getElementById("radLabel").setAttribute("data-focus", ""));
     await page.evaluate(() => document.getElementById("chkLabel").setAttribute("data-focus", ""));
     for (const [selector, color] of [
       ["#inp", "--ambar-input-focus-ring-color"],
+      ["#ta", "--ambar-textarea-focus-ring-color"],
       ["#sel", "--ambar-select-focus-ring-color"],
+      ["#radMark", "--ambar-radio-focus-ring-color"],
       ["#chkBox", "--ambar-checkbox-focus-ring-color"],
     ]) {
       expect(await cssValue(page, selector, "outline-width"), `${selector} focus width`).toBe("2px");
@@ -333,14 +359,17 @@ for (const theme of ["dark", "light"]) {
         await tokenColor(page, "--ambar-transparent"),
       );
     }
-    for (const id of ["inp", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.removeAttribute("data-focus"));
+    for (const id of ["inp", "ta", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.removeAttribute("data-focus"));
+    await page.evaluate(() => document.getElementById("radLabel").removeAttribute("data-focus"));
     await page.evaluate(() => document.getElementById("chkLabel").removeAttribute("data-focus"));
 
-    for (const id of ["inp", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.setAttribute("aria-invalid", "true"));
+    for (const id of ["inp", "ta", "sel", "rad"]) await page.locator(`#${id}`).evaluate((element) => element.setAttribute("aria-invalid", "true"));
     await page.locator("#chk").evaluate((element) => element.setAttribute("aria-invalid", "true"));
     for (const [selector, color] of [
       ["#inp", "--ambar-input-error-line-color"],
+      ["#ta", "--ambar-textarea-error-line-color"],
       ["#sel", "--ambar-select-error-line-color"],
+      ["#radMark", "--ambar-radio-error-line-color"],
       ["#chkBox", "--ambar-checkbox-error-line-color"],
     ]) {
       expect(await cssValue(page, selector, "outline-width"), `${selector} invalid width`).toBe("2px");
@@ -349,7 +378,7 @@ for (const theme of ["dark", "light"]) {
         await tokenColor(page, "--ambar-transparent"),
       );
     }
-    for (const id of ["inp", "sel", "chk"]) await page.locator(`#${id}`).evaluate((element) => element.removeAttribute("aria-invalid"));
+    for (const id of ["inp", "ta", "sel", "rad", "chk"]) await page.locator(`#${id}`).evaluate((element) => element.removeAttribute("aria-invalid"));
 
     for (const id of ["checkedBox", "mixedBox"]) {
       expect(await cssValue(page, `#${id}`, "border-top-color"), `${id} checked has no grey line`).toBe(
@@ -359,13 +388,22 @@ for (const theme of ["dark", "light"]) {
         await tokenColor(page, "--ambar-checkbox-checked-bg"),
       );
     }
+    expect(await cssValue(page, "#radCheckedMark", "border-top-color"), "checked radio has no grey line").toBe(
+      await tokenColor(page, "--ambar-transparent"),
+    );
+    expect(await cssValue(page, "#radCheckedMark", "background-color"), "checked radio fill").toBe(
+      await tokenColor(page, "--ambar-radio-checked-bg"),
+    );
 
     await page.evaluate(() => {
-      for (const id of ["inp", "sel", "chk"]) document.getElementById(id).disabled = true;
+      for (const id of ["inp", "ta", "sel", "rad", "radChecked", "chk"]) document.getElementById(id).disabled = true;
     });
     for (const [selector, token] of [
       ["#inp", "--ambar-input-disabled-border-color"],
+      ["#ta", "--ambar-textarea-disabled-border-color"],
       ["#sel", "--ambar-select-disabled-border-color"],
+      ["#radMark", "--ambar-radio-disabled-border-color"],
+      ["#radCheckedMark", "--ambar-radio-disabled-border-color"],
       ["#chkBox", "--ambar-checkbox-disabled-border-color"],
     ]) {
       const disabledLine = await tokenColor(page, token);

@@ -3,11 +3,11 @@ import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
 import { registerDialog } from "@gemakit/ambar/dialog.js";
 import { registerTooltip } from "@gemakit/ambar/tooltip.js";
 
-const initial = { workspace: "Amber Studio", role: "editor", notifications: true };
+const initial = { workspace: "Amber Studio", role: "editor", notifications: true, message: "Leave at reception.", delivery: "standard" };
 const form = reactive({ ...initial });
 const tick = ref(0);
 const showTrigger = ref(true);
-const state = computed(() => `${form.workspace}|${form.role}|${form.notifications}`);
+const state = computed(() => `${form.workspace}|${form.role}|${form.notifications}|${form.message}|${form.delivery}`);
 const dialogId = "invite-dialog";
 const tipId = "tip";
 
@@ -54,6 +54,18 @@ function defaults() {
         </select>
       </div>
 
+      <div class="ambar-field">
+        <label class="ambar-field__label" for="message">Message</label>
+        <textarea
+          id="message"
+          v-model="form.message"
+          class="ambar-textarea"
+          name="message"
+          rows="3"
+        ></textarea>
+        <p class="ambar-field__hint">Include delivery notes for the courier.</p>
+      </div>
+
       <label class="ambar-checkbox">
         <input
           id="notifications"
@@ -65,6 +77,34 @@ function defaults() {
         <span class="ambar-checkbox__box" aria-hidden="true"></span>
         <span class="ambar-checkbox__label">Email notifications</span>
       </label>
+
+      <fieldset class="ambar-radio-group">
+        <legend>Delivery</legend>
+        <label class="ambar-radio">
+          <input
+            id="delivery-standard"
+            v-model="form.delivery"
+            class="ambar-radio__input"
+            name="delivery"
+            type="radio"
+            value="standard"
+          >
+          <span class="ambar-radio__mark" aria-hidden="true"></span>
+          <span class="ambar-radio__label">Standard delivery</span>
+        </label>
+        <label class="ambar-radio">
+          <input
+            id="delivery-express"
+            v-model="form.delivery"
+            class="ambar-radio__input"
+            name="delivery"
+            type="radio"
+            value="express"
+          >
+          <span class="ambar-radio__mark" aria-hidden="true"></span>
+          <span class="ambar-radio__label">Express delivery</span>
+        </label>
+      </fieldset>
 
       <div class="actions">
         <button id="save" class="ambar-button" type="submit">Save changes</button>

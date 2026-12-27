@@ -53,14 +53,14 @@ test("open menu makes topbar, content, footer and skip link inert; Tab stays out
   }
 });
 
-for (const route of ["input", "checkbox"]) {
+for (const route of ["input", "checkbox", "radio"]) {
   test(`${route} layers stay behind the open menu`, async ({ browser }) => {
     const { context, page } = await openMenuPage(browser);
     try {
       await page.goto(`/?theme=dark#/components/${route}`);
       await expect(page.locator("h1")).toHaveText(route, { ignoreCase: true });
-      // Opaque marks: the checkbox input is transparent, so its layer would not show in the picture.
-      await page.addStyleTag({ content: ".ambar-checkbox__input { opacity: 1 !important; } * { transition: none !important; }" });
+      // Opaque marks: transparent inputs would not show in the picture.
+      await page.addStyleTag({ content: ".ambar-checkbox__input, .ambar-radio__input { opacity: 1 !important; } * { transition: none !important; }" });
       await page.locator("#menu-toggle").tap();
       const nav = page.locator("#catalog-nav");
       await expect(nav).toBeVisible();

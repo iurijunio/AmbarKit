@@ -1,0 +1,103 @@
+/* Textarea: native multiline text field with input states and vertical resize. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Textarea tokens */
+    --ambar-textarea-padding-x: var(--ambar-spacing-sm);
+    --ambar-textarea-padding-y: var(--ambar-spacing-xs);
+    --ambar-textarea-min-height: calc(var(--ambar-textarea-font-size) * 4.65 + var(--ambar-textarea-padding-y) * 2 + var(--ambar-textarea-border-width) * 2);
+    --ambar-textarea-radius: var(--ambar-radius-control);
+    --ambar-textarea-bg: var(--ambar-color-field);
+    --ambar-textarea-bg-hover: var(--ambar-color-field-hover);
+    --ambar-textarea-color: var(--ambar-color-text);
+    --ambar-textarea-placeholder-color: var(--ambar-color-muted-text);
+    --ambar-textarea-border-width: var(--ambar-border-width-control);
+    --ambar-textarea-border-color: var(--ambar-color-control);
+    --ambar-textarea-error-line-width: var(--ambar-focus-ring-width);
+    --ambar-textarea-error-line-color: var(--ambar-color-danger);
+    --ambar-textarea-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-textarea-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-textarea-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-textarea-font-size: var(--ambar-text-field-size);
+    --ambar-textarea-font-weight: var(--ambar-text-body-weight);
+    --ambar-textarea-line-height: var(--ambar-text-body-line-height);
+    --ambar-textarea-disabled-bg: var(--ambar-color-muted);
+    --ambar-textarea-disabled-color: var(--ambar-color-muted-text);
+    --ambar-textarea-disabled-border-color: var(--ambar-color-border);
+    --ambar-textarea-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-textarea-transition-easing: var(--ambar-motion-easing);
+  }
+
+  .ambar-textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: var(--ambar-textarea-min-height);
+    padding: var(--ambar-textarea-padding-y) var(--ambar-textarea-padding-x);
+    border: var(--ambar-textarea-border-width) solid var(--ambar-textarea-border-color);
+    border-radius: var(--ambar-textarea-radius);
+    background: var(--ambar-textarea-bg);
+    color: var(--ambar-textarea-color);
+    font-family: inherit;
+    font-size: var(--ambar-textarea-font-size);
+    font-weight: var(--ambar-textarea-font-weight);
+    line-height: var(--ambar-textarea-line-height);
+    resize: vertical;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ambar-textarea-transition-duration) var(--ambar-textarea-transition-easing),
+      border-color var(--ambar-textarea-transition-duration) var(--ambar-textarea-transition-easing);
+  }
+  .ambar-textarea::placeholder {
+    color: var(--ambar-textarea-placeholder-color);
+    opacity: 1;
+  }
+  .ambar-textarea:where([data-hover]:not(:disabled)) {
+    background: var(--ambar-textarea-bg-hover);
+  }
+  @media (hover: hover) {
+    .ambar-textarea:where(:hover:not(:disabled):not(:focus)) {
+      background: var(--ambar-textarea-bg-hover);
+    }
+  }
+  .ambar-textarea:where(:active:not(:disabled)) {
+    background: var(--ambar-textarea-bg-hover);
+  }
+  .ambar-textarea:where(:user-invalid, [aria-invalid="true"]):not(:disabled) {
+    border-color: transparent;
+    outline: var(--ambar-textarea-error-line-width) solid var(--ambar-textarea-error-line-color);
+    outline-offset: var(--ambar-textarea-focus-ring-offset);
+  }
+  .ambar-textarea:focus-visible,
+  .ambar-textarea[data-focus] {
+    border-color: transparent;
+    outline: var(--ambar-textarea-focus-ring-width) solid var(--ambar-textarea-focus-ring-color);
+    outline-offset: var(--ambar-textarea-focus-ring-offset);
+  }
+  .ambar-textarea:disabled {
+    border-color: var(--ambar-textarea-disabled-border-color);
+    background: var(--ambar-textarea-disabled-bg);
+    color: var(--ambar-textarea-disabled-color);
+    cursor: not-allowed;
+    resize: none;
+  }
+  .ambar-textarea:disabled::placeholder {
+    color: var(--ambar-textarea-disabled-color);
+  }
+  @media (forced-colors: active) {
+    .ambar-textarea {
+      border-color: ButtonText;
+    }
+    .ambar-textarea:where(:user-invalid, [aria-invalid="true"]):not(:disabled) {
+      outline-color: Mark;
+    }
+    .ambar-textarea:focus-visible,
+    .ambar-textarea[data-focus] {
+      outline-color: Highlight;
+    }
+    .ambar-textarea:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

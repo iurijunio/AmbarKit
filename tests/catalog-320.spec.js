@@ -75,12 +75,17 @@ test("coarse pointers keep 44px button hit areas and 40px menu items", async ({ 
     }));
     expect(menuTarget.height, "menu button visual height").toBe(32);
     expect(menuTarget.hit, "menu button hit height").toBeGreaterThanOrEqual(44);
-    const themeTarget = await page.locator(".theme-switch").evaluate((element) => ({
-      height: element.getBoundingClientRect().height,
-      hit: parseFloat(getComputedStyle(element, "::after").height),
-    }));
+    const themeTarget = await page.locator(".theme-switch").evaluate((element) => {
+      const input = element.querySelector("input").getBoundingClientRect();
+      return {
+        height: element.getBoundingClientRect().height,
+        hit: input.height,
+        width: input.width,
+      };
+    });
     expect(themeTarget.height, "theme switch hit height").toBeGreaterThanOrEqual(44);
     expect(themeTarget.hit, "theme switch target height").toBeGreaterThanOrEqual(44);
+    expect(themeTarget.width, "theme switch target width").toBeGreaterThanOrEqual(44);
     const link = await page.locator('#catalog-nav .nav-link[href="#/"]').boundingBox();
     expect(link?.height, "overview link matches a category row").toBe(44);
     const spacing = await page.evaluate(() => ({

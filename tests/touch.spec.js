@@ -40,11 +40,30 @@ const SIZES_BODY = `
   <select id="selSm" class="ambar-select" data-size="sm"><option>A</option></select>
   <select id="selMd" class="ambar-select"><option>A</option></select>
   <select id="selLg" class="ambar-select" data-size="lg"><option>A</option></select>
+  <textarea id="ta" class="ambar-textarea" rows="3"></textarea>
   <label id="chk" class="ambar-checkbox">
     <input class="ambar-checkbox__input" type="checkbox">
     <span class="ambar-checkbox__box" aria-hidden="true"></span>
     <span class="ambar-checkbox__label">Check</span>
   </label>
+  <label id="rad" class="ambar-radio">
+    <input class="ambar-radio__input" type="radio" name="rad-size">
+    <span class="ambar-radio__mark" aria-hidden="true"></span>
+    <span class="ambar-radio__label">Radio</span>
+  </label>
+  <fieldset id="radStack" class="ambar-radio-group">
+    <legend>Delivery</legend>
+    <label class="ambar-radio">
+      <input id="radA" class="ambar-radio__input" type="radio" name="rad-stack" checked>
+      <span class="ambar-radio__mark" aria-hidden="true"></span>
+      <span class="ambar-radio__label">First choice</span>
+    </label>
+    <label class="ambar-radio">
+      <input id="radB" class="ambar-radio__input" type="radio" name="rad-stack">
+      <span class="ambar-radio__mark" aria-hidden="true"></span>
+      <span class="ambar-radio__label">Second choice</span>
+    </label>
+  </fieldset>
   <article class="ambar-card">
     <p class="ambar-card__body">Card</p>
     <div class="ambar-card__actions"><button id="cardBtn" class="ambar-button" type="button">Action</button></div>
@@ -55,7 +74,7 @@ const SIZES_BODY = `
   </dialog>`;
 
 test("desktop sizes stay at 28, 34 and 42 with 14px field text", async ({ page }) => {
-  await setFixture(page, { files: [FILES.button, FILES.input, FILES.select, FILES.checkbox, FILES.card, FILES.dialog], body: SIZES_BODY });
+  await setFixture(page, { files: [FILES.button, FILES.input, FILES.textarea, FILES.select, FILES.checkbox, FILES.radio, FILES.card, FILES.dialog], body: SIZES_BODY });
   for (const [prefix, sm, md, lg] of [
     ["btn", "28px", "34px", "42px"],
     ["inp", "28px", "34px", "42px"],
@@ -66,6 +85,7 @@ test("desktop sizes stay at 28, 34 and 42 with 14px field text", async ({ page }
     expect(await cssValue(page, `#${prefix}Lg`, "min-height")).toBe(lg);
   }
   expect(await cssValue(page, "#inpMd", "font-size")).toBe("14px");
+  expect(await cssValue(page, "#ta", "font-size")).toBe("14px");
   expect(await cssValue(page, "#selMd", "font-size")).toBe("14px");
   expect(await cssValue(page, "#btnMd", "font-size")).toBe("14px");
 });
@@ -74,7 +94,7 @@ test("coarse pointers give distinct 32, 40 and 48 heights, 16px field text and 4
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const page = await context.newPage();
   try {
-    await setFixture(page, { files: [FILES.button, FILES.input, FILES.select, FILES.checkbox, FILES.card, FILES.dialog], body: SIZES_BODY });
+    await setFixture(page, { files: [FILES.button, FILES.input, FILES.textarea, FILES.select, FILES.checkbox, FILES.radio, FILES.card, FILES.dialog], body: SIZES_BODY });
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     for (const [prefix, sm, md, lg] of [
       ["btn", "32px", "40px", "48px"],
@@ -88,6 +108,7 @@ test("coarse pointers give distinct 32, 40 and 48 heights, 16px field text and 4
     expect(await cssValue(page, "#cardBtn", "min-height")).toBe("40px");
     expect(await cssValue(page, "#dialogBtn", "min-height")).toBe("40px");
     expect(await cssValue(page, "#inpMd", "font-size")).toBe("16px");
+    expect(await cssValue(page, "#ta", "font-size")).toBe("16px");
     expect(await cssValue(page, "#selMd", "font-size")).toBe("16px");
     expect(await cssValue(page, "#inpSm", "font-size")).toBe("16px");
     expect(await cssValue(page, "#btnMd", "font-size")).toBe("14px");
@@ -106,21 +127,119 @@ test("coarse pointers give distinct 32, 40 and 48 heights, 16px field text and 4
       { target: "btnMd", pseudoHeight: "44px" },
     ]);
 
-    const chk = await page.evaluate(() => {
-      const label = document.getElementById("chk");
-      const style = getComputedStyle(label);
-      const after = getComputedStyle(label, "::after");
-      return { minHeight: style.minHeight, minWidth: style.minWidth, height: label.getBoundingClientRect().height, hitWidth: after.width, hitHeight: after.height };
+    for (const id of ["chk", "rad"]) {
+      const target = await page.evaluate((targetId) => {
+        const label = document.getElementById(targetId);
+        const input = label.querySelector("input");
+        const style = getComputedStyle(label);
+        const labelRect = label.getBoundingClientRect();
+        const inputRect = input.getBoundingClientRect();
+        return {
+          minHeight: style.minHeight,
+          minWidth: style.minWidth,
+          height: labelRect.height,
+          hitWidth: inputRect.width,
+          hitHeight: inputRect.height,
+          leftInside: inputRect.left >= labelRect.left - 0.5,
+          rightInside: inputRect.right <= labelRect.right + 0.5,
+        };
+      }, id);
+      expect(target.minHeight, `${id} min-height`).toBe("44px");
+      expect(target.minWidth, `${id} min-width`).toBe("44px");
+      expect(target.height, `${id} height`).toBeGreaterThanOrEqual(44);
+      expect(target.hitWidth, `${id} hit width`).toBe(44);
+      expect(target.hitHeight, `${id} hit height`).toBe(44);
+      expect(target.leftInside, `${id} input stays inside start`).toBe(true);
+      expect(target.rightInside, `${id} input stays inside end`).toBe(true);
+    }
+
+    const group = page.locator("#radStack");
+    await group.scrollIntoViewIfNeeded();
+    const boxes = await page.evaluate(() => {
+      const rect = (id) => {
+        const box = document.getElementById(id).closest(".ambar-radio").getBoundingClientRect();
+        return { left: box.left, top: box.top, bottom: box.bottom };
+      };
+      return { first: rect("radA"), second: rect("radB") };
     });
-    expect(chk.minHeight).toBe("44px");
-    expect(chk.minWidth).toBe("44px");
-    expect(chk.height).toBeGreaterThanOrEqual(44);
-    expect(chk.hitWidth).toBe("44px");
-    expect(chk.hitHeight).toBe("44px");
+    expect(boxes.first.bottom, "stacked radio hit areas do not overlap").toBeLessThanOrEqual(boxes.second.top);
+    await page.touchscreen.tap(boxes.first.left + 10, boxes.first.bottom - 1);
+    await expect(page.locator("#radA")).toBeChecked();
+    await page.touchscreen.tap(boxes.second.left + 10, boxes.second.top + 1);
+    await expect(page.locator("#radB")).toBeChecked();
   } finally {
     await context.close();
   }
 });
+
+const CORNER_TAP_CASES = [
+  {
+    name: "vertical radio group",
+    files: [FILES.radio],
+    first: "vertical-first",
+    second: "vertical-second",
+    body: `
+      <fieldset class="ambar-radio-group">
+        <legend>Delivery</legend>
+        <label class="ambar-radio"><input id="vertical-first" class="ambar-radio__input" type="radio" name="vertical" checked><span class="ambar-radio__mark" aria-hidden="true"></span><span class="ambar-radio__label">First</span></label>
+        <label class="ambar-radio"><input id="vertical-second" class="ambar-radio__input" type="radio" name="vertical"><span class="ambar-radio__mark" aria-hidden="true"></span><span class="ambar-radio__label">Second</span></label>
+      </fieldset>`,
+  },
+  {
+    name: "horizontal radio group",
+    files: [FILES.radio],
+    first: "horizontal-first",
+    second: "horizontal-second",
+    body: `
+      <fieldset class="ambar-radio-group" data-orientation="horizontal">
+        <legend>Delivery</legend>
+        <label class="ambar-radio"><input id="horizontal-first" class="ambar-radio__input" type="radio" name="horizontal" checked><span class="ambar-radio__mark" aria-hidden="true"></span><span class="ambar-radio__label">First</span></label>
+        <label class="ambar-radio"><input id="horizontal-second" class="ambar-radio__input" type="radio" name="horizontal"><span class="ambar-radio__mark" aria-hidden="true"></span><span class="ambar-radio__label">Second</span></label>
+      </fieldset>`,
+  },
+  {
+    name: "stacked checkboxes",
+    files: [FILES.checkbox],
+    first: "checkbox-first",
+    second: "checkbox-second",
+    body: `
+      <div style="display:flex;flex-direction:column;gap:var(--ambar-spacing-xs);width:220px">
+        <label class="ambar-checkbox"><input id="checkbox-first" class="ambar-checkbox__input" type="checkbox"><span class="ambar-checkbox__box" aria-hidden="true"></span><span class="ambar-checkbox__label">First</span></label>
+        <label class="ambar-checkbox"><input id="checkbox-second" class="ambar-checkbox__input" type="checkbox"><span class="ambar-checkbox__box" aria-hidden="true"></span><span class="ambar-checkbox__label">Second</span></label>
+      </div>`,
+  },
+  {
+    name: "stacked switches",
+    files: [FILES.switch],
+    first: "switch-first",
+    second: "switch-second",
+    body: `
+      <div style="display:flex;flex-direction:column;gap:var(--ambar-spacing-xs);width:220px">
+        <label class="ambar-switch"><input id="switch-first" class="ambar-switch__input" type="checkbox" role="switch"><span class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span><span class="ambar-switch__label">First</span></label>
+        <label class="ambar-switch"><input id="switch-second" class="ambar-switch__input" type="checkbox" role="switch"><span class="ambar-switch__track" aria-hidden="true"><span class="ambar-switch__thumb"></span></span><span class="ambar-switch__label">Second</span></label>
+      </div>`,
+  },
+];
+
+for (const item of CORNER_TAP_CASES) {
+  test(`coarse corner tap selects the second ${item.name}`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const page = await context.newPage();
+    try {
+      await setFixture(page, { files: item.files, body: item.body });
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+      const corner = await page.evaluate((id) => {
+        const rect = document.getElementById(id).closest("label").getBoundingClientRect();
+        return { x: rect.left + 2, y: rect.top + 2 };
+      }, item.second);
+      await page.touchscreen.tap(corner.x, corner.y);
+      await expect(page.locator(`#${item.second}`), `${item.name} second selected`).toBeChecked();
+      await expect(page.locator(`#${item.first}`), `${item.name} first stays clear`).not.toBeChecked();
+    } finally {
+      await context.close();
+    }
+  });
+}
 
 test("coarse button hit areas are 44x44 around narrow and tooltip-width triggers", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });

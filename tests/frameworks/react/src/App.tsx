@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { registerDialog } from "@gemakit/ambar/dialog.js";
 import { registerTooltip } from "@gemakit/ambar/tooltip.js";
 
-const initial = { workspace: "Amber Studio", role: "editor", notifications: true };
+const initial = { workspace: "Amber Studio", role: "editor", notifications: true, message: "Leave at reception.", delivery: "standard" };
 const dialogId = "invite-dialog";
 const tipId = "tip";
-const stateText = (form: typeof initial) => `${form.workspace}|${form.role}|${form.notifications}`;
+const stateText = (form: typeof initial) => `${form.workspace}|${form.role}|${form.notifications}|${form.message}|${form.delivery}`;
 
 function Kit() {
   const [form, setForm] = useState(initial);
@@ -64,6 +64,21 @@ function Kit() {
           </select>
         </div>
 
+        <div className="ambar-field">
+          <label className="ambar-field__label" htmlFor="message">
+            Message
+          </label>
+          <textarea
+            id="message"
+            className="ambar-textarea"
+            name="message"
+            rows={3}
+            value={form.message}
+            onChange={(event) => field("message", event.target.value)}
+          />
+          <p className="ambar-field__hint">Include delivery notes for the courier.</p>
+        </div>
+
         <label className="ambar-checkbox">
           <input
             id="notifications"
@@ -76,6 +91,36 @@ function Kit() {
           <span className="ambar-checkbox__box" aria-hidden="true"></span>
           <span className="ambar-checkbox__label">Email notifications</span>
         </label>
+
+        <fieldset className="ambar-radio-group">
+          <legend>Delivery</legend>
+          <label className="ambar-radio">
+            <input
+              id="delivery-standard"
+              className="ambar-radio__input"
+              name="delivery"
+              type="radio"
+              value="standard"
+              checked={form.delivery === "standard"}
+              onChange={() => field("delivery", "standard")}
+            />
+            <span className="ambar-radio__mark" aria-hidden="true"></span>
+            <span className="ambar-radio__label">Standard delivery</span>
+          </label>
+          <label className="ambar-radio">
+            <input
+              id="delivery-express"
+              className="ambar-radio__input"
+              name="delivery"
+              type="radio"
+              value="express"
+              checked={form.delivery === "express"}
+              onChange={() => field("delivery", "express")}
+            />
+            <span className="ambar-radio__mark" aria-hidden="true"></span>
+            <span className="ambar-radio__label">Express delivery</span>
+          </label>
+        </fieldset>
 
         <div className="actions">
           <button id="save" className="ambar-button" type="submit">

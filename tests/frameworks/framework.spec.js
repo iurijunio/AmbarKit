@@ -86,6 +86,13 @@ test("component styles and tokens are applied from the packed CSS", async ({ pag
   expect(await cssValue(page, "#role", "border-top-color")).toBe(
     await tokenColor(page, "--ambar-select-border-color"),
   );
+  expect(await cssValue(page, "#message", "border-top-color")).toBe(
+    await tokenColor(page, "--ambar-textarea-border-color"),
+  );
+  expect(await cssValue(page, ".ambar-radio__mark", "border-radius")).toBe("50%");
+  expect(await cssValue(page, ".ambar-radio__mark", "background-color")).toBe(
+    await tokenColor(page, "--ambar-radio-checked-bg"),
+  );
   expect(await cssValue(page, ".ambar-checkbox__box", "width")).toBe("18px");
   const field = await page.locator(".ambar-field").first().evaluate((element) => {
     const style = getComputedStyle(element);
@@ -111,29 +118,38 @@ test("two-way binding survives a framework re-render and resets from state", asy
   await expect(page.locator("#workspace")).toHaveValue("Amber Studio");
   await expect(page.locator("#role")).toHaveValue("editor");
   await expect(page.locator("#notifications")).toBeChecked();
-  await expect(page.locator("#state")).toHaveText("Amber Studio|editor|true");
+  await expect(page.locator("#message")).toHaveValue("Leave at reception.");
+  await expect(page.locator("#delivery-standard")).toBeChecked();
+  await expect(page.locator("#state")).toHaveText("Amber Studio|editor|true|Leave at reception.|standard");
 
   await page.locator("#workspace").fill("Grace Hopper");
   await page.locator("#role").selectOption("admin");
   await page.locator("#notifications").uncheck();
+  await page.locator("#message").fill("Ring the bell.");
+  await page.locator("#delivery-express").check();
   await expect(page.locator("#notifications")).not.toBeChecked();
-  await expect(page.locator("#state")).toHaveText("Grace Hopper|admin|false");
+  await expect(page.locator("#delivery-express")).toBeChecked();
+  await expect(page.locator("#state")).toHaveText("Grace Hopper|admin|false|Ring the bell.|express");
 
   await page.locator("#rerender").click();
   await expect(page.locator("#tick")).toHaveText("1");
   await expect(page.locator("#workspace")).toHaveValue("Grace Hopper");
   await expect(page.locator("#role")).toHaveValue("admin");
   await expect(page.locator("#notifications")).not.toBeChecked();
-  await expect(page.locator("#state")).toHaveText("Grace Hopper|admin|false");
+  await expect(page.locator("#message")).toHaveValue("Ring the bell.");
+  await expect(page.locator("#delivery-express")).toBeChecked();
+  await expect(page.locator("#state")).toHaveText("Grace Hopper|admin|false|Ring the bell.|express");
 
   await page.locator("#workspace").fill("After re-render");
-  await expect(page.locator("#state")).toHaveText("After re-render|admin|false");
+  await expect(page.locator("#state")).toHaveText("After re-render|admin|false|Ring the bell.|express");
 
   await page.locator("#defaults").click();
   await expect(page.locator("#workspace")).toHaveValue("Amber Studio");
   await expect(page.locator("#role")).toHaveValue("editor");
   await expect(page.locator("#notifications")).toBeChecked();
-  await expect(page.locator("#state")).toHaveText("Amber Studio|editor|true");
+  await expect(page.locator("#message")).toHaveValue("Leave at reception.");
+  await expect(page.locator("#delivery-standard")).toBeChecked();
+  await expect(page.locator("#state")).toHaveText("Amber Studio|editor|true|Leave at reception.|standard");
   expect(errors).toEqual([]);
 });
 
@@ -147,7 +163,7 @@ test("submitting the form does not reload the page", async ({ page }) => {
   await page.locator("#save").click();
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => window.__ambarSubmitProbe)).toBe("same-document");
-  await expect(page.locator("#state")).toHaveText("Amber Studio|editor|true");
+  await expect(page.locator("#state")).toHaveText("Amber Studio|editor|true|Leave at reception.|standard");
   expect(errors).toEqual([]);
 });
 

@@ -163,6 +163,7 @@ for (const theme of ["dark", "light"]) {
       await tokenColor(page, "--ambar-switch-disabled-thumb-bg"),
     );
     expect(await cssValue(page, "#disabledLabel", "color")).toBe(await tokenColor(page, "--ambar-switch-disabled-label-color"));
+    expect(await cssValue(page, "#disabled", "cursor")).toBe("not-allowed");
     expect(await cssValue(page, "#disabledOnTrack", "background-color")).toBe(await tokenColor(page, "--ambar-switch-disabled-bg"));
     expect(await cssValue(page, "#disabledOnThumb", "background-color")).toBe(
       await tokenColor(page, "--ambar-switch-disabled-thumb-bg"),
@@ -187,14 +188,19 @@ test("switch keeps 44px coarse hit area, forced-colors mapping and prefers-contr
         </label>`,
     });
     expect(await touchPage.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
-    const size = await touchPage.locator("#target").evaluate((element) => ({
-      width: element.getBoundingClientRect().width,
-      height: element.getBoundingClientRect().height,
-      hit: parseFloat(getComputedStyle(element, "::after").height),
-    }));
+    const size = await touchPage.locator("#target").evaluate((element) => {
+      const input = element.querySelector("input").getBoundingClientRect();
+      return {
+        width: element.getBoundingClientRect().width,
+        height: element.getBoundingClientRect().height,
+        hitWidth: input.width,
+        hitHeight: input.height,
+      };
+    });
     expect(size.height).toBeGreaterThanOrEqual(44);
     expect(size.width).toBeGreaterThanOrEqual(44);
-    expect(size.hit).toBeGreaterThanOrEqual(44);
+    expect(size.hitWidth).toBeGreaterThanOrEqual(44);
+    expect(size.hitHeight).toBeGreaterThanOrEqual(44);
     await touchPage.locator("#target").tap();
     await expect(touchPage.locator("#sw")).toBeChecked();
   } finally {

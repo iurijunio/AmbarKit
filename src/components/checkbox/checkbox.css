@@ -50,7 +50,7 @@
   .ambar-checkbox__input {
     position: absolute;
     top: calc(50% - var(--ambar-checkbox-size) / 2);
-    left: 0;
+    inset-inline-start: 0;
     width: var(--ambar-checkbox-size);
     height: var(--ambar-checkbox-size);
     margin: 0;
@@ -158,14 +158,10 @@
       min-height: var(--ambar-checkbox-touch-target);
       min-width: var(--ambar-checkbox-touch-target);
     }
-    .ambar-checkbox::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 0;
+    .ambar-checkbox__input {
+      top: calc(50% - var(--ambar-checkbox-touch-target) / 2);
       width: var(--ambar-checkbox-touch-target);
       height: var(--ambar-checkbox-touch-target);
-      transform: translateY(-50%);
     }
   }
   @media (forced-colors: active) {

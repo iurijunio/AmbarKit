@@ -4,7 +4,7 @@ import { registerDialog } from "@gemakit/ambar/dialog.js";
 import { registerTooltip } from "@gemakit/ambar/tooltip.js";
 import type { Subscription } from "rxjs";
 
-const initial = { workspace: "Amber Studio", role: "editor", notifications: true };
+const initial = { workspace: "Amber Studio", role: "editor", notifications: true, message: "Leave at reception.", delivery: "standard" };
 
 @Component({
   selector: "app-kit",
@@ -38,6 +38,18 @@ const initial = { workspace: "Amber Studio", role: "editor", notifications: true
           </select>
         </div>
 
+        <div class="ambar-field">
+          <label class="ambar-field__label" for="message">Message</label>
+          <textarea
+            id="message"
+            class="ambar-textarea"
+            name="message"
+            rows="3"
+            formControlName="message"
+          ></textarea>
+          <p class="ambar-field__hint">Include delivery notes for the courier.</p>
+        </div>
+
         <label class="ambar-checkbox">
           <input
             id="notifications"
@@ -49,6 +61,34 @@ const initial = { workspace: "Amber Studio", role: "editor", notifications: true
           <span class="ambar-checkbox__box" aria-hidden="true"></span>
           <span class="ambar-checkbox__label">Email notifications</span>
         </label>
+
+        <fieldset class="ambar-radio-group">
+          <legend>Delivery</legend>
+          <label class="ambar-radio">
+            <input
+              id="delivery-standard"
+              class="ambar-radio__input"
+              name="delivery"
+              type="radio"
+              value="standard"
+              formControlName="delivery"
+            />
+            <span class="ambar-radio__mark" aria-hidden="true"></span>
+            <span class="ambar-radio__label">Standard delivery</span>
+          </label>
+          <label class="ambar-radio">
+            <input
+              id="delivery-express"
+              class="ambar-radio__input"
+              name="delivery"
+              type="radio"
+              value="express"
+              formControlName="delivery"
+            />
+            <span class="ambar-radio__mark" aria-hidden="true"></span>
+            <span class="ambar-radio__label">Express delivery</span>
+          </label>
+        </fieldset>
 
         <div class="actions">
           <button id="save" class="ambar-button" type="submit">Save changes</button>
@@ -168,6 +208,8 @@ export class KitComponent implements OnInit, OnDestroy {
     workspace: new FormControl(initial.workspace, { nonNullable: true }),
     role: new FormControl(initial.role, { nonNullable: true }),
     notifications: new FormControl(initial.notifications, { nonNullable: true }),
+    message: new FormControl(initial.message, { nonNullable: true }),
+    delivery: new FormControl(initial.delivery, { nonNullable: true }),
   });
   protected readonly state = signal(this.stateText());
   protected readonly tick = signal(0);
@@ -188,6 +230,6 @@ export class KitComponent implements OnInit, OnDestroy {
 
   private stateText(): string {
     const value = this.form.getRawValue();
-    return `${value.workspace}|${value.role}|${value.notifications}`;
+    return `${value.workspace}|${value.role}|${value.notifications}|${value.message}|${value.delivery}`;
   }
 }

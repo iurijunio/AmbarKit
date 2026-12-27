@@ -118,6 +118,17 @@ test("touch context suppresses component :hover while [data-hover] and :active s
         active: "--ambar-input-bg-hover",
       },
       {
+        name: "textarea",
+        files: [FILES.textarea],
+        body: `<textarea id="target" class="ambar-textarea" rows="3"></textarea>`,
+        selector: "#target",
+        action: "#target",
+        property: "background-color",
+        rest: "--ambar-textarea-bg",
+        hover: "--ambar-textarea-bg-hover",
+        active: "--ambar-textarea-bg-hover",
+      },
+      {
         name: "select",
         files: [FILES.select],
         body: `<select id="target" class="ambar-select"><option>A</option></select>`,
@@ -138,6 +149,17 @@ test("touch context suppresses component :hover while [data-hover] and :active s
         rest: "--ambar-checkbox-bg",
         hover: "--ambar-checkbox-bg-hover",
         active: "--ambar-checkbox-bg-hover",
+      },
+      {
+        name: "radio",
+        files: [FILES.radio],
+        body: `<label class="ambar-radio"><input class="ambar-radio__input" type="radio" name="state-radio"><span id="target" class="ambar-radio__mark" aria-hidden="true"></span><span class="ambar-radio__label">Radio</span></label>`,
+        selector: "#target",
+        action: ".ambar-radio",
+        property: "background-color",
+        rest: "--ambar-radio-bg",
+        hover: "--ambar-radio-bg-hover",
+        active: "--ambar-radio-bg-hover",
       },
       {
         name: "switch",
@@ -225,7 +247,10 @@ test("checkbox toggles from a plain input with and without a wrapping label and 
     for (const [inputId, boxId] of [["unwrapped", "boxUnwrapped"], ["wrapped", "boxWrapped"]]) {
       const inputBox = await page.locator(`#${inputId}`).boundingBox();
       const boxBox = await page.locator(`#${boxId}`).boundingBox();
-      expect(Math.abs(inputBox.y - boxBox.y), `${inputId} input aligns with box`).toBeLessThanOrEqual(1);
+      const inputCenter = inputBox.y + inputBox.height / 2;
+      const boxCenter = boxBox.y + boxBox.height / 2;
+      expect(Math.abs(inputCenter - boxCenter), `${inputId} input centers on box`).toBeLessThanOrEqual(1);
+      expect(inputBox.height, `${inputId} coarse hit height`).toBe(44);
       expect(await cssValue(page, `#${boxId}`, "pointer-events"), `${boxId} pointer events`).toBe("none");
       const input = page.locator(`#${inputId}`);
       await input.check();
@@ -241,16 +266,19 @@ test("checkbox toggles from a plain input with and without a wrapping label and 
 test("button and checkbox box block selection while card and checkbox label text stay selectable", async ({ page }) => {
   await setFixture(page, {
     theme: "dark",
-    files: [FILES.button, FILES.card, FILES.checkbox],
+    files: [FILES.button, FILES.card, FILES.checkbox, FILES.radio],
     body: `
       <button id="btn" class="ambar-button" type="button">Save</button>
       <a id="card" class="ambar-card" data-interactive="true" href="#card">Card text</a>
-      <label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="box" class="ambar-checkbox__box" aria-hidden="true"></span><span id="label" class="ambar-checkbox__label">Check text</span></label>`,
+      <label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="box" class="ambar-checkbox__box" aria-hidden="true"></span><span id="label" class="ambar-checkbox__label">Check text</span></label>
+      <label class="ambar-radio"><input class="ambar-radio__input" type="radio" name="select-radio"><span id="radioMark" class="ambar-radio__mark" aria-hidden="true"></span><span id="radioLabel" class="ambar-radio__label">Radio text</span></label>`,
   });
   expect(await cssValue(page, "#btn", "user-select")).toBe("none");
   expect(await cssValue(page, "#card", "user-select")).not.toBe("none");
   expect(await cssValue(page, "#label", "user-select")).not.toBe("none");
   expect(await cssValue(page, "#box", "user-select")).toBe("none");
+  expect(await cssValue(page, "#radioMark", "user-select")).toBe("none");
+  expect(await cssValue(page, "#radioLabel", "user-select")).not.toBe("none");
 });
 
 for (const theme of ["dark", "light"]) {

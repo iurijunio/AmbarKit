@@ -1,0 +1,211 @@
+/* Radio: native radio with a drawn mark, inner dot, invalid states and a fieldset group. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Radio tokens */
+    --ambar-radio-size: var(--ambar-indicator-size);
+    --ambar-radio-gap: var(--ambar-spacing-xs);
+    --ambar-radio-touch-target: var(--ambar-touch-target-min);
+    --ambar-radio-bg: var(--ambar-color-field);
+    --ambar-radio-bg-hover: var(--ambar-color-field-hover);
+    --ambar-radio-border-width: var(--ambar-border-width-control);
+    --ambar-radio-border-color: var(--ambar-color-control);
+    --ambar-radio-error-line-width: var(--ambar-focus-ring-width);
+    --ambar-radio-error-line-color: var(--ambar-color-danger);
+    --ambar-radio-checked-bg: var(--ambar-color-primary);
+    --ambar-radio-checked-bg-hover: var(--ambar-color-primary-hover);
+    --ambar-radio-dot-color: var(--ambar-color-primary-text);
+    --ambar-radio-dot-size: calc(var(--ambar-spacing-2xs) * 2);
+    --ambar-radio-disabled-dot-color: var(--ambar-color-muted-text);
+    --ambar-radio-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-radio-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-radio-focus-ring-color-on-primary: var(--ambar-color-focus-on-primary);
+    --ambar-radio-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-radio-disabled-bg: var(--ambar-color-muted);
+    --ambar-radio-disabled-border-color: var(--ambar-color-border);
+    --ambar-radio-disabled-label-color: var(--ambar-color-muted-text);
+    --ambar-radio-label-color: var(--ambar-color-text);
+    --ambar-radio-label-size: var(--ambar-text-small-size);
+    --ambar-radio-label-weight: var(--ambar-text-body-weight);
+    --ambar-radio-label-line-height: var(--ambar-text-small-line-height);
+    --ambar-radio-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-radio-transition-easing: var(--ambar-motion-easing);
+    --ambar-radio-group-gap: var(--ambar-spacing-xs);
+    --ambar-radio-group-column-gap: var(--ambar-spacing-lg);
+    --ambar-radio-group-legend-color: var(--ambar-color-text);
+    --ambar-radio-group-legend-size: var(--ambar-text-label-size);
+    --ambar-radio-group-legend-weight: var(--ambar-text-label-weight);
+    --ambar-radio-group-legend-line-height: var(--ambar-text-label-line-height);
+  }
+
+  .ambar-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ambar-radio-group-gap);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .ambar-radio-group > legend {
+    padding: 0;
+    margin-block-end: var(--ambar-radio-group-gap);
+    color: var(--ambar-radio-group-legend-color);
+    font-size: var(--ambar-radio-group-legend-size);
+    font-weight: var(--ambar-radio-group-legend-weight);
+    line-height: var(--ambar-radio-group-legend-line-height);
+  }
+  .ambar-radio-group[data-orientation="horizontal"] {
+    flex-flow: row wrap;
+    column-gap: var(--ambar-radio-group-column-gap);
+  }
+  .ambar-radio {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ambar-radio-gap);
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ambar-radio:has(.ambar-radio__input:disabled) {
+    cursor: not-allowed;
+  }
+  .ambar-radio__input {
+    position: absolute;
+    top: calc(50% - var(--ambar-radio-size) / 2);
+    inset-inline-start: 0;
+    width: var(--ambar-radio-size);
+    height: var(--ambar-radio-size);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .ambar-radio__input:disabled {
+    cursor: not-allowed;
+  }
+  .ambar-radio__mark {
+    box-sizing: border-box;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--ambar-radio-size);
+    height: var(--ambar-radio-size);
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    border: var(--ambar-radio-border-width) solid var(--ambar-radio-border-color);
+    border-radius: 50%;
+    background: var(--ambar-radio-bg);
+    transition:
+      background-color var(--ambar-radio-transition-duration) var(--ambar-radio-transition-easing),
+      border-color var(--ambar-radio-transition-duration) var(--ambar-radio-transition-easing);
+  }
+  .ambar-radio__mark::after {
+    content: "";
+    width: var(--ambar-radio-dot-size);
+    height: var(--ambar-radio-dot-size);
+    border-radius: 50%;
+    background: var(--ambar-radio-dot-color);
+    opacity: 0;
+  }
+  .ambar-radio__input:checked + .ambar-radio__mark {
+    background: var(--ambar-radio-checked-bg);
+    border-color: transparent;
+  }
+  .ambar-radio__input:checked + .ambar-radio__mark::after {
+    opacity: 1;
+  }
+  .ambar-radio:where(:active, [data-hover]) .ambar-radio__input:where(:not(:disabled):not(:checked)) + .ambar-radio__mark {
+    background: var(--ambar-radio-bg-hover);
+  }
+  .ambar-radio:where(:active, [data-hover]) .ambar-radio__input:where(:not(:disabled)):checked + .ambar-radio__mark {
+    background: var(--ambar-radio-checked-bg-hover);
+  }
+  @media (hover: hover) {
+    .ambar-radio:hover .ambar-radio__input:where(:not(:disabled):not(:checked)) + .ambar-radio__mark {
+      background: var(--ambar-radio-bg-hover);
+    }
+    .ambar-radio:hover .ambar-radio__input:where(:not(:disabled)):checked + .ambar-radio__mark {
+      background: var(--ambar-radio-checked-bg-hover);
+    }
+  }
+  .ambar-radio__input:where(:user-invalid, [aria-invalid="true"]):not(:disabled) + .ambar-radio__mark {
+    border-color: transparent;
+    outline: var(--ambar-radio-error-line-width) solid var(--ambar-radio-error-line-color);
+    outline-offset: var(--ambar-radio-focus-ring-offset);
+  }
+  .ambar-radio__input:focus-visible + .ambar-radio__mark,
+  .ambar-radio[data-focus] .ambar-radio__input + .ambar-radio__mark {
+    border-color: transparent;
+    outline: var(--ambar-radio-focus-ring-width) solid var(--ambar-radio-focus-ring-color);
+    outline-offset: var(--ambar-radio-focus-ring-offset);
+  }
+  .ambar-radio__input:checked:focus-visible + .ambar-radio__mark,
+  .ambar-radio[data-focus] .ambar-radio__input:checked + .ambar-radio__mark {
+    outline-color: var(--ambar-radio-focus-ring-color-on-primary);
+  }
+  .ambar-radio__input:disabled + .ambar-radio__mark {
+    background: var(--ambar-radio-disabled-bg);
+    border-color: var(--ambar-radio-disabled-border-color);
+  }
+  .ambar-radio__input:disabled + .ambar-radio__mark::after {
+    background: var(--ambar-radio-disabled-dot-color);
+  }
+  .ambar-radio__input:disabled ~ .ambar-radio__label {
+    color: var(--ambar-radio-disabled-label-color);
+    cursor: not-allowed;
+  }
+  .ambar-radio__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--ambar-radio-label-color);
+    font-size: var(--ambar-radio-label-size);
+    font-weight: var(--ambar-radio-label-weight);
+    line-height: var(--ambar-radio-label-line-height);
+  }
+  @media (pointer: coarse) {
+    .ambar-radio {
+      min-height: var(--ambar-radio-touch-target);
+      min-width: var(--ambar-radio-touch-target);
+    }
+    .ambar-radio__input {
+      top: calc(50% - var(--ambar-radio-touch-target) / 2);
+      width: var(--ambar-radio-touch-target);
+      height: var(--ambar-radio-touch-target);
+    }
+  }
+  @media (forced-colors: active) {
+    .ambar-radio__mark {
+      border-color: ButtonText;
+    }
+    .ambar-radio__input:where(:user-invalid, [aria-invalid="true"]):not(:disabled) + .ambar-radio__mark {
+      outline-color: Mark;
+    }
+    .ambar-radio__input:focus-visible + .ambar-radio__mark,
+    .ambar-radio[data-focus] .ambar-radio__input + .ambar-radio__mark {
+      outline-color: Highlight;
+    }
+    .ambar-radio__input:checked:focus-visible + .ambar-radio__mark,
+    .ambar-radio[data-focus] .ambar-radio__input:checked + .ambar-radio__mark {
+      outline-color: Highlight;
+    }
+    .ambar-radio__input:checked + .ambar-radio__mark {
+      background: Highlight;
+      border-color: Highlight;
+    }
+    .ambar-radio__input:checked + .ambar-radio__mark::after {
+      background: HighlightText;
+    }
+    .ambar-radio__input:disabled + .ambar-radio__mark {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .ambar-radio__input:disabled:checked + .ambar-radio__mark {
+      background: GrayText;
+    }
+  }
+}

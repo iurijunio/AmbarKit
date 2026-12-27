@@ -25,6 +25,7 @@ test("manifest describes a dependency-free ESM CSS package with one file per com
   expect(pkg.publishConfig).toEqual({ access: "public" });
   expect(pkg.dependencies ?? {}).toEqual({});
   expect(pkg.files).toContain("README.md");
+  expect(pkg.files).toContain("docs/components.md");
   expect(pkg.sideEffects).toEqual(["**/*.css"]);
   expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@playwright/test", "axe-core", "lucide-static", "vite"]);
   expect(pkg.devDependencies["axe-core"]).toMatch(/^\d+\.\d+\.\d+$/);
@@ -43,10 +44,12 @@ test("manifest describes a dependency-free ESM CSS package with one file per com
     "./index.css",
     "./input.css",
     "./progress.css",
+    "./radio.css",
     "./select.css",
     "./skeleton.css",
     "./spinner.css",
     "./switch.css",
+    "./textarea.css",
     "./toast.css",
     "./toast.js",
     "./tokens.css",
@@ -76,12 +79,13 @@ test("manifest describes a dependency-free ESM CSS package with one file per com
   }
 });
 
-test("README examples reference real exports and component classes", () => {
-  const readme = readFileSync(path.join(root, "README.md"), "utf8");
+test("README and component reference examples reference real exports and component classes", () => {
+  const sources = ["README.md", "docs/components.md"].map((file) => readFileSync(path.join(root, file), "utf8"));
+  const combined = sources.join("\n");
   const pkg = readPackage();
-  const specifiers = [...new Set([...readme.matchAll(/@gemakit\/ambar\/([a-z0-9-]+\.(?:css|js))/g)].map((match) => `./${match[1]}`))];
+  const specifiers = [...new Set([...combined.matchAll(/@gemakit\/ambar\/([a-z0-9-]+\.(?:css|js))/g)].map((match) => `./${match[1]}`))];
   expect(specifiers.sort()).toEqual(Object.keys(pkg.exports).sort());
-  const classes = [...new Set([...readme.matchAll(/class="([^"]+)"/g)].flatMap((match) => match[1].split(/\s+/)))].filter((name) => name.startsWith("ambar-"));
+  const classes = [...new Set([...combined.matchAll(/class="([^"]+)"/g)].flatMap((match) => match[1].split(/\s+/)))].filter((name) => name.startsWith("ambar-"));
   const sourceCss = ["src/index.css", ...Object.values(pkg.exports).flatMap((target) => (typeof target === "string" && target.endsWith(".css") ? [target] : []))]
     .map((file) => readFileSync(path.join(root, file), "utf8"))
     .join("\n");
@@ -96,6 +100,7 @@ test("npm pack ships only publishable files", () => {
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md",
+    "docs/components.md",
     "package.json",
     "src/components/alert/alert.css",
     "src/components/badge/badge.css",
@@ -109,10 +114,12 @@ test("npm pack ships only publishable files", () => {
     "src/components/field/field.css",
     "src/components/input/input.css",
     "src/components/progress/progress.css",
+    "src/components/radio/radio.css",
     "src/components/select/select.css",
     "src/components/skeleton/skeleton.css",
     "src/components/spinner/spinner.css",
     "src/components/switch/switch.css",
+    "src/components/textarea/textarea.css",
     "src/components/toast/toast.css",
     "src/components/toast/toast.d.ts",
     "src/components/toast/toast.js",
