@@ -6,7 +6,7 @@ export default {
   title: "Card",
   summary: "Default, selected and interactive surfaces with optional actions and a check badge.",
   content: `
-    <pre class="snippet" aria-label="Card import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Card import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/card.css";</code></pre>
     <section class="page-section" aria-labelledby="preview-title">
       <header class="section-head"><h2 id="preview-title">Live preview</h2><p>An interactive card is a real link; hover or focus it to see the state.</p></header>
@@ -72,7 +72,7 @@ import "@gemakit/ambar/card.css";</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>Use an article for static cards and an anchor for whole-card navigation.</p></header>
-      <pre class="snippet" aria-label="Card HTML example"><code>&lt;article class="ambar-card" data-selected="true"&gt;
+      <pre class="snippet" data-label="Card HTML example"><code>&lt;article class="ambar-card" data-selected="true"&gt;
   &lt;div class="ambar-card__header"&gt;
     &lt;h3 class="ambar-card__title"&gt;Team&lt;/h3&gt;
     &lt;span class="ambar-card__badge"&gt;&lt;svg viewBox="0 0 12 12" aria-hidden="true"&gt;&lt;path d="M2.5 6.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/&gt;&lt;/svg&gt;Selected&lt;/span&gt;

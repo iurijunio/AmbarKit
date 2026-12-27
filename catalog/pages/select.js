@@ -6,7 +6,7 @@ export default {
   title: "Select",
   summary: "Native select with an optional base-select picker enhancement inside @supports.",
   content: `
-    <pre class="snippet" aria-label="Select import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Select import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/field.css";
 import "@gemakit/ambar/select.css";</code></pre>
     <section class="page-section" aria-labelledby="preview-title">
@@ -89,7 +89,7 @@ import "@gemakit/ambar/select.css";</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>Keep the native options and label.</p></header>
-      <pre class="snippet" aria-label="Select HTML example"><code>&lt;div class="ambar-field"&gt;
+      <pre class="snippet" data-label="Select HTML example"><code>&lt;div class="ambar-field"&gt;
   &lt;label class="ambar-field__label" for="role"&gt;Role&lt;/label&gt;
   &lt;select class="ambar-select" id="role" name="role"&gt;
     &lt;option&gt;Viewer&lt;/option&gt;

@@ -6,7 +6,7 @@ export default {
   title: "Checkbox",
   summary: "Native checkbox input with a drawn box, including checked, indeterminate, invalid and disabled states.",
   content: `
-    <pre class="snippet" aria-label="Checkbox import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Checkbox import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/checkbox.css";</code></pre>
     <section class="page-section" aria-labelledby="preview-title">
       <header class="section-head"><h2 id="preview-title">Live preview</h2><p>Click the label or press Space while the hidden native input has focus.</p></header>
@@ -88,7 +88,7 @@ import "@gemakit/ambar/checkbox.css";</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>The native input stays in the label even though it is visually hidden.</p></header>
-      <pre class="snippet" aria-label="Checkbox HTML example"><code>&lt;label class="ambar-checkbox"&gt;
+      <pre class="snippet" data-label="Checkbox HTML example"><code>&lt;label class="ambar-checkbox"&gt;
   &lt;input class="ambar-checkbox__input" type="checkbox" name="digest" checked&gt;
   &lt;span class="ambar-checkbox__box" aria-hidden="true"&gt;&lt;/span&gt;
   &lt;span class="ambar-checkbox__label"&gt;Weekly digest&lt;/span&gt;

@@ -53,7 +53,7 @@ body {
   background: var(--ambar-color-secondary);
 }
 .topbar {
-  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--ambar-spacing-md); padding: var(--ambar-spacing-xs) var(--ambar-spacing-lg);
   border-bottom: var(--ambar-border-width-surface) solid var(--ambar-color-border);
   background: var(--ambar-color-bg);
@@ -69,7 +69,7 @@ body {
 }
 .topbar-controls,
 .theme-group {
-  display: flex; align-items: center; gap: var(--ambar-spacing-xs);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--ambar-spacing-xs);
 }
 .theme-group {
   gap: var(--ambar-spacing-2xs);
@@ -175,7 +175,7 @@ body {
 .section-head code,
 .page-summary code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: var(--ambar-text-caption-size);
+  font-size: var(--ambar-text-caption-size); overflow-wrap: anywhere;
 }
 
 /* Preview stage, states grid and demos. */
@@ -370,7 +370,7 @@ body {
 .type-body,
 .type-small,
 .type-caption {
-  margin: 0;
+  margin: 0; overflow-wrap: anywhere;
 }
 .type-display {
   font-size: var(--ambar-text-display-size); font-weight: var(--ambar-text-display-weight);

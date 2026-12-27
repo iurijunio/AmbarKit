@@ -6,7 +6,7 @@ export default {
   title: "Tooltip",
   summary: "Hover and focus hints with native popover dismissal, a hover bridge and arrow placement.",
   content: `
-    <pre class="snippet" aria-label="Tooltip import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Tooltip import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/button.css";
 import "@gemakit/ambar/tooltip.css";
 import { registerTooltip } from "@gemakit/ambar/tooltip.js";
@@ -41,7 +41,7 @@ registerTooltip();</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>Link the trigger to the tooltip with <code>aria-describedby</code>.</p></header>
-      <pre class="snippet" aria-label="Tooltip HTML example"><code>&lt;button class="ambar-button" type="button" data-tooltip aria-describedby="tip-save"&gt;Save&lt;/button&gt;
+      <pre class="snippet" data-label="Tooltip HTML example"><code>&lt;button class="ambar-button" type="button" data-tooltip aria-describedby="tip-save"&gt;Save&lt;/button&gt;
 &lt;div class="ambar-tooltip" id="tip-save" role="tooltip" popover="hint"&gt;Saves changes to the workspace.&lt;/div&gt;
 &lt;!-- icon-only trigger: keep aria-label="Help" on the button --&gt;</code></pre>
     </section>

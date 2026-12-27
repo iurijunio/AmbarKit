@@ -6,7 +6,7 @@ export default {
   title: "Dialog",
   summary: "Native dialog with command triggers, backdrop dismissal and a JS fallback for older browsers.",
   content: `
-    <pre class="snippet" aria-label="Dialog import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Dialog import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/button.css";
 import "@gemakit/ambar/field.css";
 import "@gemakit/ambar/input.css";
@@ -46,7 +46,7 @@ registerDialog();</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>Wire buttons with <code>commandfor</code> and <code>command</code>.</p></header>
-      <pre class="snippet" aria-label="Dialog HTML example"><code>&lt;button class="ambar-button" type="button" commandfor="invite" command="show-modal"&gt;Invite teammate&lt;/button&gt;
+      <pre class="snippet" data-label="Dialog HTML example"><code>&lt;button class="ambar-button" type="button" commandfor="invite" command="show-modal"&gt;Invite teammate&lt;/button&gt;
 &lt;dialog class="ambar-dialog" id="invite" closedby="any" aria-labelledby="invite-title"&gt;
   &lt;h2 class="ambar-dialog__title" id="invite-title"&gt;Invite teammate&lt;/h2&gt;
   &lt;p class="ambar-dialog__body"&gt;They get editor access.&lt;/p&gt;

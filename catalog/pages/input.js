@@ -6,7 +6,7 @@ export default {
   title: "Input",
   summary: "Native text-like inputs with default, hover, focus, invalid and disabled states.",
   content: `
-    <pre class="snippet" aria-label="Input import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Input import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/field.css";
 import "@gemakit/ambar/input.css";</code></pre>
     <section class="page-section" aria-labelledby="preview-title">
@@ -70,7 +70,7 @@ import "@gemakit/ambar/input.css";</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>Pair the input with a label and hint.</p></header>
-      <pre class="snippet" aria-label="Input HTML example"><code>&lt;div class="ambar-field"&gt;
+      <pre class="snippet" data-label="Input HTML example"><code>&lt;div class="ambar-field"&gt;
   &lt;label class="ambar-field__label" for="workspace"&gt;Workspace name&lt;/label&gt;
   &lt;input class="ambar-input" id="workspace" name="workspace" type="text" aria-describedby="workspace-hint"&gt;
   &lt;p class="ambar-field__hint" id="workspace-hint"&gt;Shown in the title bar.&lt;/p&gt;

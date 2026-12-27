@@ -93,8 +93,8 @@ for (const hash of COMPONENT_ROUTES) {
   test(`import snippet covers every kit component used by ${hash} snippet and preview`, async ({ page }) => {
     await page.goto(`/?theme=dark${hash}`);
     const info = await page.evaluate(() => {
-      const importText = document.querySelector('.snippet[aria-label$="import example"] code').textContent;
-      const htmlText = document.querySelector('.snippet[aria-label$="HTML example"] code').textContent;
+      const importText = document.querySelector('.snippet[data-label$="import example"] code').textContent;
+      const htmlText = document.querySelector('.snippet[data-label$="HTML example"] code').textContent;
       const preview = document.querySelector(".preview-stage").closest(".page-section");
       const markup = `${htmlText} ${preview ? preview.innerHTML : ""}`;
       const used = [...new Set([...markup.matchAll(/\bambar-(button|input|field|select|checkbox|card|dialog|tooltip)\b/g)].map((match) => match[1]))].sort();
@@ -109,7 +109,7 @@ for (const hash of COMPONENT_ROUTES) {
 
 test("card HTML snippet includes the selected badge check SVG", async ({ page }) => {
   await page.goto("/?theme=dark#/components/card");
-  const snippet = await page.locator('.snippet[aria-label="Card HTML example"] code').textContent();
+  const snippet = await page.locator('.snippet[data-label="Card HTML example"] code').textContent();
   expect(snippet).toContain('viewBox="0 0 12 12"');
   expect(snippet).toContain('aria-hidden="true"');
   expect(snippet).toContain('M2.5 6.5l2.5 2.5 4.5-5');

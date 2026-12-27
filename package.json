@@ -1,10 +1,32 @@
 {
   "name": "@gemakit/ambar",
   "version": "0.0.0",
-  "description": "Minimal UI kit: three-layer CSS tokens and accessible components without a build step.",
+  "description": "Ambar: a flat CSS UI kit with semantic design tokens, eight native-first components, tooltip behavior and an optional dialog fallback.",
   "type": "module",
   "license": "MIT",
   "author": "Gemakit contributors",
+  "keywords": [
+    "css",
+    "ui-kit",
+    "design-tokens",
+    "css-variables",
+    "components",
+    "accessible",
+    "angular",
+    "react",
+    "vue"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iurijunio/AmbarKit.git"
+  },
+  "homepage": "https://github.com/iurijunio/AmbarKit#readme",
+  "bugs": {
+    "url": "https://github.com/iurijunio/AmbarKit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": [
     "**/*.css"
   ],
@@ -48,6 +70,7 @@
     "src/components/tooltip/tooltip.css",
     "src/components/tooltip/tooltip.d.ts",
     "src/components/tooltip/tooltip.js",
+    "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
@@ -60,6 +83,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "axe-core": "4.14.1",
     "vite": "^8.4.6"
   }
 }

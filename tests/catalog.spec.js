@@ -39,8 +39,8 @@ for (const hash of ALL_ROUTES) {
       for (const cell of await page.locator("[data-token-value]").all()) {
         expect((await cell.textContent())?.trim()).not.toBe("");
       }
-      const importSnippet = page.locator(`.snippet[aria-label="${TITLES[hash]} import example"]`);
-      const htmlSnippet = page.locator(`.snippet[aria-label="${TITLES[hash]} HTML example"]`);
+      const importSnippet = page.locator(`.snippet[data-label="${TITLES[hash]} import example"]`);
+      const htmlSnippet = page.locator(`.snippet[data-label="${TITLES[hash]} HTML example"]`);
       await expect(importSnippet).toHaveCount(1);
       await expect(htmlSnippet).toHaveCount(1);
       await expect(importSnippet).toContainText(`@gemakit/ambar/${component}.css`);
@@ -203,7 +203,7 @@ test("copy button reports success and writes the snippet text", async ({ page })
     });
   });
   await page.goto(url("dark", "#/components/button"));
-  const block = page.locator(".snippet-block").filter({ has: page.locator('.snippet[aria-label="Button HTML example"]') });
+  const block = page.locator(".snippet-block").filter({ has: page.locator('.snippet[data-label="Button HTML example"]') });
   const snippet = await block.locator(".snippet code").textContent();
   await block.locator("[data-copy-snippet]").click();
   await expect(block.locator("[data-copy-status]")).toHaveText("Copied to clipboard.");
@@ -217,7 +217,7 @@ test("copy button reports unavailable clipboard without throwing", async ({ page
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
   });
   await page.goto(url("dark", "#/components/tooltip"));
-  const block = page.locator(".snippet-block").filter({ has: page.locator('.snippet[aria-label="Tooltip HTML example"]') });
+  const block = page.locator(".snippet-block").filter({ has: page.locator('.snippet[data-label="Tooltip HTML example"]') });
   await block.locator("[data-copy-snippet]").click();
   await expect(block.locator("[data-copy-status]")).toContainText("Clipboard unavailable");
   await expect(block.locator("[data-copy-status]")).toHaveAttribute("aria-live", "polite");

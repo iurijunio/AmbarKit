@@ -1,0 +1,237 @@
+# Ambar
+
+Ambar is a flat CSS UI kit built from semantic design tokens, with eight native-first components: button, input, field, select, checkbox, card, dialog and tooltip. It ships as plain CSS with no build step, plus small ESM modules for tooltip behavior and a dialog fallback. The current version is `0.0.0` and is not published on npm yet: install it from a local checkout or packed tarball, not from the npm registry.
+
+## Quick start
+
+```bash
+npm install ./path/to/AmbarKit
+```
+
+```js
+import "@gemakit/ambar/index.css";
+import "@gemakit/ambar/fonts.css"; // optional Poppins
+```
+
+`index.css` imports the tokens and every component stylesheet. Fonts are separate so you can use your own typeface.
+
+For one component, import the tokens and that component only:
+
+```js
+import "@gemakit/ambar/tokens.css";
+import "@gemakit/ambar/button.css";
+```
+
+```html
+<button class="ambar-button" type="button">Save changes</button>
+<button class="ambar-button" type="button" data-variant="secondary">Cancel</button>
+```
+
+The optional self-hosted Poppins files are exposed through the same package:
+
+```js
+import "@gemakit/ambar/fonts.css";
+```
+
+## Themes
+
+Dark is the default. Set `data-theme="light"` or `data-theme="dark"` on any element; nested scopes resolve the theme tokens again at that boundary.
+
+```html
+<html data-theme="light">
+  <body>
+    <button class="ambar-button" type="button">Save changes</button>
+    <section data-theme="dark">
+      <button class="ambar-button" type="button" data-variant="secondary">Nested dark action</button>
+    </section>
+  </body>
+</html>
+```
+
+Amber is the single accent colour: primary buttons, checked or indeterminate checkboxes, selected cards and focus states. Text over amber uses the near-black primary label token in both themes. Danger and success use red and green for their named purposes.
+
+### Changing the accent
+
+Override the five amber primitives in an unlayered `:root` rule; unlayered CSS wins over the kit's `@layer ambar` tokens.
+
+```css
+:root {
+  --ambar-amber-300: #5eead4; /* dark primary hover */
+  --ambar-amber-400: #2dd4bf; /* primary base and dark focus */
+  --ambar-amber-500: #14b8a6; /* dark active and light hover */
+  --ambar-amber-600: #0d9488; /* light active */
+  --ambar-amber-700: #0f766e; /* light focus */
+}
+```
+
+The values above are an example. Check readable contrast in both themes after changing them.
+
+## Components
+
+| Component | CSS import | JavaScript |
+| --- | --- | --- |
+| Button | `@gemakit/ambar/button.css` | No |
+| Input | `@gemakit/ambar/input.css` | No |
+| Field | `@gemakit/ambar/field.css` | No |
+| Select | `@gemakit/ambar/select.css` | No |
+| Checkbox | `@gemakit/ambar/checkbox.css` | No |
+| Card | `@gemakit/ambar/card.css` | No |
+| Dialog | `@gemakit/ambar/dialog.css` | Optional fallback: `registerDialog()` for browsers without `commandfor`/`closedby` |
+| Tooltip | `@gemakit/ambar/tooltip.css` | Yes: `registerTooltip()` |
+
+`@gemakit/ambar/tokens.css` supplies the shared tokens; every component stylesheet works with it alone. `@gemakit/ambar/index.css` combines tokens and all eight components. `@gemakit/ambar/fonts.css` is optional.
+
+Dialog markup uses native `<button commandfor command>` and `<dialog closedby>` attributes:
+
+```html
+<button class="ambar-button" type="button" commandfor="invite-dialog" command="show-modal">
+  Open invite dialog
+</button>
+<dialog class="ambar-dialog" id="invite-dialog" closedby="any" aria-labelledby="invite-title">
+  <h2 class="ambar-dialog__title" id="invite-title">Invite teammate</h2>
+  <p class="ambar-dialog__body">They get editor access to the workspace.</p>
+  <div class="ambar-dialog__footer">
+    <button class="ambar-button" type="button" data-variant="secondary" commandfor="invite-dialog" command="close">
+      Cancel
+    </button>
+  </div>
+</dialog>
+```
+
+Tooltip markup links a trigger to a `popover="hint"` bubble:
+
+```html
+<button class="ambar-button" type="button" data-tooltip aria-describedby="save-tip">Save</button>
+<div class="ambar-tooltip" id="save-tip" role="tooltip" popover="hint">Saves changes to the workspace.</div>
+```
+
+## JavaScript registration
+
+Both modules are dependency-free ESM. Importing them does not access `document` or `window`, so they are safe to import during server-side rendering. Register them in the browser after the DOM exists (for example in a mount lifecycle) and call the returned cleanup when the owning UI is removed.
+
+```js
+import { registerTooltip } from "@gemakit/ambar/tooltip.js";
+import { registerDialog } from "@gemakit/ambar/dialog.js";
+
+const stopTooltip = registerTooltip();
+const stopDialog = registerDialog();
+
+// later, on teardown
+stopTooltip();
+stopDialog();
+```
+
+- `registerTooltip()` is required for tooltip hover/focus behavior, placement, Esc dismissal and the `popover="manual"` fallback when `popover="hint"` is unsupported.
+- `registerDialog()` is only needed as a fallback. It installs command handling only when `commandForElement` is missing, and backdrop/`closedby` handling only when `closedBy` is missing. Calling it in every browser is safe: it adds only what is missing and never handles the same event twice.
+- Both are idempotent per document, share one registration through `Symbol.for`, and return a cleanup function. Call every cleanup when the last mount unmounts.
+- When `document` or `window` is unavailable, both functions return a no-op cleanup.
+
+## Angular, React and Vue
+
+Ambar uses native HTML elements and attributes, so no framework wrapper is needed. Put the stylesheet imports in the app's global stylesheet or entry module.
+
+- **Angular**: regular attributes work as written (`commandfor`, `closedby`, `data-tooltip=""`). Reactive forms use `[formGroup]`/`formControlName`; register in `ngOnInit` and clean up in `ngOnDestroy`.
+- **React**: use `className` and `htmlFor`. Pass DOM attributes as strings (`command="show-modal"`, `closedby="any"`, `data-variant="secondary"`, `data-tooltip=""`); bind dynamic ids with `commandfor={dialogId}`. React 19's DOM types already type `closedby` but omit `command` and `commandfor`; declare the two missing attributes locally if TypeScript reports them:
+
+```ts
+import "react";
+
+declare module "react" {
+  interface ButtonHTMLAttributes<T> {
+    command?: string;
+    commandfor?: string;
+  }
+}
+```
+
+Register once in `useEffect`; React StrictMode's mount/unmount cycle is safe because cleanup is returned:
+
+```jsx
+import { useEffect } from "react";
+import { registerTooltip } from "@gemakit/ambar/tooltip.js";
+import { registerDialog } from "@gemakit/ambar/dialog.js";
+
+useEffect(() => {
+  const stopTooltip = registerTooltip();
+  const stopDialog = registerDialog();
+  return () => {
+    stopTooltip();
+    stopDialog();
+  };
+}, []);
+```
+
+- **Vue**: use `v-model`, `@submit.prevent` and dynamic bindings such as `:commandfor="dialogId"`, `:id="tipId"` and `:aria-describedby="tipId"`. Register in `onMounted` and clean up in `onUnmounted`.
+
+```js
+import { onMounted, onUnmounted } from "vue";
+import { registerTooltip } from "@gemakit/ambar/tooltip.js";
+import { registerDialog } from "@gemakit/ambar/dialog.js";
+
+let cleanups = [];
+onMounted(() => {
+  cleanups = [registerTooltip(), registerDialog()];
+});
+onUnmounted(() => {
+  cleanups.forEach((cleanup) => cleanup());
+  cleanups = [];
+});
+```
+
+The repository proves these bindings, cleanup paths, dialog fallback and tooltip behavior in `tests/frameworks/` with Angular 22, React 19 and Vue 3 apps.
+
+## CSS layers and Tailwind v4
+
+Component and token rules live in `@layer ambar`; `fonts.css` holds unlayered `@font-face` rules. Without Tailwind, unlayered app CSS overrides the kit; if your app uses layers, declare its layer after `ambar`.
+
+With Tailwind v4, declare the layer order before the imports so Ambar sits after Tailwind's base/components layers and before utilities:
+
+```css
+@layer theme, base, components, ambar, utilities;
+@import "tailwindcss";
+@import "@gemakit/ambar/index.css";
+```
+
+Tailwind utilities can then override component styles normally, while Tailwind's preflight does not erase kit styling.
+
+## Browser support
+
+Verified with Playwright in Chromium only (desktop, 320px layout, dark/light themes, forced-colors emulation and reduced-motion emulation). Firefox, Safari and screen readers were not tested.
+
+Native select styling uses `appearance: base-select` only inside `@supports`; other browsers keep the native picker. Tooltip has a `popover="manual"` fallback, and `registerDialog()` covers missing `commandfor`/`closedby` support. Colours come from tokens, except `transparent` and system colour keywords used in forced-colors mode.
+
+## Gzip sizes
+
+Measured with Node `zlib` gzip level 9; budgets live in `tests/size.spec.js`.
+
+| File | Gzip bytes |
+| --- | ---: |
+| `src/foundations/tokens.css` | 2,653 |
+| `src/index.css` (imports resolved) | 7,756 |
+| `src/foundations/fonts.css` | 468 |
+| `src/components/button/button.css` | 1,330 |
+| `src/components/input/input.css` | 883 |
+| `src/components/field/field.css` | 468 |
+| `src/components/select/select.css` | 1,172 |
+| `src/components/checkbox/checkbox.css` | 1,273 |
+| `src/components/card/card.css` | 1,209 |
+| `src/components/dialog/dialog.css` | 755 |
+| `src/components/tooltip/tooltip.css` | 903 |
+| `src/components/tooltip/tooltip.js` | 3,176 |
+| `src/components/dialog/dialog.js` | 1,465 |
+
+## Development
+
+```bash
+npm install
+npm test                  # main Playwright suite
+npm run cycles            # circular CSS/JS import check
+npm run build:catalog     # build the catalog into dist/
+npm run test:frameworks   # pack, install and prove Angular, React and Vue apps
+```
+
+`npm run test:frameworks` packs the current source, installs that tarball in the Angular, React and Vue apps under `tests/frameworks/`, type-checks/builds them and runs the shared Playwright spec. Angular 22 requires Node `^22.22.3 || ^24.15.0 || >=26`; the script re-executes under a compatible `node` found on `PATH`, or exits with a clear message when none exists.
+
+## License
+
+MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`; Poppins files are under the SIL Open Font License in `src/foundations/fonts/OFL.txt`.

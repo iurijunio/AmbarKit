@@ -114,7 +114,7 @@ function enhanceSnippets() {
     button.dataset.size = "sm";
     button.dataset.copySnippet = "";
     button.textContent = "Copy";
-    const snippetLabel = snippet.getAttribute("aria-label") ?? "snippet";
+    const snippetLabel = snippet.dataset.label ?? "snippet";
     const example = /^[A-Za-z]+\s+(import example|HTML example)$/.exec(snippetLabel)?.[1];
     button.setAttribute("aria-label", `Copy ${example ?? snippetLabel}`);
     const status = document.createElement("span");

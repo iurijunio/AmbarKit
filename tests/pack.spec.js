@@ -17,10 +17,17 @@ test("manifest describes a dependency-free ESM CSS package with one file per com
   expect(pkg.type).toBe("module");
   expect(pkg.license).toBe("MIT");
   expect(pkg.author).toBe("Gemakit contributors");
+  expect(pkg.description).toContain("Ambar");
+  expect(pkg.keywords).toEqual(expect.arrayContaining(["css", "ui-kit", "design-tokens"]));
+  expect(pkg.repository).toEqual({ type: "git", url: "git+https://github.com/iurijunio/AmbarKit.git" });
+  expect(pkg.homepage).toBe("https://github.com/iurijunio/AmbarKit#readme");
+  expect(pkg.bugs).toEqual({ url: "https://github.com/iurijunio/AmbarKit/issues" });
+  expect(pkg.publishConfig).toEqual({ access: "public" });
   expect(pkg.dependencies ?? {}).toEqual({});
-  expect(pkg.repository).toBeUndefined();
+  expect(pkg.files).toContain("README.md");
   expect(pkg.sideEffects).toEqual(["**/*.css"]);
-  expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@playwright/test", "vite"]);
+  expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@playwright/test", "axe-core", "vite"]);
+  expect(pkg.devDependencies["axe-core"]).toMatch(/^\d+\.\d+\.\d+$/);
   expect(Object.keys(pkg.exports).sort()).toEqual([
     "./button.css",
     "./card.css",
@@ -54,12 +61,25 @@ test("manifest describes a dependency-free ESM CSS package with one file per com
   }
 });
 
+test("README examples reference real exports and component classes", () => {
+  const readme = readFileSync(path.join(root, "README.md"), "utf8");
+  const pkg = readPackage();
+  const specifiers = [...new Set([...readme.matchAll(/@gemakit\/ambar\/([a-z0-9-]+\.(?:css|js))/g)].map((match) => `./${match[1]}`))];
+  expect(specifiers.sort()).toEqual(Object.keys(pkg.exports).sort());
+  const classes = [...new Set([...readme.matchAll(/class="([^"]+)"/g)].flatMap((match) => match[1].split(/\s+/)))].filter((name) => name.startsWith("ambar-"));
+  const sourceCss = ["src/index.css", ...Object.values(pkg.exports).flatMap((target) => (typeof target === "string" && target.endsWith(".css") ? [target] : []))]
+    .map((file) => readFileSync(path.join(root, file), "utf8"))
+    .join("\n");
+  for (const name of classes) expect(sourceCss, name).toContain(`.${name}`);
+});
+
 test("npm pack ships only publishable files", () => {
   const output = execSync("npm pack --dry-run --json", { cwd: root, encoding: "utf8" });
   const [report] = JSON.parse(output);
   const files = report.files.map((file) => file.path.split("\\").join("/")).sort();
   const expected = [
     "LICENSE",
+    "README.md",
     "THIRD_PARTY_NOTICES.md",
     "package.json",
     "src/components/button/button.css",

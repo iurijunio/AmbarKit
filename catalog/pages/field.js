@@ -6,7 +6,7 @@ export default {
   title: "Field",
   summary: "Label, required marker, hint and error text wired to a control by id.",
   content: `
-    <pre class="snippet" aria-label="Field import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Field import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/field.css";
 import "@gemakit/ambar/input.css";</code></pre>
     <section class="page-section" aria-labelledby="preview-title">
@@ -62,7 +62,7 @@ import "@gemakit/ambar/input.css";</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>Wire the label, required marker, input and error text.</p></header>
-      <pre class="snippet" aria-label="Field HTML example"><code>&lt;div class="ambar-field"&gt;
+      <pre class="snippet" data-label="Field HTML example"><code>&lt;div class="ambar-field"&gt;
   &lt;label class="ambar-field__label" for="slug"&gt;Workspace slug &lt;span class="ambar-field__required" aria-hidden="true"&gt;*&lt;/span&gt;&lt;/label&gt;
   &lt;input class="ambar-input" id="slug" name="slug" required aria-invalid="true" aria-describedby="slug-error"&gt;
   &lt;p class="ambar-field__error" id="slug-error"&gt;Use lowercase letters and hyphens only.&lt;/p&gt;

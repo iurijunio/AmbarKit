@@ -6,7 +6,4 @@ declare module "react" {
     command?: string;
     commandfor?: string;
   }
-  interface DialogHTMLAttributes<T> {
-    closedby?: string;
-  }
 }

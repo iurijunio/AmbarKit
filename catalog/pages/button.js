@@ -6,7 +6,7 @@ export default {
   title: "Button",
   summary: "Primary, secondary, ghost and danger actions on native buttons or links, with three heights.",
   content: `
-    <pre class="snippet" aria-label="Button import example"><code>import "@gemakit/ambar/tokens.css";
+    <pre class="snippet" data-label="Button import example"><code>import "@gemakit/ambar/tokens.css";
 import "@gemakit/ambar/button.css";</code></pre>
     <section class="page-section" aria-labelledby="preview-title">
       <header class="section-head"><h2 id="preview-title">Live preview</h2><p>Real buttons and a link: hover, focus or tab through them to see native states.</p></header>
@@ -56,7 +56,7 @@ import "@gemakit/ambar/button.css";</code></pre>
 
     <section class="page-section" aria-labelledby="snippet-title">
       <header class="section-head"><h2 id="snippet-title">HTML</h2><p>Copy the markup and adjust the variant or size data attributes.</p></header>
-      <pre class="snippet" aria-label="Button HTML example"><code>&lt;button class="ambar-button" type="button"&gt;Save changes&lt;/button&gt;
+      <pre class="snippet" data-label="Button HTML example"><code>&lt;button class="ambar-button" type="button"&gt;Save changes&lt;/button&gt;
 &lt;button class="ambar-button" data-variant="secondary" type="button"&gt;Cancel&lt;/button&gt;
 &lt;a class="ambar-button" data-variant="ghost" href="/docs"&gt;Docs&lt;/a&gt;
 &lt;button class="ambar-button" data-variant="danger" type="button"&gt;Delete&lt;/button&gt;</code></pre>

@@ -24,8 +24,8 @@ export default {
       <div class="overview-grid">
         <section class="page-section" aria-labelledby="install-title">
           <header class="section-head"><h2 id="install-title">Install locally</h2><p>The package is not published on npm yet. Install it from a local checkout or a packed tarball.</p></header>
-          <pre class="snippet" aria-label="Local install command"><code>npm install ./path/to/AmbarKit</code></pre>
-          <pre class="snippet" aria-label="Import CSS"><code>import "@gemakit/ambar/index.css";
+          <pre class="snippet" data-label="Local install command"><code>npm install ./path/to/AmbarKit</code></pre>
+          <pre class="snippet" data-label="Import CSS"><code>import "@gemakit/ambar/index.css";
 import "@gemakit/ambar/fonts.css"; // optional Poppins</code></pre>
         </section>
 
