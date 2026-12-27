@@ -227,10 +227,10 @@ for (const theme of THEMES) {
 }
 
 test("hairline: nested light inside dark resolves like root light", async ({ page }) => {
-  await page.goto("/?theme=dark");
+  await page.goto("/?theme=dark#/foundations/themes");
   await expect(page.locator("#nested-scope")).toHaveAttribute("data-theme", "light");
   const nested = await resolveColors(page, "#nested-scope");
-  await page.goto("/?theme=light");
+  await page.goto("/?theme=light#/foundations/themes");
   const rootLight = await resolveColors(page, "body");
   expect(nested).toEqual(rootLight);
   const { record, failures } = evaluate(nested, "hairline/nested-light");
@@ -239,10 +239,10 @@ test("hairline: nested light inside dark resolves like root light", async ({ pag
 });
 
 test("hairline: nested dark inside light resolves like root dark", async ({ page }) => {
-  await page.goto("/?theme=light");
+  await page.goto("/?theme=light#/foundations/themes");
   await expect(page.locator("#nested-scope")).toHaveAttribute("data-theme", "dark");
   const nested = await resolveColors(page, "#nested-scope");
-  await page.goto("/?theme=dark");
+  await page.goto("/?theme=dark#/foundations/themes");
   const rootDark = await resolveColors(page, "body");
   expect(nested).toEqual(rootDark);
   const { record, failures } = evaluate(nested, "hairline/nested-dark");

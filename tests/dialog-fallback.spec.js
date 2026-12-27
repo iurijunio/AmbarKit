@@ -10,7 +10,7 @@ async function openWithoutNativeSupport(page) {
     delete HTMLButtonElement.prototype.commandForElement;
     delete HTMLDialogElement.prototype.closedBy;
   });
-  await page.goto("/?theme=dark");
+  await page.goto("/?theme=dark#/components/dialog");
   await page.evaluate(() => document.fonts.ready);
   const features = await page.evaluate(() => ({
     command: "commandForElement" in HTMLButtonElement.prototype,
@@ -154,7 +154,7 @@ test("catalog dialog still works once with fallback features removed before scri
       window.__closes += 1;
     });
   });
-  const opener = page.locator('[commandfor="demo-dialog"][command="show-modal"]');
+  const opener = page.locator("#demo-dialog-open");
   await opener.focus();
   await page.keyboard.press("Enter");
   expect(await isOpen(page, "#demo-dialog")).toBe(true);
@@ -300,7 +300,7 @@ test("nested request-close restores the previous guard state", async ({ page }) 
 });
 
 test("native support path installs no fallback listeners and does not act twice", async ({ page }) => {
-  await page.goto("/?theme=dark");
+  await page.goto("/?theme=dark#/components/dialog");
   await page.evaluate(() => document.fonts.ready);
   const features = await page.evaluate(() => ({
     command: "commandForElement" in HTMLButtonElement.prototype,
@@ -331,7 +331,7 @@ test("native support path installs no fallback listeners and does not act twice"
       window.__nativeCloses += 1;
     });
   });
-  const opener = page.locator('[commandfor="demo-dialog"][command="show-modal"]');
+  const opener = page.locator("#demo-dialog-open");
   await opener.click();
   expect(await isOpen(page, "#demo-dialog")).toBe(true);
   await page.locator('#demo-dialog [command="close"]').first().click();

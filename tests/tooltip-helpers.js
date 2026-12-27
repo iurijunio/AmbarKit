@@ -12,7 +12,7 @@ export function fixture(id, text, position = "top:160px;left:120px;") {
 }
 
 export async function openCatalog(page, theme = "dark") {
-  await page.goto(`/?theme=${theme}`);
+  await page.goto(`/?theme=${theme}#/components/tooltip`);
   await page.evaluate(() => document.fonts.ready);
 }
 

@@ -2,38 +2,43 @@ import "../src/foundations/fonts.css";
 import "../src/index.css";
 import { registerTooltip } from "../src/components/tooltip/tooltip.js";
 import { registerDialog } from "../src/components/dialog/dialog.js";
+import { refreshValues } from "./tokens.js";
 import "./catalog.css";
 
 registerTooltip();
 registerDialog();
 
-const THEMES = ["dark", "light"];
-const params = new URLSearchParams(location.search);
-const state = {
-  theme: THEMES.includes(params.get("theme")) ? params.get("theme") : "dark",
-};
+const PAGE_MODULES = import.meta.glob("./pages/*.js", { eager: true });
+const GROUP_ORDER = ["Overview", "Foundations", "Controls", "Surfaces"];
+const GROUP_PATH = { Foundations: "foundations", Controls: "components", Surfaces: "components" };
+const pages = Object.entries(PAGE_MODULES)
+  .map(([file, module]) => {
+    const id = file.split("/").pop().replace(/\.js$/, "");
+    const page = module.default;
+    if (!page?.title || !page?.content) throw new Error(`Invalid catalog page: ${file}`);
+    const route = page.group === "Overview" ? "/" : `/${GROUP_PATH[page.group] ?? "components"}/${id}`;
+    return { ...page, id, route };
+  })
+  .sort(
+    (a, b) =>
+      GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) ||
+      a.order - b.order ||
+      a.title.localeCompare(b.title),
+  );
+const pagesByRoute = new Map(pages.map((page) => [page.route, page]));
+const overviewPage = pages.find((page) => page.group === "Overview") ?? pages[0];
 
 const root = document.documentElement;
+const nav = document.getElementById("catalog-nav");
+const pageRoot = document.getElementById("page-content");
+const mainRegion = document.getElementById("main-content");
+const menuButton = document.getElementById("menu-toggle");
+const skipLink = document.querySelector(".skip-link");
 const themeButtons = [...document.querySelectorAll("[data-theme-option]")];
-const nestedScope = document.getElementById("nested-scope");
-const nestedNote = document.getElementById("nested-note");
-const colorTokens = [...document.querySelectorAll("[data-color-token]")];
-
-const indeterminate = document.getElementById("cb-indeterminate");
-if (indeterminate) indeterminate.indeterminate = true;
-
-const probe = document.createElement("span");
-probe.setAttribute("aria-hidden", "true");
-probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;";
-document.body.append(probe);
-
-function hexFromToken(token) {
-  probe.style.color = `var(${token})`;
-  const rgb = getComputedStyle(probe).color;
-  const parts = rgb.match(/\d+(\.\d+)?/g);
-  if (!parts || parts.length < 3) return rgb;
-  return `#${parts.slice(0, 3).map((value) => Math.round(Number(value)).toString(16).padStart(2, "0")).join("")}`;
-}
+const state = {
+  theme: new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark",
+  menuOpen: false,
+};
 
 function syncUrl() {
   const url = new URL(location.href);
@@ -42,25 +47,176 @@ function syncUrl() {
   history.replaceState(null, "", url);
 }
 
-function apply() {
+function updateNestedScopes() {
+  const nestedTheme = state.theme === "dark" ? "light" : "dark";
+  for (const scope of document.querySelectorAll("[data-nested-scope]")) {
+    scope.dataset.theme = nestedTheme;
+    const note = scope.querySelector("[data-nested-note]");
+    if (note) note.textContent = nestedTheme === "light" ? "Light scope inside a dark page." : "Dark scope inside a light page.";
+  }
+}
+
+function applyTheme() {
   root.dataset.theme = state.theme;
   for (const button of themeButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.themeOption === state.theme));
   }
-  const nestedTheme = state.theme === "dark" ? "light" : "dark";
-  nestedScope.dataset.theme = nestedTheme;
-  nestedNote.textContent = nestedTheme === "light" ? "Light scope inside a dark page." : "Dark scope inside a light page.";
-  for (const node of colorTokens) {
-    node.textContent = hexFromToken(node.dataset.colorToken);
-  }
+  updateNestedScopes();
+  refreshValues(document);
   syncUrl();
 }
 
+function setMenu(open) {
+  state.menuOpen = open;
+  menuButton.setAttribute("aria-expanded", String(open));
+  root.dataset.menuOpen = String(open);
+}
+
+function buildNav() {
+  const overview = pages.find((page) => page.group === "Overview");
+  const links = overview ? [`<a class="nav-link" data-route="/" href="#/">${overview.title}</a>`] : [];
+  for (const group of ["Foundations", "Controls", "Surfaces"]) {
+    const items = pages.filter((page) => page.group === group);
+    if (items.length === 0) continue;
+    links.push(
+      `<div class="nav-group"><p class="nav-heading">${group}</p>${items
+        .map((page) => `<a class="nav-link" data-route="${page.route}" href="#${page.route}">${page.title}</a>`)
+        .join("")}</div>`,
+    );
+  }
+  nav.innerHTML = `<nav class="nav" aria-label="Catalog">${links.join("")}</nav>`;
+}
+
+function setActiveNav(route) {
+  for (const link of nav.querySelectorAll("a[data-route]")) {
+    if (link.dataset.route === route) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+function currentRoute() {
+  const hash = location.hash;
+  if (!hash || hash === "#") return "/";
+  if (!hash.startsWith("#/")) return null;
+  return hash.slice(1) || "/";
+}
+
+function enhanceSnippets() {
+  for (const snippet of pageRoot.querySelectorAll(".snippet")) {
+    const block = document.createElement("div");
+    block.className = "snippet-block";
+    const actions = document.createElement("div");
+    actions.className = "snippet-actions";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ambar-button";
+    button.dataset.variant = "secondary";
+    button.dataset.size = "sm";
+    button.dataset.copySnippet = "";
+    button.textContent = "Copy";
+    const snippetLabel = snippet.getAttribute("aria-label") ?? "snippet";
+    const example = /^[A-Za-z]+\s+(import example|HTML example)$/.exec(snippetLabel)?.[1];
+    button.setAttribute("aria-label", `Copy ${example ?? snippetLabel}`);
+    const status = document.createElement("span");
+    status.className = "copy-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.dataset.copyStatus = "";
+    actions.append(button, status);
+    snippet.replaceWith(block);
+    block.append(snippet, actions);
+  }
+}
+
+function hydratePage() {
+  for (const input of pageRoot.querySelectorAll("[data-indeterminate]")) {
+    if ("indeterminate" in input) input.indeterminate = true;
+  }
+  enhanceSnippets();
+  updateNestedScopes();
+  refreshValues(document);
+}
+
+function renderRoute({ focus = true, scroll = true } = {}) {
+  const route = currentRoute() ?? "/";
+  const page = pagesByRoute.get(route) ?? overviewPage;
+  const content = typeof page.content === "function" ? page.content({ pages, page }) : page.content;
+  const kicker = page.group === page.title ? "" : `<p class="page-kicker">${page.group}</p>`;
+  pageRoot.innerHTML = `<article class="page">
+    <header class="page-header">
+      ${kicker}
+      <h1 class="page-title" tabindex="-1">${page.title}</h1>
+      <p class="page-summary">${page.summary}</p>
+    </header>
+    ${content}
+  </article>`;
+  document.title = `${page.title} — Ambar`;
+  setActiveNav(page.route);
+  setMenu(false);
+  hydratePage();
+  if (focus) pageRoot.querySelector("h1")?.focus({ preventScroll: true });
+  if (scroll) window.scrollTo(0, 0);
+}
+
+buildNav();
+setMenu(false);
+
 for (const button of themeButtons) {
   button.addEventListener("click", () => {
-    state.theme = button.dataset.themeOption;
-    apply();
+    const next = button.dataset.themeOption;
+    if (next !== "dark" && next !== "light") return;
+    state.theme = next;
+    applyTheme();
   });
 }
 
-apply();
+menuButton.addEventListener("click", () => setMenu(!state.menuOpen));
+nav.addEventListener("click", (event) => {
+  if (event.target.closest("a")) setMenu(false);
+});
+document.querySelector(".brand")?.addEventListener("click", () => setMenu(false));
+
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !state.menuOpen) return;
+    if (document.querySelector("dialog[open], .ambar-tooltip:popover-open, .ambar-tooltip[data-open='true']")) return;
+    setMenu(false);
+    menuButton.focus();
+  },
+  true,
+);
+
+skipLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  mainRegion.focus();
+});
+
+pageRoot.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-copy-snippet]");
+  if (!button) return;
+  const block = button.closest(".snippet-block");
+  const snippet = block?.querySelector(".snippet");
+  const status = block?.querySelector(".copy-status");
+  if (!snippet || !status) return;
+  const text = snippet.querySelector("code")?.textContent ?? snippet.textContent ?? "";
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      throw new Error("Clipboard unavailable");
+    }
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Copied to clipboard.";
+  } catch {
+    status.textContent = "Clipboard unavailable. Select the snippet to copy.";
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(snippet);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+});
+
+window.addEventListener("hashchange", () => renderRoute({ focus: true, scroll: true }));
+
+applyTheme();
+renderRoute({ focus: false, scroll: false });

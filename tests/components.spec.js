@@ -447,7 +447,7 @@ test("coarse pointer lifts controls to a 44px touch target", async ({ browser })
 for (const theme of ["dark", "light"]) {
   test(`catalog ${theme}: no horizontal overflow at 320px and dialog fits`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    await page.goto(`/?theme=${theme}`);
+    await page.goto(`/?theme=${theme}#/components/dialog`);
     const overflow = await page.evaluate(() => ({
       document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       body: document.body.scrollWidth - document.body.clientWidth,
@@ -455,7 +455,7 @@ for (const theme of ["dark", "light"]) {
     expect(overflow.document).toBeLessThanOrEqual(0);
     expect(overflow.body).toBeLessThanOrEqual(0);
 
-    await page.locator('[commandfor="demo-dialog"][command="show-modal"]').click();
+    await page.locator("#demo-dialog-open").click();
     const fits = await page.evaluate(() => {
       const dialog = document.querySelector("dialog.ambar-dialog");
       const rect = dialog.getBoundingClientRect();

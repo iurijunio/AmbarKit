@@ -1,0 +1,50 @@
+export default {
+  group: "Overview",
+  order: 0,
+  title: "Overview",
+  summary:
+    "Ambar is a flat UI kit built from semantic CSS tokens: thin rules, tight spacing, small radii and eight native-first components.",
+  content: ({ pages }) => {
+    const foundations = pages.filter((page) => page.group === "Foundations");
+    const components = pages.filter((page) => page.group === "Controls" || page.group === "Surfaces");
+    const directory = ["Controls", "Surfaces"]
+      .map((group) => {
+        const items = components.filter((page) => page.group === group);
+        if (items.length === 0) return "";
+        return `<div class="directory-group"><h3 class="directory-heading">${group}</h3><div class="directory-grid">${items
+          .map(
+            (page) =>
+              `<a class="directory-card" href="#${page.route}"><span class="directory-title">${page.title}</span><span class="directory-summary">${page.summary}</span></a>`,
+          )
+          .join("")}</div></div>`;
+      })
+      .join("");
+
+    return `
+      <div class="overview-grid">
+        <section class="page-section" aria-labelledby="install-title">
+          <header class="section-head"><h2 id="install-title">Install locally</h2><p>The package is not published on npm yet. Install it from a local checkout or a packed tarball.</p></header>
+          <pre class="snippet" aria-label="Local install command"><code>npm install ./path/to/AmbarKit</code></pre>
+          <pre class="snippet" aria-label="Import CSS"><code>import "@gemakit/ambar/index.css";
+import "@gemakit/ambar/fonts.css"; // optional Poppins</code></pre>
+        </section>
+
+        <section class="page-section" aria-labelledby="layers-title">
+          <header class="section-head"><h2 id="layers-title">Three token layers</h2><p>Every visual decision travels from a primitive scale to a purpose and then to a component token.</p></header>
+          <ol class="layer-list">
+            <li data-token-layer><strong>1. Primitives</strong> raw neutral, colour, type, space, radius, border and motion scales.</li>
+            <li data-token-layer><strong>2. Semantic roles</strong> purpose names for background, surface, border, text, primary, focus, danger and success.</li>
+            <li data-token-layer><strong>3. Component tokens</strong> per-component aliases declared at the top of each component CSS file.</li>
+          </ol>
+          <p class="section-note">Foundations: ${foundations
+            .map((page) => `<a href="#${page.route}">${page.title}</a>`)
+            .join(" · ")}</p>
+        </section>
+      </div>
+
+      <section class="page-section" aria-labelledby="directory-title">
+        <header class="section-head"><h2 id="directory-title">Component directory</h2><p>Each component ships as its own CSS file and has a live preview, states, HTML and computed token values.</p></header>
+        <div class="directory">${directory}</div>
+      </section>`;
+  },
+};
