@@ -1,0 +1,280 @@
+import { test, expect } from "@playwright/test";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const readCss = (file) => readFileSync(path.join(root, file), "utf8");
+const tokensCss = readCss("src/foundations/tokens.css");
+const componentNames = readdirSync(path.join(root, "src/components"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+const FILES = Object.fromEntries(componentNames.map((name) => [name, `src/components/${name}/${name}.css`]));
+const ALL_FILES = componentNames.map((name) => FILES[name]);
+
+async function setFixture(page, { theme = "dark", files = ALL_FILES, body = "" }) {
+  const styles = [tokensCss, ...files.map((file) => readCss(file))].join("\n");
+  await page.setContent(
+    `<!doctype html><html data-theme="${theme}"><head><meta charset="utf-8"><style>${styles}</style></head><body>${body}</body></html>`,
+  );
+}
+
+function cssValue(page, selector, property, pseudo = null) {
+  return page.evaluate(
+    ({ selector, property, pseudo }) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`Missing element: ${selector}`);
+      return getComputedStyle(element, pseudo).getPropertyValue(property);
+    },
+    { selector, property, pseudo },
+  );
+}
+
+function tokenColor(page, token) {
+  return page.evaluate((name) => {
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;";
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, token);
+}
+
+function ratio(first, second) {
+  const luminance = (value) => {
+    const [r, g, b] = value
+      .match(/[\d.]+/g)
+      .slice(0, 3)
+      .map((channel) => {
+        const c = Number(channel) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const a = luminance(first);
+  const b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+const REST_BODY = `
+  <button id="btnPrimary" class="ambar-button" type="button">Save</button>
+  <button id="btnSecondary" class="ambar-button" type="button" data-variant="secondary">Cancel</button>
+  <button id="btnGhost" class="ambar-button" type="button" data-variant="ghost">Skip</button>
+  <button id="btnDanger" class="ambar-button" type="button" data-variant="danger">Delete</button>
+  <button id="btnDisabled" class="ambar-button" type="button" disabled>Off</button>
+  <input id="inp" class="ambar-input" type="text" value="ok">
+  <select id="sel" class="ambar-select"><option>A</option></select>
+  <label class="ambar-checkbox">
+    <input class="ambar-checkbox__input" type="checkbox">
+    <span id="chkBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+    <span class="ambar-checkbox__label">Unchecked</span>
+  </label>
+  <label class="ambar-checkbox">
+    <input class="ambar-checkbox__input" type="checkbox" checked>
+    <span id="chkBoxChecked" class="ambar-checkbox__box" aria-hidden="true"></span>
+    <span class="ambar-checkbox__label">Checked</span>
+  </label>
+  <article id="card" class="ambar-card" tabindex="0">Card</article>
+  <dialog id="dlg" class="ambar-dialog" open>Dialog</dialog>
+  <div id="tip" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`;
+
+for (const theme of ["dark", "light"]) {
+  test(`${theme}: only input, select and unchecked checkbox have a 1px control line at rest`, async ({ page }) => {
+    await setFixture(page, { theme, body: REST_BODY });
+    const lineTokens = {
+      "#inp": "--ambar-input-border-color",
+      "#sel": "--ambar-select-border-color",
+      "#chkBox": "--ambar-checkbox-border-color",
+    };
+    for (const [selector, token] of Object.entries(lineTokens)) {
+      const style = await page.locator(selector).evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return {
+          borderWidth: computed.borderTopWidth,
+          borderColor: computed.borderTopColor,
+          outlineStyle: computed.outlineStyle,
+          outlineWidth: computed.outlineWidth,
+        };
+      });
+      expect(style.borderWidth, `${selector} rest line width`).toBe("1px");
+      expect(style.borderColor, `${selector} rest line color`).toBe(await tokenColor(page, token));
+      expect(style.borderColor, `${selector} uses muted text`).toBe(await tokenColor(page, "--ambar-color-muted-text"));
+      expect(style.outlineStyle === "none" || style.outlineWidth === "0px", `${selector} rest outline`).toBe(true);
+    }
+    expect(await cssValue(page, "#chkBox", "background-color")).toBe(await tokenColor(page, "--ambar-color-field"));
+    const selectors = [
+      "#btnPrimary",
+      "#btnSecondary",
+      "#btnGhost",
+      "#btnDanger",
+      "#btnDisabled",
+      "#chkBoxChecked",
+      "#card",
+      "#dlg",
+      "#tip",
+    ];
+    for (const selector of selectors) {
+      const style = await page.locator(selector).evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return {
+          borderWidth: computed.borderTopWidth,
+          borderColor: computed.borderTopColor,
+          outlineStyle: computed.outlineStyle,
+          outlineWidth: computed.outlineWidth,
+          boxShadow: computed.boxShadow,
+        };
+      });
+      const borderInvisible = style.borderWidth === "0px" || /rgba\([^)]*,\s*0\)/.test(style.borderColor);
+      expect(borderInvisible, `${selector} rest border (${style.borderWidth} ${style.borderColor})`).toBe(true);
+      expect(style.outlineStyle === "none" || style.outlineWidth === "0px", `${selector} rest outline`).toBe(true);
+    }
+    expect(await cssValue(page, "#tip", "box-shadow")).toBe("none");
+  });
+
+  test(`${theme}: focus is one 2px line with zero gap and no second border`, async ({ page }) => {
+    const body = `
+      <button id="btn" class="ambar-button" type="button" data-focus>Save</button>
+      <input id="inp" class="ambar-input" data-focus />
+      <input id="inpErr" class="ambar-input" aria-invalid="true" data-focus />
+      <select id="sel" class="ambar-select" data-focus><option>A</option></select>
+      <label class="ambar-checkbox" data-focus>
+        <input class="ambar-checkbox__input" type="checkbox" checked>
+        <span id="chk" class="ambar-checkbox__box" aria-hidden="true"></span>
+        <span class="ambar-checkbox__label">Checked</span>
+      </label>
+      <label class="ambar-checkbox" data-focus>
+        <input class="ambar-checkbox__input" type="checkbox" aria-invalid="true">
+        <span id="chkErr" class="ambar-checkbox__box" aria-hidden="true"></span>
+        <span class="ambar-checkbox__label">Invalid</span>
+      </label>
+      <a id="card" class="ambar-card" data-interactive="true" data-selected="true" data-focus href="#/components/card">Selected card</a>`;
+    await setFixture(page, { theme, body });
+    const regularFocus = await tokenColor(page, "--ambar-focus-ring-color");
+    const onPrimaryFocus = await tokenColor(page, "--ambar-color-focus-on-primary");
+    const focusBySelector = {
+      "#btn": onPrimaryFocus,
+      "#inp": regularFocus,
+      "#inpErr": regularFocus,
+      "#sel": regularFocus,
+      "#chk": onPrimaryFocus,
+      "#chkErr": regularFocus,
+      "#card": regularFocus,
+    };
+    for (const selector of Object.keys(focusBySelector)) {
+      const style = await page.locator(selector).evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return {
+          outlineStyle: computed.outlineStyle,
+          outlineWidth: computed.outlineWidth,
+          outlineOffset: computed.outlineOffset,
+          outlineColor: computed.outlineColor,
+          borderWidth: computed.borderTopWidth,
+          borderColor: computed.borderTopColor,
+        };
+      });
+      expect(style.outlineStyle, `${selector} focus style`).toBe("solid");
+      expect(style.outlineWidth, `${selector} focus width`).toBe("2px");
+      expect(style.outlineOffset, `${selector} focus gap`).toBe("0px");
+      expect(style.outlineColor, `${selector} focus color`).toBe(focusBySelector[selector]);
+      const borderInvisible = style.borderWidth === "0px" || /rgba\([^)]*,\s*0\)/.test(style.borderColor);
+      expect(borderInvisible, `${selector} border hidden while focused`).toBe(true);
+    }
+  });
+
+  test(`${theme}: prefers-contrast more keeps a neutral control edge`, async ({ page }) => {
+    await page.emulateMedia({ contrast: "more" });
+    await setFixture(page, { theme, body: REST_BODY });
+    const expected = await tokenColor(page, "--ambar-color-control");
+    for (const selector of ["#btnPrimary", "#btnSecondary", "#inp", "#sel", "#chkBox"]) {
+      expect(await cssValue(page, selector, "border-top-color"), `${selector} contrast edge`).toBe(expected);
+    }
+    expect(await cssValue(page, "#chkBoxChecked", "border-top-color"), "checked checkbox has no grey line in contrast").toBe(
+      await tokenColor(page, "--ambar-transparent"),
+    );
+  });
+}
+
+for (const theme of ["dark", "light"]) {
+  test(`${theme}: amber-filled components use the on-primary focus token and neutral ones the regular token`, async ({ page }) => {
+    const body = `
+      <button id="primaryDefault" class="ambar-button" type="button" data-focus>Save</button>
+      <button id="primaryExplicit" class="ambar-button" type="button" data-variant="primary" data-focus>Save</button>
+      <button id="secondary" class="ambar-button" type="button" data-variant="secondary" data-focus>Cancel</button>
+      <button id="ghost" class="ambar-button" type="button" data-variant="ghost" data-focus>Skip</button>
+      <button id="danger" class="ambar-button" type="button" data-variant="danger" data-focus>Delete</button>
+      <input id="input" class="ambar-input" type="text" value="x" data-focus>
+      <select id="select" class="ambar-select" data-focus><option>A</option></select>
+      <label class="ambar-checkbox" data-focus>
+        <input id="unchecked" class="ambar-checkbox__input" type="checkbox">
+        <span id="uncheckedBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+        <span class="ambar-checkbox__label">Unchecked</span>
+      </label>
+      <label class="ambar-checkbox" data-focus>
+        <input id="checked" class="ambar-checkbox__input" type="checkbox" checked>
+        <span id="checkedBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+        <span class="ambar-checkbox__label">Checked</span>
+      </label>
+      <label class="ambar-checkbox" data-focus>
+        <input id="mixed" class="ambar-checkbox__input" type="checkbox">
+        <span id="mixedBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+        <span class="ambar-checkbox__label">Mixed</span>
+      </label>
+      <a id="card" class="ambar-card" data-interactive="true" data-focus href="#/components/card">Card</a>`;
+    await setFixture(page, { theme, body });
+    await page.evaluate(() => {
+      document.getElementById("mixed").indeterminate = true;
+    });
+    const regular = await tokenColor(page, "--ambar-color-focus");
+    const onPrimary = await tokenColor(page, "--ambar-color-focus-on-primary");
+    for (const id of ["primaryDefault", "primaryExplicit"]) {
+      expect(await cssValue(page, `#${id}`, "outline-color"), `${id} on-primary focus`).toBe(onPrimary);
+    }
+    for (const id of ["checkedBox", "mixedBox"]) {
+      expect(await cssValue(page, `#${id}`, "outline-color"), `${id} on-primary focus`).toBe(onPrimary);
+    }
+    for (const id of ["secondary", "ghost", "danger", "input", "select", "uncheckedBox", "card"]) {
+      expect(await cssValue(page, `#${id}`, "outline-color"), `${id} regular focus`).toBe(regular);
+    }
+    await page.goto(`/?theme=${theme}#/components/button`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.keyboard.press("Tab");
+    const catalogFocus = await page.evaluate(() => getComputedStyle(document.activeElement).outlineColor);
+    expect(catalogFocus, "catalog chrome regular focus").toBe(regular);
+  });
+}
+
+test("dark: hovered interactive card keeps its controls above its surface", async ({ page }) => {
+  await setFixture(page, {
+    theme: "dark",
+    files: [FILES.card, FILES.button, FILES.input],
+    body: `<a id="card" class="ambar-card" data-interactive="true" data-hover href="#card">
+      <button id="btn" class="ambar-button" type="button" data-variant="secondary">Compare</button>
+      <input id="inp" class="ambar-input" type="text" value="x">
+    </a>`,
+  });
+  const cardBg = await cssValue(page, "#card", "background-color");
+  const btnBg = await cssValue(page, "#btn", "background-color");
+  const fieldBg = await cssValue(page, "#inp", "background-color");
+  expect(cardBg).toBe(await tokenColor(page, "--ambar-card-hover-bg"));
+  expect(btnBg).toBe(await tokenColor(page, "--ambar-color-secondary"));
+  expect(fieldBg).toBe(await tokenColor(page, "--ambar-color-field"));
+  expect(ratio(fieldBg, cardBg)).toBeGreaterThan(1.1);
+  expect(ratio(btnBg, cardBg)).toBeGreaterThan(1.1);
+});
+
+test("catalog chrome focus uses the same 2px zero-gap line", async ({ page }) => {
+  await page.goto("/?theme=dark#/components/button");
+  await page.evaluate(() => document.fonts.ready);
+  await page.keyboard.press("Tab");
+  const readRing = () =>
+    page.evaluate(() => {
+      const style = getComputedStyle(document.activeElement);
+      return { style: style.outlineStyle, width: style.outlineWidth, offset: style.outlineOffset };
+    });
+  expect(await readRing()).toEqual({ style: "solid", width: "2px", offset: "0px" });
+  await page.locator(".table-wrap").focus();
+  expect(await readRing()).toEqual({ style: "solid", width: "2px", offset: "0px" });
+});

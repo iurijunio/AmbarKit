@@ -10,7 +10,7 @@ export default {
 import "@gemakit/ambar/field.css";
 import "@gemakit/ambar/input.css";</code></pre>
     <section class="page-section" aria-labelledby="preview-title">
-      <header class="section-head"><h2 id="preview-title">Live preview</h2><p>Type into the field or tab to its focus ring.</p></header>
+      <header class="section-head"><h2 id="preview-title">Live preview</h2><p>Type into the field or tab to its focus line.</p></header>
       <div class="preview-stage preview-stage--field">
         <div class="ambar-field">
           <label class="ambar-field__label" for="live-workspace">Workspace name</label>
@@ -85,7 +85,7 @@ import "@gemakit/ambar/input.css";</code></pre>
         <li>Always pair the input with a visible <code>&lt;label for&gt;</code>; a placeholder is not a label.</li>
         <li>Use native <code>type</code> and <code>required</code> validation, then set <code>aria-invalid="true"</code> when an error is shown.</li>
         <li>Connect hint and error text to the input with <code>aria-describedby</code> and keep the message in text.</li>
-        <li>Disabled fields use native <code>disabled</code> and keep readable text and border contrast.</li>
+        <li>Disabled fields use native <code>disabled</code> and keep readable text inside a neutral fill.</li>
       </ul>
     </section>`,
 };

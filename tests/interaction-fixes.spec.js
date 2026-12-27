@@ -134,10 +134,10 @@ test("touch context suppresses component :hover while [data-hover] and :active s
         body: `<label class="ambar-checkbox"><input class="ambar-checkbox__input" type="checkbox"><span id="target" class="ambar-checkbox__box" aria-hidden="true"></span><span class="ambar-checkbox__label">Check</span></label>`,
         selector: "#target",
         action: ".ambar-checkbox",
-        property: "border-top-color",
-        rest: "--ambar-checkbox-border-color",
-        hover: "--ambar-checkbox-border-color-hover",
-        active: "--ambar-checkbox-border-color-hover",
+        property: "background-color",
+        rest: "--ambar-checkbox-bg",
+        hover: "--ambar-checkbox-bg-hover",
+        active: "--ambar-checkbox-bg-hover",
       },
       {
         name: "card",
@@ -242,26 +242,29 @@ test("button and checkbox box block selection while card and checkbox label text
 });
 
 for (const theme of ["dark", "light"]) {
-  test(`${theme}: input and select keep the invalid border while active`, async ({ page }) => {
+  test(`${theme}: invalid input and select show one focus line when keyboard focused`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await setFixture(page, {
       theme,
       files: [FILES.input, FILES.select],
       body: `<input id="inp" class="ambar-input" aria-invalid="true"><select id="sel" class="ambar-select" aria-invalid="true"><option>A</option></select>`,
     });
-    for (const [id, errorToken] of [
-      ["inp", "--ambar-input-border-color-error"],
-      ["sel", "--ambar-select-border-color-error"],
+    for (const [id, focusToken] of [
+      ["inp", "--ambar-input-focus-ring-color"],
+      ["sel", "--ambar-select-focus-ring-color"],
     ]) {
-      await pressTarget(page, `#${id}`);
-      expect(await cssValue(page, `#${id}`, "border-top-color"), `${id} active invalid border`).toBe(
-        await tokenColor(page, errorToken),
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe(id);
+      expect(await cssValue(page, `#${id}`, "outline-color"), `${id} focus line`).toBe(
+        await tokenColor(page, focusToken),
       );
-      await release(page);
+      expect(await cssValue(page, `#${id}`, "outline-width"), `${id} line width`).toBe("2px");
+      expect(await cssValue(page, `#${id}`, "outline-offset"), `${id} gap`).toBe("0px");
+      expect(await cssValue(page, `#${id}`, "border-top-color"), `${id} border hidden`).toBe("rgba(0, 0, 0, 0)");
     }
   });
 
-  test(`${theme}: checkbox keeps the invalid border while active in every checked state`, async ({ page }) => {
+  test(`${theme}: checkbox keeps the invalid line while active in every checked state`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await setFixture(page, {
       theme,
@@ -282,8 +285,8 @@ for (const theme of ["dark", "light"]) {
       const box = await page.locator(`#${boxId}`).boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();
-      expect(await cssValue(page, `#${boxId}`, "border-top-color"), `${inputId} active invalid border`).toBe(
-        await tokenColor(page, "--ambar-checkbox-border-color-error"),
+      expect(await cssValue(page, `#${boxId}`, "outline-color"), `${inputId} active invalid line`).toBe(
+        await tokenColor(page, "--ambar-checkbox-error-line-color"),
       );
       await release(page);
     }

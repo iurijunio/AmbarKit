@@ -50,6 +50,8 @@ Dark is the default. Set `data-theme="light"` or `data-theme="dark"` on any elem
 
 Amber is the single accent colour: primary buttons, checked or indeterminate checkboxes, selected cards and focus states. Text over amber uses the near-black primary label token in both themes. Danger and success use red and green for their named purposes.
 
+Only input, select and unchecked checkbox have a line at rest, in the muted text colour. Everything else is borderless; focus, invalid fields and selected cards use lines, and checked or indeterminate checkboxes stay amber without a grey line. In dark, focus is amber-400 on neutral components and `--ambar-color-focus-on-primary` (amber-700) on amber fills; in light, both use amber-700.
+
 ### Changing the accent
 
 Override the five amber primitives in an unlayered `:root` rule; unlayered CSS wins over the kit's `@layer ambar` tokens.
@@ -57,10 +59,10 @@ Override the five amber primitives in an unlayered `:root` rule; unlayered CSS w
 ```css
 :root {
   --ambar-amber-300: #5eead4; /* dark primary hover */
-  --ambar-amber-400: #2dd4bf; /* primary base and dark focus */
+  --ambar-amber-400: #2dd4bf; /* primary base, dark border and dark focus */
   --ambar-amber-500: #14b8a6; /* dark active and light hover */
   --ambar-amber-600: #0d9488; /* light active */
-  --ambar-amber-700: #0f766e; /* light focus */
+  --ambar-amber-700: #0f766e; /* light border and focus, focus on amber fills */
 }
 ```
 
@@ -80,6 +82,8 @@ The values above are an example. Check readable contrast in both themes after ch
 | Tooltip | `@gemakit/ambar/tooltip.css` | Yes: `registerTooltip()` |
 
 `@gemakit/ambar/tokens.css` supplies the shared tokens; every component stylesheet works with it alone. `@gemakit/ambar/index.css` combines tokens and all eight components. `@gemakit/ambar/fonts.css` is optional.
+
+On coarse pointer devices, button, input and select accept `data-size` (`sm`, `md`, `lg`) at 32/40/48 px, with 16 px field text; desktop keeps 28/34/42 px. Small and medium buttons and checkboxes keep 44×44 px hit areas; large buttons do not get an extra hit area. Small or medium buttons need at least 10 px (`--ambar-spacing-sm`) between them. A narrow button's hit area extends past its visible edge, so leave about 10 px at viewport edges and inside scroll or overflow containers.
 
 Dialog markup uses native `<button commandfor command>` and `<dialog closedby>` attributes:
 
@@ -196,7 +200,7 @@ Tailwind utilities can then override component styles normally, while Tailwind's
 
 ## Browser support
 
-Verified with Playwright in Chromium only (desktop, 320px layout, dark/light themes, forced-colors emulation and reduced-motion emulation). Firefox, Safari and screen readers were not tested.
+Verified with Playwright in Chromium only (desktop, 320px layout, dark/light themes, coarse-pointer, prefers-contrast, forced-colors and reduced-motion emulation). Firefox, Safari and screen readers were not tested.
 
 Native select styling uses `appearance: base-select` only inside `@supports`; other browsers keep the native picker. Tooltip has a `popover="manual"` fallback, and `registerDialog()` covers missing `commandfor`/`closedby` support. Colours come from tokens, except `transparent` and system colour keywords used in forced-colors mode.
 
@@ -206,16 +210,16 @@ Measured with Node `zlib` gzip level 9; budgets live in `tests/size.spec.js`.
 
 | File | Gzip bytes |
 | --- | ---: |
-| `src/foundations/tokens.css` | 2,653 |
-| `src/index.css` (imports resolved) | 7,756 |
+| `src/foundations/tokens.css` | 2,820 |
+| `src/index.css` (imports resolved) | 8,069 |
 | `src/foundations/fonts.css` | 468 |
-| `src/components/button/button.css` | 1,330 |
-| `src/components/input/input.css` | 883 |
+| `src/components/button/button.css` | 1,377 |
+| `src/components/input/input.css` | 913 |
 | `src/components/field/field.css` | 468 |
-| `src/components/select/select.css` | 1,172 |
-| `src/components/checkbox/checkbox.css` | 1,273 |
+| `src/components/select/select.css` | 1,209 |
+| `src/components/checkbox/checkbox.css` | 1,441 |
 | `src/components/card/card.css` | 1,209 |
-| `src/components/dialog/dialog.css` | 755 |
+| `src/components/dialog/dialog.css` | 760 |
 | `src/components/tooltip/tooltip.css` | 903 |
 | `src/components/tooltip/tooltip.js` | 3,176 |
 | `src/components/dialog/dialog.js` | 1,465 |

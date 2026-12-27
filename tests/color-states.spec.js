@@ -83,9 +83,11 @@ for (const theme of ["dark", "light"]) {
 
     await page.keyboard.press("Tab");
     expect(await activeId(page)).toBe("btn");
-    expect(await cssValue(page, "#btn", "outline-color")).toBe(await tokenColor(page, "--ambar-button-focus-ring-color"));
+    expect(await cssValue(page, "#btn", "outline-color")).toBe(
+      await tokenColor(page, "--ambar-button-focus-ring-color-on-primary"),
+    );
     expect(await cssValue(page, "#btn", "outline-width")).toBe("2px");
-    expect(await cssValue(page, "#btn", "outline-offset")).toBe("2px");
+    expect(await cssValue(page, "#btn", "outline-offset")).toBe("0px");
 
     await page.locator("#btn").hover();
     expect(await cssValue(page, "#btn", "background-color")).toBe(await tokenColor(page, "--ambar-button-primary-bg-hover"));
@@ -96,10 +98,8 @@ for (const theme of ["dark", "light"]) {
     await page.mouse.up();
     await page.locator("#btnSecondary").hover();
     expect(await cssValue(page, "#btnSecondary", "background-color")).toBe(await tokenColor(page, "--ambar-button-secondary-bg-hover"));
-    expect(await cssValue(page, "#btnSecondary", "border-top-color")).toBe(await tokenColor(page, "--ambar-button-secondary-border-color-hover"));
     expect(await cssValue(page, "#btnDanger", "background-color")).toBe(await tokenColor(page, "--ambar-button-danger-bg"));
-    expect(await cssValue(page, "#btnDanger", "background-color")).toBe("rgba(0, 0, 0, 0)");
-    expect(await cssValue(page, "#btnDanger", "border-top-color")).toBe(await tokenColor(page, "--ambar-button-danger-border-color"));
+    expect(await cssValue(page, "#btnDanger", "border-top-color")).toBe(await tokenColor(page, "--ambar-button-border-color"));
     await page.locator("#btnDanger").hover();
     expect(await cssValue(page, "#btnDanger", "background-color")).toBe(await tokenColor(page, "--ambar-button-danger-bg-hover"));
     expect(await cssValue(page, "#btnDanger", "color")).toBe(await tokenColor(page, "--ambar-button-danger-color-hover"));
@@ -116,11 +116,11 @@ for (const theme of ["dark", "light"]) {
     expect(await cssValue(page, "#inpOk", "background-color")).toBe(await tokenColor(page, "--ambar-input-bg-hover"));
     await page.locator("#inpOk").focus();
     expect(await cssValue(page, "#inpOk", "outline-color")).toBe(await tokenColor(page, "--ambar-input-focus-ring-color"));
-    expect(await cssValue(page, "#inpErr", "border-top-color")).toBe(await tokenColor(page, "--ambar-input-border-color-error"));
+    expect(await cssValue(page, "#inpErr", "outline-color")).toBe(await tokenColor(page, "--ambar-input-error-line-color"));
     expect(await cssValue(page, "#inpDis", "background-color")).toBe(await tokenColor(page, "--ambar-input-disabled-bg"));
     expect(await cssValue(page, "#inpDis", "color")).toBe(await tokenColor(page, "--ambar-input-disabled-color"));
 
-    expect(await cssValue(page, "#selErr", "border-top-color")).toBe(await tokenColor(page, "--ambar-select-border-color-error"));
+    expect(await cssValue(page, "#selErr", "outline-color")).toBe(await tokenColor(page, "--ambar-select-error-line-color"));
     expect(await cssValue(page, "#chkBox", "background-color")).toBe(await tokenColor(page, "--ambar-checkbox-checked-bg"));
     await page.evaluate(() => {
       document.getElementById("chkMixed").indeterminate = true;
@@ -133,7 +133,7 @@ for (const theme of ["dark", "light"]) {
     expect(await cssValue(page, "#badge", "display")).not.toBe("none");
     expect(await cssValue(page, "#badge", "color")).toBe(await tokenColor(page, "--ambar-card-selected-marker-color"));
     expect(await cssValue(page, "#badge", "background-color")).toBe(await tokenColor(page, "--ambar-card-selected-marker-bg"));
-    expect(await cssValue(page, "#badge", "border-top-color")).toBe(await tokenColor(page, "--ambar-card-selected-marker-border-color"));
+    expect(await cssValue(page, "#badge", "border-top-width")).toBe("0px");
     expect(await cssValue(page, "#badgeMark", "color")).toBe(await tokenColor(page, "--ambar-card-selected-marker-mark-color"));
     expect(await cssValue(page, "#chkDoneBox", "background-color")).toBe(await tokenColor(page, "--ambar-checkbox-disabled-bg"));
     expect(await cssValue(page, "#chkDoneBox", "border-right-color", "::after")).toBe(
@@ -156,7 +156,7 @@ for (const [outer, inner] of [["dark", "light"], ["light", "dark"]]) {
       const button = document.getElementById("nestedBtn");
       const probe = document.createElement("span");
       probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;";
-      probe.style.color = "var(--ambar-button-focus-ring-color)";
+      probe.style.color = "var(--ambar-button-focus-ring-color-on-primary)";
       scope.append(probe);
       const expected = getComputedStyle(probe).color;
       probe.remove();
@@ -171,7 +171,7 @@ for (const [outer, inner] of [["dark", "light"], ["light", "dark"]]) {
     });
     expect(result.style).toBe("solid");
     expect(result.width).toBe("2px");
-    expect(result.offset).toBe("2px");
+    expect(result.offset).toBe("0px");
     expect(result.color).toBe(result.expected);
   });
 }
@@ -196,8 +196,8 @@ for (const theme of ["dark", "light"]) {
       expect(await cssValue(page, `#${id}`, "color"), `${id} active label`).toBe(
         await tokenColor(page, "--ambar-button-primary-color-active"),
       );
-      expect(await cssValue(page, `#${id}`, "border-top-color"), `${id} active border`).toBe(
-        await tokenColor(page, "--ambar-button-primary-border-color-active"),
+      expect(await cssValue(page, `#${id}`, "border-top-color"), `${id} border stays transparent`).toBe(
+        await tokenColor(page, "--ambar-button-border-color"),
       );
       await page.mouse.up();
       await page.mouse.move(0, 0);
@@ -252,12 +252,204 @@ for (const theme of ["dark", "light"]) {
       ["invalidMixed", "boxMixed"],
     ]) {
       await page.locator(`label:has(#${inputId})`).hover();
-      expect(await cssValue(page, `#${boxId}`, "border-top-color"), `${inputId} hover border`).toBe(
-        await tokenColor(page, "--ambar-checkbox-border-color-error"),
+      expect(await cssValue(page, `#${boxId}`, "outline-color"), `${inputId} hover error line`).toBe(
+        await tokenColor(page, "--ambar-checkbox-error-line-color"),
       );
     }
-    expect(await cssValue(page, "#boxPreview", "border-top-color"), "data-hover invalid border").toBe(
-      await tokenColor(page, "--ambar-checkbox-border-color-error"),
+    expect(await cssValue(page, "#boxPreview", "outline-color"), "data-hover invalid line").toBe(
+      await tokenColor(page, "--ambar-checkbox-error-line-color"),
     );
   });
+}
+
+for (const theme of ["dark", "light"]) {
+  test(`${theme}: control lines stay muted at rest and hover, then hand off to focus, error, checked or disabled`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await setFixture(page, {
+      theme,
+      files: [FILES.input, FILES.select, FILES.checkbox],
+      body: `
+        <input id="inp" class="ambar-input" type="text" value="ok">
+        <select id="sel" class="ambar-select"><option>A</option></select>
+        <label id="chkLabel" class="ambar-checkbox">
+          <input id="chk" class="ambar-checkbox__input" type="checkbox">
+          <span id="chkBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+          <span class="ambar-checkbox__label">Unchecked</span>
+        </label>
+        <label class="ambar-checkbox">
+          <input id="checked" class="ambar-checkbox__input" type="checkbox" checked>
+          <span id="checkedBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+          <span class="ambar-checkbox__label">Checked</span>
+        </label>
+        <label class="ambar-checkbox">
+          <input id="mixed" class="ambar-checkbox__input" type="checkbox">
+          <span id="mixedBox" class="ambar-checkbox__box" aria-hidden="true"></span>
+          <span class="ambar-checkbox__label">Mixed</span>
+        </label>`,
+    });
+    await page.evaluate(() => {
+      document.getElementById("mixed").indeterminate = true;
+    });
+    const lineColor = await tokenColor(page, "--ambar-color-control");
+    expect(lineColor).toBe(await tokenColor(page, "--ambar-color-muted-text"));
+    for (const [selector, token] of [
+      ["#inp", "--ambar-input-border-color"],
+      ["#sel", "--ambar-select-border-color"],
+      ["#chkBox", "--ambar-checkbox-border-color"],
+    ]) {
+      expect(await cssValue(page, selector, "border-top-color"), `${selector} rest line`).toBe(lineColor);
+      expect(await tokenColor(page, token), `${token} role`).toBe(lineColor);
+    }
+    expect(await cssValue(page, "#chkBox", "background-color")).toBe(await tokenColor(page, "--ambar-color-field"));
+
+    await page.locator("#inp").hover();
+    expect(await cssValue(page, "#inp", "border-top-color"), "input hover keeps line").toBe(lineColor);
+    expect(await cssValue(page, "#inp", "background-color"), "input hover fill").toBe(await tokenColor(page, "--ambar-input-bg-hover"));
+    await page.locator("#sel").hover();
+    expect(await cssValue(page, "#sel", "border-top-color"), "select hover keeps line").toBe(lineColor);
+    expect(await cssValue(page, "#sel", "background-color"), "select hover fill").toBe(await tokenColor(page, "--ambar-select-bg-hover"));
+    await page.evaluate(() => document.getElementById("chkLabel").setAttribute("data-hover", ""));
+    expect(await cssValue(page, "#chkBox", "border-top-color"), "checkbox hover keeps line").toBe(lineColor);
+    expect(await cssValue(page, "#chkBox", "background-color"), "checkbox hover fill").toBe(
+      await tokenColor(page, "--ambar-checkbox-bg-hover"),
+    );
+    await page.evaluate(() => document.getElementById("chkLabel").removeAttribute("data-hover"));
+    await page.mouse.move(0, 0);
+
+    for (const id of ["inp", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.setAttribute("data-focus", ""));
+    await page.evaluate(() => document.getElementById("chkLabel").setAttribute("data-focus", ""));
+    for (const [selector, color] of [
+      ["#inp", "--ambar-input-focus-ring-color"],
+      ["#sel", "--ambar-select-focus-ring-color"],
+      ["#chkBox", "--ambar-checkbox-focus-ring-color"],
+    ]) {
+      expect(await cssValue(page, selector, "outline-width"), `${selector} focus width`).toBe("2px");
+      expect(await cssValue(page, selector, "outline-color"), `${selector} focus color`).toBe(await tokenColor(page, color));
+      expect(await cssValue(page, selector, "border-top-color"), `${selector} focus hides rest line`).toBe(
+        await tokenColor(page, "--ambar-transparent"),
+      );
+    }
+    for (const id of ["inp", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.removeAttribute("data-focus"));
+    await page.evaluate(() => document.getElementById("chkLabel").removeAttribute("data-focus"));
+
+    for (const id of ["inp", "sel"]) await page.locator(`#${id}`).evaluate((element) => element.setAttribute("aria-invalid", "true"));
+    await page.locator("#chk").evaluate((element) => element.setAttribute("aria-invalid", "true"));
+    for (const [selector, color] of [
+      ["#inp", "--ambar-input-error-line-color"],
+      ["#sel", "--ambar-select-error-line-color"],
+      ["#chkBox", "--ambar-checkbox-error-line-color"],
+    ]) {
+      expect(await cssValue(page, selector, "outline-width"), `${selector} invalid width`).toBe("2px");
+      expect(await cssValue(page, selector, "outline-color"), `${selector} invalid color`).toBe(await tokenColor(page, color));
+      expect(await cssValue(page, selector, "border-top-color"), `${selector} invalid hides rest line`).toBe(
+        await tokenColor(page, "--ambar-transparent"),
+      );
+    }
+    for (const id of ["inp", "sel", "chk"]) await page.locator(`#${id}`).evaluate((element) => element.removeAttribute("aria-invalid"));
+
+    for (const id of ["checkedBox", "mixedBox"]) {
+      expect(await cssValue(page, `#${id}`, "border-top-color"), `${id} checked has no grey line`).toBe(
+        await tokenColor(page, "--ambar-transparent"),
+      );
+      expect(await cssValue(page, `#${id}`, "background-color"), `${id} checked fill`).toBe(
+        await tokenColor(page, "--ambar-checkbox-checked-bg"),
+      );
+    }
+
+    await page.evaluate(() => {
+      for (const id of ["inp", "sel", "chk"]) document.getElementById(id).disabled = true;
+    });
+    for (const [selector, token] of [
+      ["#inp", "--ambar-input-disabled-border-color"],
+      ["#sel", "--ambar-select-disabled-border-color"],
+      ["#chkBox", "--ambar-checkbox-disabled-border-color"],
+    ]) {
+      const disabledLine = await tokenColor(page, token);
+      expect(await cssValue(page, selector, "border-top-color"), `${selector} disabled line`).toBe(disabledLine);
+      expect(disabledLine, `${token} is fainter than the rest line`).not.toBe(lineColor);
+    }
+  });
+}
+
+for (const theme of ["dark", "light"]) {
+  for (const mode of ["default", "prefers-contrast", "forced-colors"]) {
+    test(`${theme} ${mode}: disabled invalid input and select keep the disabled line without an error outline`, async ({ page }) => {
+      const media = mode === "prefers-contrast" ? { contrast: "more" } : mode === "forced-colors" ? { forcedColors: "active" } : {};
+      await page.emulateMedia({ reducedMotion: "reduce", ...media });
+      await setFixture(page, {
+        theme,
+        files: [FILES.input, FILES.select],
+        body: `
+          <form id="invalidForm">
+            <input id="inpUserInvalid" class="ambar-input" type="text" required>
+            <select id="selUserInvalid" class="ambar-select" required><option value="">Choose</option><option value="A">A</option></select>
+            <button id="submit" type="submit">Check</button>
+          </form>
+          <input id="inpInvalid" class="ambar-input" type="text" aria-invalid="true">
+          <select id="selInvalid" class="ambar-select" aria-invalid="true"><option>A</option></select>
+          <input id="inpDisabledInvalid" class="ambar-input" type="text" aria-invalid="true" disabled>
+          <select id="selDisabledInvalid" class="ambar-select" aria-invalid="true" disabled><option>A</option></select>
+          <input id="inpDisabled" class="ambar-input" type="text" disabled>
+          <select id="selDisabled" class="ambar-select" disabled><option>A</option></select>`,
+      });
+      await page.evaluate(() => {
+        document.getElementById("invalidForm").addEventListener("submit", (event) => event.preventDefault());
+      });
+      await page.locator("#submit").click();
+      const read = () =>
+        page.evaluate(() =>
+          Object.fromEntries(
+            ["inpUserInvalid", "selUserInvalid", "inpInvalid", "selInvalid", "inpDisabledInvalid", "selDisabledInvalid", "inpDisabled", "selDisabled"].map(
+              (id) => {
+                const element = document.getElementById(id);
+                const style = getComputedStyle(element);
+                return [
+                  id,
+                  {
+                    userInvalid: element.matches(":user-invalid"),
+                    outlineStyle: style.outlineStyle,
+                    outlineWidth: style.outlineWidth,
+                    borderTopColor: style.borderTopColor,
+                  },
+                ];
+              },
+            ),
+          ),
+        );
+      const result = await read();
+      expect(result.inpUserInvalid.userInvalid, "input :user-invalid setup").toBe(true);
+      expect(result.selUserInvalid.userInvalid, "select :user-invalid setup").toBe(true);
+      for (const id of ["inpUserInvalid", "selUserInvalid", "inpInvalid", "selInvalid"]) {
+        expect(result[id].outlineStyle, `${id} error outline style`).toBe("solid");
+        expect(result[id].outlineWidth, `${id} error outline width`).toBe("2px");
+      }
+      for (const [invalidId, disabledId] of [
+        ["inpDisabledInvalid", "inpDisabled"],
+        ["selDisabledInvalid", "selDisabled"],
+      ]) {
+        expect(
+          result[invalidId].outlineStyle === "none" || result[invalidId].outlineWidth === "0px",
+          `${invalidId} must not show an error outline`,
+        ).toBe(true);
+        expect(result[invalidId].borderTopColor, `${invalidId} keeps the disabled line`).toBe(result[disabledId].borderTopColor);
+        expect(result[invalidId].borderTopColor, `${invalidId} disabled line is visible`).not.toBe("rgba(0, 0, 0, 0)");
+      }
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        document.getElementById("inpUserInvalid").disabled = true;
+        document.getElementById("selUserInvalid").disabled = true;
+      });
+      const afterDisable = await read();
+      for (const [id, disabledId] of [
+        ["inpUserInvalid", "inpDisabled"],
+        ["selUserInvalid", "selDisabled"],
+      ]) {
+        expect(
+          afterDisable[id].outlineStyle === "none" || afterDisable[id].outlineWidth === "0px",
+          `${id} disabled :user-invalid branch has no outline`,
+        ).toBe(true);
+        expect(afterDisable[id].borderTopColor, `${id} disabled user-invalid line`).toBe(afterDisable[disabledId].borderTopColor);
+      }
+    });
+  }
 }

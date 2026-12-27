@@ -4,26 +4,27 @@
   [data-theme] {
     /* Input tokens */
     --ambar-input-height: var(--ambar-control-height-md);
+    --ambar-input-height-sm: var(--ambar-control-height-sm);
+    --ambar-input-height-lg: var(--ambar-control-height-lg);
     --ambar-input-padding-x: var(--ambar-spacing-sm);
     --ambar-input-radius: var(--ambar-radius-control);
     --ambar-input-bg: var(--ambar-color-field);
-    --ambar-input-bg-hover: var(--ambar-color-hover);
+    --ambar-input-bg-hover: var(--ambar-color-field-hover);
     --ambar-input-color: var(--ambar-color-text);
     --ambar-input-placeholder-color: var(--ambar-color-muted-text);
     --ambar-input-border-width: var(--ambar-border-width-control);
-    --ambar-input-border-color: var(--ambar-color-border-control);
-    --ambar-input-border-color-hover: var(--ambar-color-border-control-hover);
-    --ambar-input-border-color-focus: var(--ambar-color-border-control-hover);
-    --ambar-input-border-color-error: var(--ambar-color-danger);
+    --ambar-input-border-color: var(--ambar-color-control);
+    --ambar-input-error-line-width: var(--ambar-focus-ring-width);
+    --ambar-input-error-line-color: var(--ambar-color-danger);
     --ambar-input-focus-ring-width: var(--ambar-focus-ring-width);
     --ambar-input-focus-ring-color: var(--ambar-focus-ring-color);
     --ambar-input-focus-ring-offset: var(--ambar-focus-ring-offset);
-    --ambar-input-font-size: var(--ambar-text-control-size);
+    --ambar-input-font-size: var(--ambar-text-field-size);
     --ambar-input-font-weight: var(--ambar-text-body-weight);
     --ambar-input-line-height: var(--ambar-text-control-line-height);
     --ambar-input-disabled-bg: var(--ambar-color-muted);
     --ambar-input-disabled-color: var(--ambar-color-muted-text);
-    --ambar-input-disabled-border-color: var(--ambar-color-border-control);
+    --ambar-input-disabled-border-color: var(--ambar-color-border);
     --ambar-input-transition-duration: var(--ambar-motion-duration-fast);
     --ambar-input-transition-easing: var(--ambar-motion-easing);
   }
@@ -46,37 +47,41 @@
       background-color var(--ambar-input-transition-duration) var(--ambar-input-transition-easing),
       border-color var(--ambar-input-transition-duration) var(--ambar-input-transition-easing);
   }
+  .ambar-input[data-size="sm"] {
+    min-height: var(--ambar-input-height-sm);
+  }
+  .ambar-input[data-size="lg"] {
+    min-height: var(--ambar-input-height-lg);
+  }
   .ambar-input::placeholder {
     color: var(--ambar-input-placeholder-color);
     opacity: 1;
   }
   .ambar-input:where([data-hover]:not(:disabled)) {
     background: var(--ambar-input-bg-hover);
-    border-color: var(--ambar-input-border-color-hover);
   }
   @media (hover: hover) {
     .ambar-input:where(:hover:not(:disabled):not(:focus)) {
       background: var(--ambar-input-bg-hover);
-      border-color: var(--ambar-input-border-color-hover);
     }
   }
   .ambar-input:where(:active:not(:disabled)) {
     background: var(--ambar-input-bg-hover);
-    border-color: var(--ambar-input-border-color-hover);
+  }
+  .ambar-input:where(:user-invalid, [aria-invalid="true"]):not(:disabled) {
+    border-color: transparent;
+    outline: var(--ambar-input-error-line-width) solid var(--ambar-input-error-line-color);
+    outline-offset: var(--ambar-input-focus-ring-offset);
   }
   .ambar-input:focus-visible,
   .ambar-input[data-focus] {
+    border-color: transparent;
     outline: var(--ambar-input-focus-ring-width) solid var(--ambar-input-focus-ring-color);
     outline-offset: var(--ambar-input-focus-ring-offset);
-    border-color: var(--ambar-input-border-color-focus);
-  }
-  .ambar-input:user-invalid,
-  .ambar-input[aria-invalid="true"] {
-    border-color: var(--ambar-input-border-color-error);
   }
   .ambar-input:disabled {
-    background: var(--ambar-input-disabled-bg);
     border-color: var(--ambar-input-disabled-border-color);
+    background: var(--ambar-input-disabled-bg);
     color: var(--ambar-input-disabled-color);
     cursor: not-allowed;
   }
@@ -87,13 +92,12 @@
     .ambar-input {
       border-color: ButtonText;
     }
+    .ambar-input:where(:user-invalid, [aria-invalid="true"]):not(:disabled) {
+      outline-color: Mark;
+    }
     .ambar-input:focus-visible,
     .ambar-input[data-focus] {
       outline-color: Highlight;
-    }
-    .ambar-input:user-invalid,
-    .ambar-input[aria-invalid="true"] {
-      border-color: Mark;
     }
     .ambar-input:disabled {
       border-color: GrayText;

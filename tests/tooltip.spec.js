@@ -334,27 +334,39 @@ test("scroll and resize reposition or hide the open tooltip", async ({ page }) =
   const before = await page.locator("#s-tip").boundingBox();
 
   await page.evaluate(() => window.scrollTo(0, 140));
-  await page.waitForTimeout(120);
-  const afterScroll = await page.evaluate(() => {
-    const tip = document.getElementById("s-tip");
-    if (!tip.matches(":popover-open")) return null;
-    const rect = tip.getBoundingClientRect();
-    return { top: rect.top };
-  });
-  expect(afterScroll, "tooltip must stay open and reposition after scroll").not.toBeNull();
-  expect(before.y - afterScroll.top).toBeGreaterThan(100);
+  await expect
+    .poll(
+      async () => {
+        const top = await page.evaluate(() => {
+          const tip = document.getElementById("s-tip");
+          if (!tip.matches(":popover-open")) return null;
+          return tip.getBoundingClientRect().top;
+        });
+        return top === null ? null : before.y - top;
+      },
+      { message: "tooltip must stay open and reposition after scroll" },
+    )
+    .toBeGreaterThan(100);
 
   await page.setViewportSize({ width: 900, height: 520 });
-  await page.waitForTimeout(120);
-  const afterResize = await page.evaluate(() => {
-    const tip = document.getElementById("s-tip");
-    if (!tip.matches(":popover-open")) return null;
-    const rect = tip.getBoundingClientRect();
-    return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: innerWidth, height: innerHeight };
-  });
-  expect(afterResize, "tooltip must stay open and fit after resize").not.toBeNull();
-  expect(afterResize.left).toBeGreaterThanOrEqual(0);
-  expect(afterResize.right).toBeLessThanOrEqual(afterResize.width);
-  expect(afterResize.top).toBeGreaterThanOrEqual(0);
-  expect(afterResize.bottom).toBeLessThanOrEqual(afterResize.height);
+  await expect
+    .poll(
+      async () => {
+        const afterResize = await page.evaluate(() => {
+          const tip = document.getElementById("s-tip");
+          if (!tip.matches(":popover-open")) return null;
+          const rect = tip.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: innerWidth, height: innerHeight };
+        });
+        if (!afterResize) return false;
+        return (
+          afterResize.left >= 0 &&
+          afterResize.right <= afterResize.width &&
+          afterResize.top >= 0 &&
+          afterResize.bottom <= afterResize.height
+        );
+      },
+      { message: "tooltip must stay open and fit after resize" },
+    )
+    .toBe(true);
 });

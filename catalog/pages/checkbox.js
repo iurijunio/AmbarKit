@@ -105,7 +105,7 @@ import "@gemakit/ambar/checkbox.css";</code></pre>
         <li>Wrap the input, drawn box and label in one <code>&lt;label&gt;</code> so clicking the text toggles the control.</li>
         <li>Set <code>input.indeterminate = true</code> in JavaScript; there is no HTML attribute for the mixed state.</li>
         <li>Use <code>aria-invalid</code> on the input and connect the error paragraph with <code>aria-describedby</code>.</li>
-        <li>The check mark uses shape and border as well as color, and the label remains visible for context.</li>
+        <li>The box uses a solid fill and a drawn check mark as well as color, and the label remains visible for context.</li>
       </ul>
     </section>`,
 };

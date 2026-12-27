@@ -1,4 +1,4 @@
-/* Card: default, interactive (hover/focus) and selected (border plus check badge, not colour alone). */
+/* Card: default, interactive (hover/focus) and selected (amber line plus check badge, not colour alone). */
 @layer ambar {
   :root,
   [data-theme] {
@@ -7,7 +7,7 @@
     --ambar-card-color: var(--ambar-color-text);
     --ambar-card-meta-color: var(--ambar-color-muted-text);
     --ambar-card-border-width: var(--ambar-border-width-surface);
-    --ambar-card-border-color: var(--ambar-color-border);
+    --ambar-card-border-color: var(--ambar-color-control-edge);
     --ambar-card-radius: var(--ambar-radius-surface);
     --ambar-card-padding: var(--ambar-spacing-xl);
     --ambar-card-gap: var(--ambar-spacing-sm);
@@ -20,15 +20,12 @@
     --ambar-card-body-line-height: var(--ambar-text-small-line-height);
     --ambar-card-meta-size: var(--ambar-text-caption-size);
     --ambar-card-meta-line-height: var(--ambar-text-caption-line-height);
-    --ambar-card-hover-bg: var(--ambar-color-hover);
+    --ambar-card-hover-bg: var(--ambar-color-surface-hover);
     --ambar-card-hover-color: var(--ambar-color-hover-text);
-    --ambar-card-hover-border-color: var(--ambar-color-border-control-hover);
     --ambar-card-selected-border-width: var(--ambar-border-width-surface);
     --ambar-card-selected-border-color: var(--ambar-color-primary-border);
     --ambar-card-selected-marker-bg: var(--ambar-color-muted);
     --ambar-card-selected-marker-color: var(--ambar-color-text);
-    --ambar-card-selected-marker-border-width: var(--ambar-border-width-control);
-    --ambar-card-selected-marker-border-color: var(--ambar-color-border-control);
     --ambar-card-selected-marker-mark-color: var(--ambar-color-primary-border);
     --ambar-card-selected-marker-size: var(--ambar-text-caption-size);
     --ambar-card-selected-marker-weight: var(--ambar-text-caption-weight);
@@ -39,6 +36,7 @@
     --ambar-card-focus-ring-width: var(--ambar-focus-ring-width);
     --ambar-card-focus-ring-color: var(--ambar-focus-ring-color);
     --ambar-card-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-card-focus-border-color: transparent;
     --ambar-card-transition-duration: var(--ambar-motion-duration-fast);
     --ambar-card-transition-easing: var(--ambar-motion-easing);
   }
@@ -98,7 +96,6 @@
     gap: var(--ambar-card-selected-marker-gap);
     flex: none;
     padding: var(--ambar-card-selected-marker-padding-y) var(--ambar-card-selected-marker-padding-x);
-    border: var(--ambar-card-selected-marker-border-width) solid var(--ambar-card-selected-marker-border-color);
     border-radius: var(--ambar-card-selected-marker-radius);
     background: var(--ambar-card-selected-marker-bg);
     color: var(--ambar-card-selected-marker-color);
@@ -118,13 +115,7 @@
   }
   .ambar-card[data-interactive="true"]:is([data-hover], :active) {
     background: var(--ambar-card-hover-bg);
-    border-color: var(--ambar-card-hover-border-color);
     color: var(--ambar-card-hover-color);
-  }
-  .ambar-card[data-interactive="true"]:focus-visible,
-  .ambar-card[data-interactive="true"][data-focus] {
-    outline: var(--ambar-card-focus-ring-width) solid var(--ambar-card-focus-ring-color);
-    outline-offset: var(--ambar-card-focus-ring-offset);
   }
   .ambar-card[data-selected="true"] {
     border-width: var(--ambar-card-selected-border-width);
@@ -136,17 +127,28 @@
   @media (hover: hover) {
     .ambar-card[data-interactive="true"]:hover {
       background: var(--ambar-card-hover-bg);
-      border-color: var(--ambar-card-hover-border-color);
       color: var(--ambar-card-hover-color);
     }
     .ambar-card[data-interactive="true"][data-selected="true"]:hover {
       border-color: var(--ambar-card-selected-border-color);
     }
   }
+  .ambar-card[data-interactive="true"]:focus-visible,
+  .ambar-card[data-interactive="true"][data-focus] {
+    outline: var(--ambar-card-focus-ring-width) solid var(--ambar-card-focus-ring-color);
+    outline-offset: var(--ambar-card-focus-ring-offset);
+    border-color: var(--ambar-card-focus-border-color);
+  }
+  .ambar-card[data-interactive="true"][data-selected="true"]:is(:focus-visible, [data-focus]) {
+    border-color: var(--ambar-card-focus-border-color);
+  }
   .ambar-card:not([data-selected="true"]) .ambar-card__badge {
     display: none;
   }
   @media (forced-colors: active) {
+    .ambar-card[data-interactive="true"] {
+      border-color: CanvasText;
+    }
     .ambar-card[data-interactive="true"]:focus-visible,
     .ambar-card[data-interactive="true"][data-focus] {
       outline-color: Highlight;

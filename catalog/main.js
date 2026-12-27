@@ -33,6 +33,8 @@ const nav = document.getElementById("catalog-nav");
 const pageRoot = document.getElementById("page-content");
 const mainRegion = document.getElementById("main-content");
 const menuButton = document.getElementById("menu-toggle");
+const topbar = document.querySelector(".topbar");
+const desktopQuery = window.matchMedia("(min-width: 961px)");
 const skipLink = document.querySelector(".skip-link");
 const themeButtons = [...document.querySelectorAll("[data-theme-option]")];
 const state = {
@@ -66,10 +68,23 @@ function applyTheme() {
   syncUrl();
 }
 
+function updateTopbarHeight() {
+  root.style.setProperty("--catalog-topbar-height", `${topbar.getBoundingClientRect().height}px`);
+}
+
+function syncMenuState() {
+  const locked = state.menuOpen && !desktopQuery.matches;
+  mainRegion.inert = locked;
+  if (skipLink) skipLink.inert = locked;
+  root.style.overflowY = locked ? "hidden" : "";
+}
+
 function setMenu(open) {
   state.menuOpen = open;
+  if (open) updateTopbarHeight();
   menuButton.setAttribute("aria-expanded", String(open));
   root.dataset.menuOpen = String(open);
+  syncMenuState();
 }
 
 function buildNav() {
@@ -175,12 +190,22 @@ nav.addEventListener("click", (event) => {
   if (event.target.closest("a")) setMenu(false);
 });
 document.querySelector(".brand")?.addEventListener("click", () => setMenu(false));
+document.addEventListener("pointerdown", (event) => {
+  if (!state.menuOpen || event.target.closest("#catalog-nav, #menu-toggle")) return;
+  setMenu(false);
+});
+desktopQuery.addEventListener("change", (event) => {
+  if (event.matches) setMenu(false);
+});
+updateTopbarHeight();
+window.addEventListener("resize", updateTopbarHeight);
+if ("ResizeObserver" in window) new ResizeObserver(updateTopbarHeight).observe(topbar);
 
 document.addEventListener(
   "keydown",
   (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || !state.menuOpen) return;
-    if (document.querySelector("dialog[open], .ambar-tooltip:popover-open, .ambar-tooltip[data-open='true']")) return;
+    if (document.querySelector("dialog[open]")) return;
     setMenu(false);
     menuButton.focus();
   },
@@ -189,6 +214,7 @@ document.addEventListener(
 
 skipLink?.addEventListener("click", (event) => {
   event.preventDefault();
+  if (state.menuOpen) setMenu(false);
   mainRegion.focus();
 });
 

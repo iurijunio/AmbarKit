@@ -19,6 +19,7 @@
     --ambar-neutral-400: #808080;
     --ambar-neutral-600: #666666;
     --ambar-neutral-700: #3a3a3a;
+    --ambar-neutral-750: #2a2a2a;
     --ambar-neutral-800: #262626;
     --ambar-neutral-850: #1f1f1f;
     --ambar-neutral-875: #1a1a1a;
@@ -35,10 +36,10 @@
     --ambar-amber-700: #8a5a00;
     --ambar-red-300: #ff8c8c;
     --ambar-red-400: #ff6b6b;
-    --ambar-red-700: #c92a2a;
+    --ambar-red-700: #c22525;
     --ambar-red-800: #a31f1f;
     --ambar-green-400: #5fd38d;
-    --ambar-green-700: #157f4b;
+    --ambar-green-700: #137846;
 
     /* Alpha blacks for shadows and scrims */
     --ambar-alpha-black-8: rgb(0 0 0 / 0.08);
@@ -47,6 +48,7 @@
     --ambar-alpha-black-48: rgb(0 0 0 / 0.48);
     --ambar-alpha-black-72: rgb(0 0 0 / 0.72);
     --ambar-shadow-none: none;
+    --ambar-transparent: transparent;
 
     /* Type */
     --ambar-font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -85,11 +87,14 @@
     --ambar-border-width-2: 2px;
 
     /* Sizes */
+    --ambar-size-0: 0px;
     --ambar-size-2: 2px;
     --ambar-size-16: 16px;
     --ambar-size-18: 18px;
     --ambar-size-28: 28px;
+    --ambar-size-32: 32px;
     --ambar-size-34: 34px;
+    --ambar-size-40: 40px;
     --ambar-size-42: 42px;
     --ambar-size-44: 44px;
     --ambar-size-48: 48px;
@@ -140,6 +145,7 @@
     --ambar-text-caption-weight: var(--ambar-font-weight-regular);
     --ambar-text-control-size: var(--ambar-font-size-2);
     --ambar-text-control-line-height: var(--ambar-line-height-snug);
+    --ambar-text-field-size: var(--ambar-font-size-2);
 
     /* Spacing roles */
     --ambar-spacing-2xs: var(--ambar-space-4);
@@ -174,7 +180,7 @@
 
     /* Focus and state */
     --ambar-focus-ring-width: var(--ambar-border-width-2);
-    --ambar-focus-ring-offset: var(--ambar-size-2);
+    --ambar-focus-ring-offset: var(--ambar-size-0);
 
     /* Motion roles */
     --ambar-motion-duration-fast: var(--ambar-duration-fast);
@@ -192,19 +198,20 @@
   [data-theme="dark"] {
     color-scheme: dark;
     --ambar-color-bg: var(--ambar-neutral-1000);
-    --ambar-color-surface: var(--ambar-neutral-1000);
-    --ambar-color-surface-raised: var(--ambar-neutral-1000);
-    --ambar-color-field: var(--ambar-neutral-1000);
-    --ambar-color-muted: var(--ambar-neutral-925);
-    --ambar-color-secondary: var(--ambar-neutral-900);
+    --ambar-color-surface: var(--ambar-neutral-925);
+    --ambar-color-surface-hover: var(--ambar-neutral-900);
+    --ambar-color-surface-raised: var(--ambar-neutral-900);
+    --ambar-color-field: var(--ambar-neutral-850);
+    --ambar-color-field-hover: var(--ambar-neutral-750);
+    --ambar-color-muted: var(--ambar-neutral-950);
+    --ambar-color-secondary: var(--ambar-neutral-850);
     --ambar-color-secondary-text: var(--ambar-neutral-150);
-    --ambar-color-secondary-hover: var(--ambar-neutral-850);
-    --ambar-color-hover: var(--ambar-neutral-875);
+    --ambar-color-secondary-hover: var(--ambar-neutral-750);
+    --ambar-color-hover: var(--ambar-neutral-750);
     --ambar-color-hover-text: var(--ambar-neutral-100);
     --ambar-color-border: var(--ambar-neutral-800);
-    /* Control borders keep 3:1 on black, hover and field fills; #2a2a2a would fail. */
-    --ambar-color-border-control: var(--ambar-neutral-600);
-    --ambar-color-border-control-hover: var(--ambar-neutral-300);
+    /* Control line and high-contrast edge: muted text colour, at least 3:1 on every surface. */
+    --ambar-color-control: var(--ambar-color-muted-text);
     --ambar-color-text: var(--ambar-neutral-150);
     --ambar-color-muted-text: var(--ambar-neutral-300);
     --ambar-color-primary: var(--ambar-amber-400);
@@ -216,7 +223,9 @@
     --ambar-color-primary-border: var(--ambar-amber-400);
     --ambar-color-selection: var(--ambar-neutral-700);
     --ambar-color-selection-text: var(--ambar-neutral-100);
+    /* Amber 400 is the focus line on neutral dark fills; amber 700 stays on amber fills. */
     --ambar-color-focus: var(--ambar-amber-400);
+    --ambar-color-focus-on-primary: var(--ambar-amber-700);
     --ambar-color-danger: var(--ambar-red-400);
     --ambar-color-danger-hover: var(--ambar-red-300);
     --ambar-color-danger-contrast: var(--ambar-neutral-1000);
@@ -235,18 +244,20 @@
   [data-theme="light"] {
     color-scheme: light;
     --ambar-color-bg: var(--ambar-neutral-0);
-    --ambar-color-surface: var(--ambar-neutral-0);
+    --ambar-color-surface: var(--ambar-neutral-125);
+    --ambar-color-surface-hover: var(--ambar-neutral-200);
     --ambar-color-surface-raised: var(--ambar-neutral-0);
-    --ambar-color-field: var(--ambar-neutral-0);
+    --ambar-color-field: var(--ambar-neutral-125);
+    --ambar-color-field-hover: var(--ambar-neutral-200);
     --ambar-color-muted: var(--ambar-neutral-100);
     --ambar-color-secondary: var(--ambar-neutral-125);
     --ambar-color-secondary-text: var(--ambar-neutral-950);
     --ambar-color-secondary-hover: var(--ambar-neutral-200);
-    --ambar-color-hover: var(--ambar-neutral-100);
+    --ambar-color-hover: var(--ambar-neutral-200);
     --ambar-color-hover-text: var(--ambar-neutral-950);
     --ambar-color-border: var(--ambar-neutral-200);
-    --ambar-color-border-control: var(--ambar-neutral-400);
-    --ambar-color-border-control-hover: var(--ambar-neutral-600);
+    /* Control line and high-contrast edge: muted text colour, at least 3:1 on every surface. */
+    --ambar-color-control: var(--ambar-color-muted-text);
     --ambar-color-text: var(--ambar-neutral-950);
     --ambar-color-muted-text: var(--ambar-neutral-600);
     --ambar-color-primary: var(--ambar-amber-400);
@@ -260,6 +271,7 @@
     /* The lighter amber fill is under 3:1 on white, so edges and focus use a darker amber that reaches 3:1. */
     --ambar-color-primary-border: var(--ambar-amber-700);
     --ambar-color-focus: var(--ambar-amber-700);
+    --ambar-color-focus-on-primary: var(--ambar-amber-700);
     --ambar-color-danger: var(--ambar-red-700);
     --ambar-color-danger-hover: var(--ambar-red-800);
     --ambar-color-danger-contrast: var(--ambar-neutral-0);
@@ -278,6 +290,7 @@
   :root,
   [data-theme] {
     --ambar-focus-ring-color: var(--ambar-color-focus);
+    --ambar-color-control-edge: var(--ambar-transparent);
   }
 
   /* Reduced motion zeroes the motion roles; component tokens follow through var(). */
@@ -290,13 +303,22 @@
     }
   }
 
-  /* Coarse pointers lift compact controls to a comfortable touch target. */
+  /* High contrast brings a neutral 3:1 border back on controls through the edge role. */
+  @media (prefers-contrast: more) {
+    :root,
+    [data-theme] {
+      --ambar-color-control-edge: var(--ambar-color-control);
+    }
+  }
+
+  /* Coarse pointers keep three distinct touch heights and 16px field text. */
   @media (pointer: coarse) {
     :root,
     [data-theme] {
-      --ambar-control-height-sm: var(--ambar-size-44);
-      --ambar-control-height-md: var(--ambar-size-44);
+      --ambar-control-height-sm: var(--ambar-size-32);
+      --ambar-control-height-md: var(--ambar-size-40);
       --ambar-control-height-lg: var(--ambar-size-48);
+      --ambar-text-field-size: var(--ambar-font-size-3);
     }
   }
 }

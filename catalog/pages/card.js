@@ -20,7 +20,7 @@ import "@gemakit/ambar/card.css";</code></pre>
     </section>
 
     <section class="page-section" aria-labelledby="states-title">
-      <header class="section-head"><h2 id="states-title">States</h2><p>Selected cards pair a border change with a text badge so state never relies on color alone.</p></header>
+      <header class="section-head"><h2 id="states-title">States</h2><p>Selected cards pair an amber state line with a text badge so state never relies on color alone.</p></header>
       <div class="states-grid states-grid--cards">
         <div class="state-row">
         <div class="demo">
@@ -48,7 +48,7 @@ import "@gemakit/ambar/card.css";</code></pre>
               <button class="ambar-button" type="button">Manage plan</button>
             </div>
           </article>
-          <span class="state">Selected · border, check and label</span>
+          <span class="state">Selected · amber line, check and label</span>
         </div>
         <div class="demo">
           <a class="ambar-card" data-interactive="true" data-hover href="#/components/dialog">
@@ -88,7 +88,7 @@ import "@gemakit/ambar/card.css";</code></pre>
       <header class="section-head"><h2 id="a11y-title">Accessibility notes</h2></header>
       <ul class="notes-list">
         <li>Use <code>&lt;article&gt;</code> for static cards; use an <code>&lt;a&gt;</code> or <code>&lt;button&gt;</code> with <code>data-interactive="true"</code> only when the whole card is actionable.</li>
-        <li>Selected cards show a border plus a visible <code>Selected</code> badge; the badge is hidden when <code>data-selected</code> is absent.</li>
+        <li>Selected cards show an amber state line plus a visible <code>Selected</code> badge; the badge is hidden when <code>data-selected</code> is absent.</li>
         <li>Interactive cards use <code>:focus-visible</code>; keep a descriptive title as the accessible name.</li>
         <li>Do not nest a second interactive control inside an interactive card link.</li>
       </ul>

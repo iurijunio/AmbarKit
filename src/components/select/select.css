@@ -4,32 +4,32 @@
   [data-theme] {
     /* Select tokens */
     --ambar-select-height: var(--ambar-control-height-md);
+    --ambar-select-height-sm: var(--ambar-control-height-sm);
+    --ambar-select-height-lg: var(--ambar-control-height-lg);
     --ambar-select-padding-x: var(--ambar-spacing-sm);
     --ambar-select-padding-right: var(--ambar-spacing-2xl);
     --ambar-select-radius: var(--ambar-radius-control);
     --ambar-select-bg: var(--ambar-color-field);
-    --ambar-select-bg-hover: var(--ambar-color-hover);
+    --ambar-select-bg-hover: var(--ambar-color-field-hover);
     --ambar-select-color: var(--ambar-color-text);
     --ambar-select-border-width: var(--ambar-border-width-control);
-    --ambar-select-border-color: var(--ambar-color-border-control);
-    --ambar-select-border-color-hover: var(--ambar-color-border-control-hover);
-    --ambar-select-border-color-focus: var(--ambar-color-border-control-hover);
-    --ambar-select-border-color-error: var(--ambar-color-danger);
+    --ambar-select-border-color: var(--ambar-color-control);
+    --ambar-select-error-line-width: var(--ambar-focus-ring-width);
+    --ambar-select-error-line-color: var(--ambar-color-danger);
     --ambar-select-icon-color: var(--ambar-color-muted-text);
     --ambar-select-icon-size: var(--ambar-icon-size);
     --ambar-select-focus-ring-width: var(--ambar-focus-ring-width);
     --ambar-select-focus-ring-color: var(--ambar-focus-ring-color);
     --ambar-select-focus-ring-offset: var(--ambar-focus-ring-offset);
-    --ambar-select-font-size: var(--ambar-text-control-size);
+    --ambar-select-font-size: var(--ambar-text-field-size);
     --ambar-select-font-weight: var(--ambar-text-body-weight);
     --ambar-select-line-height: var(--ambar-text-control-line-height);
     --ambar-select-disabled-bg: var(--ambar-color-muted);
     --ambar-select-disabled-color: var(--ambar-color-muted-text);
-    --ambar-select-disabled-border-color: var(--ambar-color-border-control);
+    --ambar-select-disabled-border-color: var(--ambar-color-border);
     --ambar-select-transition-duration: var(--ambar-motion-duration-fast);
     --ambar-select-transition-easing: var(--ambar-motion-easing);
-    --ambar-select-picker-bg: var(--ambar-color-field);
-    --ambar-select-picker-border-color: var(--ambar-color-border-control);
+    --ambar-select-picker-bg: var(--ambar-color-surface-raised);
     --ambar-select-picker-shadow: var(--ambar-shadow-md);
     --ambar-select-picker-padding: var(--ambar-spacing-2xs);
     --ambar-select-option-padding-x: var(--ambar-spacing-sm);
@@ -61,33 +61,37 @@
       background-color var(--ambar-select-transition-duration) var(--ambar-select-transition-easing),
       border-color var(--ambar-select-transition-duration) var(--ambar-select-transition-easing);
   }
+  .ambar-select[data-size="sm"] {
+    min-height: var(--ambar-select-height-sm);
+  }
+  .ambar-select[data-size="lg"] {
+    min-height: var(--ambar-select-height-lg);
+  }
   .ambar-select:where([data-hover]:not(:disabled):not(:focus)) {
     background: var(--ambar-select-bg-hover);
-    border-color: var(--ambar-select-border-color-hover);
   }
   @media (hover: hover) {
     .ambar-select:where(:hover:not(:disabled):not(:focus)) {
       background: var(--ambar-select-bg-hover);
-      border-color: var(--ambar-select-border-color-hover);
     }
   }
   .ambar-select:where(:active:not(:disabled)) {
     background: var(--ambar-select-bg-hover);
-    border-color: var(--ambar-select-border-color-hover);
+  }
+  .ambar-select:where(:user-invalid, [aria-invalid="true"]):not(:disabled) {
+    border-color: transparent;
+    outline: var(--ambar-select-error-line-width) solid var(--ambar-select-error-line-color);
+    outline-offset: var(--ambar-select-focus-ring-offset);
   }
   .ambar-select:focus-visible,
   .ambar-select[data-focus] {
+    border-color: transparent;
     outline: var(--ambar-select-focus-ring-width) solid var(--ambar-select-focus-ring-color);
     outline-offset: var(--ambar-select-focus-ring-offset);
-    border-color: var(--ambar-select-border-color-focus);
-  }
-  .ambar-select:user-invalid,
-  .ambar-select[aria-invalid="true"] {
-    border-color: var(--ambar-select-border-color-error);
   }
   .ambar-select:disabled {
-    background: var(--ambar-select-disabled-bg);
     border-color: var(--ambar-select-disabled-border-color);
+    background: var(--ambar-select-disabled-bg);
     color: var(--ambar-select-disabled-color);
     cursor: not-allowed;
   }
@@ -106,7 +110,7 @@
     .ambar-select::picker(select) {
       margin-block: var(--ambar-select-picker-padding);
       padding: var(--ambar-select-picker-padding);
-      border: var(--ambar-select-border-width) solid var(--ambar-select-picker-border-color);
+      border: 0;
       border-radius: var(--ambar-select-radius);
       background: var(--ambar-select-picker-bg);
       color: var(--ambar-select-color);
@@ -137,13 +141,12 @@
     .ambar-select {
       border-color: ButtonText;
     }
+    .ambar-select:where(:user-invalid, [aria-invalid="true"]):not(:disabled) {
+      outline-color: Mark;
+    }
     .ambar-select:focus-visible,
     .ambar-select[data-focus] {
       outline-color: Highlight;
-    }
-    .ambar-select:user-invalid,
-    .ambar-select[aria-invalid="true"] {
-      border-color: Mark;
     }
     .ambar-select:disabled {
       border-color: GrayText;

@@ -68,7 +68,7 @@ import "@gemakit/ambar/button.css";</code></pre>
       <header class="section-head"><h2 id="a11y-title">Accessibility notes</h2></header>
       <ul class="notes-list">
         <li>Use a native <code>&lt;button type="button"&gt;</code> for actions and an <code>&lt;a href&gt;</code> for navigation; both share the same variants.</li>
-        <li><code>:focus-visible</code> adds the focus ring; <code>data-focus</code> is only a static preview.</li>
+        <li><code>:focus-visible</code> adds the 2px focus line touching the button; <code>data-focus</code> is only a static preview.</li>
         <li>Disabled controls use native <code>disabled</code> or <code>aria-disabled="true"</code>; the CSS drops pointer events and keeps readable contrast.</li>
         <li><code>data-variant</code> changes the role styling and <code>data-size</code> changes height; write clear action labels.</li>
       </ul>

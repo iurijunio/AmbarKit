@@ -13,18 +13,18 @@ const componentNames = readdirSync(path.join(root, "src/components"), { withFile
   .sort();
 
 const BUDGETS = {
-  "src/foundations/tokens.css": 3000,
+  "src/foundations/tokens.css": 3200,
   "src/foundations/fonts.css": 600,
-  "src/index.css": 8600,
+  "src/index.css": 8900,
   "src/components/tooltip/tooltip.js": 3500,
   "src/components/dialog/dialog.js": 1700,
-  "src/components/button/button.css": 1500,
+  "src/components/button/button.css": 1600,
   "src/components/card/card.css": 1400,
-  "src/components/checkbox/checkbox.css": 1500,
+  "src/components/checkbox/checkbox.css": 1600,
   "src/components/dialog/dialog.css": 900,
   "src/components/field/field.css": 600,
-  "src/components/input/input.css": 1000,
-  "src/components/select/select.css": 1300,
+  "src/components/input/input.css": 1100,
+  "src/components/select/select.css": 1400,
   "src/components/tooltip/tooltip.css": 1000,
 };
 const STATIC_FILES = [

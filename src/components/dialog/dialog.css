@@ -7,7 +7,7 @@
     --ambar-dialog-color: var(--ambar-color-text);
     --ambar-dialog-muted-color: var(--ambar-color-muted-text);
     --ambar-dialog-border-width: var(--ambar-border-width-surface);
-    --ambar-dialog-border-color: var(--ambar-color-border);
+    --ambar-dialog-border-color: var(--ambar-color-control-edge);
     --ambar-dialog-radius: var(--ambar-radius-surface);
     --ambar-dialog-padding: var(--ambar-spacing-xl);
     --ambar-dialog-gap: var(--ambar-spacing-md);
@@ -21,7 +21,7 @@
     --ambar-dialog-title-tracking: var(--ambar-text-title-tracking);
     --ambar-dialog-body-size: var(--ambar-text-small-size);
     --ambar-dialog-body-line-height: var(--ambar-text-small-line-height);
-    --ambar-dialog-footer-gap: var(--ambar-spacing-xs);
+    --ambar-dialog-footer-gap: var(--ambar-spacing-sm);
     --ambar-dialog-z: var(--ambar-z-dialog);
   }
 

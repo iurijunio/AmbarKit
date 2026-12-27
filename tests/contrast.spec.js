@@ -11,6 +11,8 @@ const TEXT_PAIRS = [
   ["muted text / bg", "--ambar-color-muted-text", "--ambar-color-bg"],
   ["muted text / surface", "--ambar-color-muted-text", "--ambar-color-surface"],
   ["muted text / raised", "--ambar-color-muted-text", "--ambar-color-surface-raised"],
+  ["muted text / muted", "--ambar-color-muted-text", "--ambar-color-muted"],
+  ["muted text / hover", "--ambar-color-muted-text", "--ambar-color-hover"],
   ["primary label", "--ambar-color-primary-text", "--ambar-color-primary"],
   ["primary label hover", "--ambar-color-primary-hover-text", "--ambar-color-primary-hover"],
   ["primary label active", "--ambar-color-primary-active-text", "--ambar-color-primary-active"],
@@ -22,6 +24,8 @@ const TEXT_PAIRS = [
   ["danger / raised", "--ambar-color-danger", "--ambar-color-surface-raised"],
   ["danger / muted", "--ambar-color-danger", "--ambar-color-muted"],
   ["danger / hover", "--ambar-color-danger", "--ambar-color-hover"],
+  ["danger / secondary", "--ambar-color-danger", "--ambar-color-secondary"],
+  ["danger / secondary hover", "--ambar-color-danger", "--ambar-color-secondary-hover"],
   ["danger hover label", "--ambar-color-danger-contrast", "--ambar-color-danger"],
   ["danger active label", "--ambar-color-danger-contrast", "--ambar-color-danger-hover"],
   ["success / bg", "--ambar-color-success", "--ambar-color-bg"],
@@ -37,10 +41,7 @@ const TEXT_PAIRS = [
   ["button ghost label / surface", "--ambar-button-ghost-color", "--ambar-color-surface"],
   ["button ghost label / muted", "--ambar-button-ghost-color", "--ambar-color-muted"],
   ["button ghost hover label", "--ambar-button-ghost-color-hover", "--ambar-button-ghost-bg-hover"],
-  ["button danger label / bg", "--ambar-button-danger-color", "--ambar-color-bg"],
-  ["button danger label / surface", "--ambar-button-danger-color", "--ambar-color-surface"],
-  ["button danger label / muted", "--ambar-button-danger-color", "--ambar-color-muted"],
-  ["button danger label / hover", "--ambar-button-danger-color", "--ambar-color-hover"],
+  ["button danger label", "--ambar-button-danger-color", "--ambar-button-danger-bg"],
   ["button danger hover label", "--ambar-button-danger-color-hover", "--ambar-button-danger-bg-hover"],
   ["button danger active label", "--ambar-button-danger-color-active", "--ambar-button-danger-bg-active"],
   ["button disabled label", "--ambar-button-disabled-color", "--ambar-button-disabled-bg"],
@@ -82,81 +83,33 @@ const TEXT_PAIRS = [
 ];
 
 const BORDER_PAIRS = [
-  ["control border / bg", "--ambar-color-border-control", "--ambar-color-bg"],
-  ["control border / surface", "--ambar-color-border-control", "--ambar-color-surface"],
-  ["control border / raised", "--ambar-color-border-control", "--ambar-color-surface-raised"],
-  ["control border hover / bg", "--ambar-color-border-control-hover", "--ambar-color-bg"],
-  ["control border hover / surface", "--ambar-color-border-control-hover", "--ambar-color-surface"],
-  ["control border hover / raised", "--ambar-color-border-control-hover", "--ambar-color-surface-raised"],
-  ["primary border / bg", "--ambar-color-primary-border", "--ambar-color-bg"],
-  ["primary border / surface", "--ambar-color-primary-border", "--ambar-color-surface"],
-  ["primary border / raised", "--ambar-color-primary-border", "--ambar-color-surface-raised"],
-  ["button primary border / bg", "--ambar-button-primary-border-color", "--ambar-color-bg"],
-  ["button primary border hover / bg", "--ambar-button-primary-border-color-hover", "--ambar-color-bg"],
-  ["button primary border active / bg", "--ambar-button-primary-border-color-active", "--ambar-color-bg"],
-  ["button secondary border / bg", "--ambar-button-secondary-border-color", "--ambar-color-bg"],
-  ["button secondary border / surface", "--ambar-button-secondary-border-color", "--ambar-color-surface"],
-  ["button secondary border / raised", "--ambar-button-secondary-border-color", "--ambar-color-surface-raised"],
-  ["button secondary border hover / bg", "--ambar-button-secondary-border-color-hover", "--ambar-color-bg"],
-  ["button secondary border hover / surface", "--ambar-button-secondary-border-color-hover", "--ambar-color-surface"],
-  ["button secondary border hover / raised", "--ambar-button-secondary-border-color-hover", "--ambar-color-surface-raised"],
-  ["button secondary border hover / hover", "--ambar-button-secondary-border-color-hover", "--ambar-button-secondary-bg-hover"],
-  ["button danger border / bg", "--ambar-button-danger-border-color", "--ambar-color-bg"],
-  ["button danger border / surface", "--ambar-button-danger-border-color", "--ambar-color-surface"],
-  ["button danger border / raised", "--ambar-button-danger-border-color", "--ambar-color-surface-raised"],
-  ["button danger border / muted", "--ambar-button-danger-border-color", "--ambar-color-muted"],
-  ["button danger border / hover", "--ambar-button-danger-border-color", "--ambar-color-hover"],
-  ["button danger hover border / bg", "--ambar-button-danger-border-color-hover", "--ambar-color-bg"],
-  ["button danger hover border / surface", "--ambar-button-danger-border-color-hover", "--ambar-color-surface"],
-  ["button danger hover border / raised", "--ambar-button-danger-border-color-hover", "--ambar-color-surface-raised"],
-  ["button danger hover fill / bg", "--ambar-button-danger-bg-hover", "--ambar-color-bg"],
-  ["button danger hover fill / surface", "--ambar-button-danger-bg-hover", "--ambar-color-surface"],
-  ["button danger hover fill / raised", "--ambar-button-danger-bg-hover", "--ambar-color-surface-raised"],
-  ["button danger active border / bg", "--ambar-button-danger-border-color-active", "--ambar-color-bg"],
-  ["button danger active border / surface", "--ambar-button-danger-border-color-active", "--ambar-color-surface"],
-  ["button danger active border / raised", "--ambar-button-danger-border-color-active", "--ambar-color-surface-raised"],
-  ["button danger active fill / bg", "--ambar-button-danger-bg-active", "--ambar-color-bg"],
-  ["button danger active fill / surface", "--ambar-button-danger-bg-active", "--ambar-color-surface"],
-  ["button danger active fill / raised", "--ambar-button-danger-bg-active", "--ambar-color-surface-raised"],
-  ["button disabled border / disabled bg", "--ambar-button-disabled-border-color", "--ambar-button-disabled-bg"],
-  ["input border / bg", "--ambar-input-border-color", "--ambar-color-bg"],
-  ["input border / surface", "--ambar-input-border-color", "--ambar-color-surface"],
-  ["input border / raised", "--ambar-input-border-color", "--ambar-color-surface-raised"],
-  ["input border hover / bg", "--ambar-input-border-color-hover", "--ambar-color-bg"],
-  ["input border hover / surface", "--ambar-input-border-color-hover", "--ambar-color-surface"],
-  ["input border hover / raised", "--ambar-input-border-color-hover", "--ambar-color-surface-raised"],
-  ["input error border / input bg", "--ambar-input-border-color-error", "--ambar-input-bg"],
-  ["input error border / surface", "--ambar-input-border-color-error", "--ambar-color-surface"],
-  ["input disabled border / disabled bg", "--ambar-input-disabled-border-color", "--ambar-input-disabled-bg"],
-  ["input disabled border / bg", "--ambar-input-disabled-border-color", "--ambar-color-bg"],
-  ["select border / bg", "--ambar-select-border-color", "--ambar-color-bg"],
-  ["select border / surface", "--ambar-select-border-color", "--ambar-color-surface"],
-  ["select border / raised", "--ambar-select-border-color", "--ambar-color-surface-raised"],
-  ["select border hover / bg", "--ambar-select-border-color-hover", "--ambar-color-bg"],
-  ["select border hover / surface", "--ambar-select-border-color-hover", "--ambar-color-surface"],
-  ["select border hover / raised", "--ambar-select-border-color-hover", "--ambar-color-surface-raised"],
-  ["select error border / select bg", "--ambar-select-border-color-error", "--ambar-select-bg"],
-  ["select picker border / picker bg", "--ambar-select-picker-border-color", "--ambar-select-picker-bg"],
-  ["select disabled border / disabled bg", "--ambar-select-disabled-border-color", "--ambar-select-disabled-bg"],
-  ["checkbox border / bg", "--ambar-checkbox-border-color", "--ambar-color-bg"],
-  ["checkbox border / surface", "--ambar-checkbox-border-color", "--ambar-color-surface"],
-  ["checkbox border / raised", "--ambar-checkbox-border-color", "--ambar-color-surface-raised"],
-  ["checkbox border hover / bg", "--ambar-checkbox-border-color-hover", "--ambar-color-bg"],
-  ["checkbox border hover / surface", "--ambar-checkbox-border-color-hover", "--ambar-color-surface"],
-  ["checkbox border hover / raised", "--ambar-checkbox-border-color-hover", "--ambar-color-surface-raised"],
-  ["checkbox error border / checkbox bg", "--ambar-checkbox-border-color-error", "--ambar-checkbox-bg"],
-  ["checkbox disabled border / disabled bg", "--ambar-checkbox-border-color", "--ambar-checkbox-disabled-bg"],
-  ["checkbox checked border / bg", "--ambar-checkbox-checked-border-color", "--ambar-color-bg"],
-  ["checkbox checked border / surface", "--ambar-checkbox-checked-border-color", "--ambar-color-surface"],
-  ["checkbox checked border / raised", "--ambar-checkbox-checked-border-color", "--ambar-color-surface-raised"],
+  // Disabled control borders are intentionally exempt from contrast.
+  ["control line / page", "--ambar-color-control", "--ambar-color-bg"],
+  ["control line / card", "--ambar-color-control", "--ambar-card-bg"],
+  ["control line / raised", "--ambar-color-control", "--ambar-color-surface-raised"],
+  ["input line / page", "--ambar-input-border-color", "--ambar-color-bg"],
+  ["input line / card", "--ambar-input-border-color", "--ambar-card-bg"],
+  ["input line / raised", "--ambar-input-border-color", "--ambar-color-surface-raised"],
+  ["select line / page", "--ambar-select-border-color", "--ambar-color-bg"],
+  ["select line / card", "--ambar-select-border-color", "--ambar-card-bg"],
+  ["select line / raised", "--ambar-select-border-color", "--ambar-color-surface-raised"],
+  ["checkbox line / page", "--ambar-checkbox-border-color", "--ambar-color-bg"],
+  ["checkbox line / card", "--ambar-checkbox-border-color", "--ambar-card-bg"],
+  ["checkbox line / raised", "--ambar-checkbox-border-color", "--ambar-color-surface-raised"],
+  ["input error line / bg", "--ambar-input-error-line-color", "--ambar-color-bg"],
+  ["input error line / surface", "--ambar-input-error-line-color", "--ambar-color-surface"],
+  ["input error line / muted", "--ambar-input-error-line-color", "--ambar-color-muted"],
+  ["input error line / hover", "--ambar-input-error-line-color", "--ambar-color-hover"],
+  ["select error line / bg", "--ambar-select-error-line-color", "--ambar-color-bg"],
+  ["select error line / surface", "--ambar-select-error-line-color", "--ambar-color-surface"],
+  ["checkbox error line / bg", "--ambar-checkbox-error-line-color", "--ambar-color-bg"],
+  ["checkbox error line / surface", "--ambar-checkbox-error-line-color", "--ambar-color-surface"],
+  ["checkbox error line / muted", "--ambar-checkbox-error-line-color", "--ambar-color-muted"],
+  ["checkbox error line / hover", "--ambar-checkbox-error-line-color", "--ambar-color-hover"],
   ["card selected border / card bg", "--ambar-card-selected-border-color", "--ambar-card-bg"],
-  ["card selected badge border / card bg", "--ambar-card-selected-marker-border-color", "--ambar-card-bg"],
-  ["card selected badge border / surface", "--ambar-card-selected-marker-border-color", "--ambar-color-surface"],
-  ["card selected badge border / raised", "--ambar-card-selected-marker-border-color", "--ambar-color-surface-raised"],
-  ["card selected badge border / badge bg", "--ambar-card-selected-marker-border-color", "--ambar-card-selected-marker-bg"],
+  ["card selected border / surface", "--ambar-card-selected-border-color", "--ambar-color-surface"],
+  ["card selected border / raised", "--ambar-card-selected-border-color", "--ambar-color-surface-raised"],
   ["card selected badge mark / badge bg", "--ambar-card-selected-marker-mark-color", "--ambar-card-selected-marker-bg"],
-  ["card hover border / card bg", "--ambar-card-hover-border-color", "--ambar-card-bg"],
-  ["card hover border / hover bg", "--ambar-card-hover-border-color", "--ambar-card-hover-bg"],
 ];
 
 const FOCUS_PAIRS = [
@@ -175,9 +128,27 @@ const FOCUS_PAIRS = [
   ["checkbox focus / bg", "--ambar-checkbox-focus-ring-color", "--ambar-color-bg"],
   ["checkbox focus / surface", "--ambar-checkbox-focus-ring-color", "--ambar-color-surface"],
   ["checkbox focus / raised", "--ambar-checkbox-focus-ring-color", "--ambar-color-surface-raised"],
+  ["checkbox focus / checked fill", "--ambar-checkbox-focus-ring-color-on-primary", "--ambar-checkbox-checked-bg"],
   ["card focus / bg", "--ambar-card-focus-ring-color", "--ambar-color-bg"],
   ["card focus / surface", "--ambar-card-focus-ring-color", "--ambar-color-surface"],
   ["card focus / raised", "--ambar-card-focus-ring-color", "--ambar-color-surface-raised"],
+  ["focus ring / hover", "--ambar-focus-ring-color", "--ambar-color-hover"],
+  ["focus ring / surface hover", "--ambar-focus-ring-color", "--ambar-color-surface-hover"],
+  ["focus ring / field hover", "--ambar-focus-ring-color", "--ambar-color-field-hover"],
+  ["focus on primary / primary fill", "--ambar-color-focus-on-primary", "--ambar-color-primary"],
+  ["focus on primary / hover fill", "--ambar-color-focus-on-primary", "--ambar-color-primary-hover"],
+  ["focus on primary / bg", "--ambar-color-focus-on-primary", "--ambar-color-bg"],
+  ["focus on primary / surface", "--ambar-color-focus-on-primary", "--ambar-color-surface"],
+  ["focus on primary / raised", "--ambar-color-focus-on-primary", "--ambar-color-surface-raised"],
+  ["focus on primary / surface hover", "--ambar-color-focus-on-primary", "--ambar-color-surface-hover"],
+  ["focus on primary / muted", "--ambar-color-focus-on-primary", "--ambar-color-muted"],
+  ["button primary focus / fill", "--ambar-button-focus-ring-color-on-primary", "--ambar-button-primary-bg"],
+  ["button primary focus / hover fill", "--ambar-button-focus-ring-color-on-primary", "--ambar-button-primary-bg-hover"],
+  ["button secondary focus / fill", "--ambar-button-focus-ring-color", "--ambar-button-secondary-bg"],
+  ["button danger focus / fill", "--ambar-button-focus-ring-color", "--ambar-button-danger-bg"],
+  ["input focus / field fill", "--ambar-input-focus-ring-color", "--ambar-input-bg"],
+  ["select focus / field fill", "--ambar-select-focus-ring-color", "--ambar-select-bg"],
+  ["card focus / card fill", "--ambar-card-focus-ring-color", "--ambar-card-bg"],
 ];
 
 const GROUPS = [
@@ -185,7 +156,14 @@ const GROUPS = [
   { name: "border", min: 3, pairs: BORDER_PAIRS },
   { name: "focus", min: 3, pairs: FOCUS_PAIRS },
 ];
-const ALL_TOKENS = [...new Set(GROUPS.flatMap((group) => group.pairs.flatMap(([, fg, bg]) => [fg, bg])))];
+const SURFACES = ["bg", "surface", "surface-raised", "muted", "hover", "secondary", "field"];
+const ALL_TOKENS = [
+  ...new Set([
+    ...GROUPS.flatMap((group) => group.pairs.flatMap(([, fg, bg]) => [fg, bg])),
+    ...SURFACES.map((surface) => `--ambar-color-${surface}`),
+    "--ambar-color-control-edge",
+  ]),
+];
 
 function parseRgb(value) {
   const match = value.match(/rgba?\(([^)]+)\)/);
@@ -316,5 +294,19 @@ for (const theme of THEMES) {
     });
     expect(colors.button).toBe(colors.amber);
     expect(colors.role).toBe(colors.amber);
+  });
+}
+
+for (const theme of THEMES) {
+  test(`prefers-contrast / ${theme}: control edge reaches 3:1 on every surface`, async ({ page }) => {
+    await page.emulateMedia({ contrast: "more" });
+    await page.goto(`/?theme=${theme}`);
+    const colors = await resolveColors(page, "body");
+    const failures = [];
+    for (const surface of SURFACES) {
+      const value = ratio(colors["--ambar-color-control-edge"], colors[`--ambar-color-${surface}`]);
+      if (value < 3) failures.push(`control edge / ${surface} = ${value.toFixed(2)}`);
+    }
+    expect(failures, failures.join("\n")).toEqual([]);
   });
 }

@@ -66,7 +66,7 @@ test("unknown hashes show the overview with overview current", async ({ page }) 
   }
 });
 
-test("mobile menu opens inline, moves with Tab, chooses with Enter and closes", async ({ page }) => {
+test("mobile menu opens as an overlay below the topbar, moves with Tab, chooses with Enter and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/?theme=dark#/");
   const menuButton = page.locator("#menu-toggle");
@@ -78,7 +78,21 @@ test("mobile menu opens inline, moves with Tab, chooses with Enter and closes", 
   await menuButton.click();
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   await expect(nav).toBeVisible();
-  expect(await nav.evaluate((node) => getComputedStyle(node).position)).toBe("static");
+  const overlay = await page.evaluate(() => {
+    const sheet = document.getElementById("catalog-nav");
+    const rect = sheet.getBoundingClientRect();
+    const topbar = document.querySelector(".topbar").getBoundingClientRect();
+    return {
+      position: getComputedStyle(sheet).position,
+      top: rect.top,
+      bottom: rect.bottom,
+      topbarBottom: topbar.bottom,
+      innerHeight: window.innerHeight,
+    };
+  });
+  expect(overlay.position).toBe("fixed");
+  expect(overlay.top).toBeGreaterThanOrEqual(overlay.topbarBottom - 1);
+  expect(overlay.bottom).toBeLessThanOrEqual(overlay.innerHeight + 1);
 
   let reached = false;
   for (let index = 0; index < 12; index += 1) {
@@ -113,7 +127,7 @@ test("Escape closes an open Dialog without closing the menu first", async ({ pag
   await page.goto("/?theme=dark#/components/dialog");
   const menuButton = page.locator("#menu-toggle");
   await menuButton.click();
-  await page.locator("#demo-dialog-open").click();
+  await page.locator("#demo-dialog-open").evaluate((button) => button.click());
   await expect(page.locator("#demo-dialog")).toHaveJSProperty("open", true);
   await page.keyboard.press("Escape");
   await expect(page.locator("#demo-dialog")).toHaveJSProperty("open", false);
@@ -124,23 +138,45 @@ test("Escape closes an open Dialog without closing the menu first", async ({ pag
   expect(await activeId(page)).toBe("menu-toggle");
 });
 
-test("Escape closes an open Tooltip without closing the menu", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+test("opening the menu dismisses an open Tooltip, makes content inert and Escape closes the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 700 });
   await page.goto("/?theme=dark#/components/tooltip");
-  const menuButton = page.locator("#menu-toggle");
-  await menuButton.click();
-  await page.locator('[data-tooltip][aria-describedby="tip-token"]').hover();
+  await expect(page.locator("h1")).toHaveText("Tooltip");
+  const trigger = page.locator('[data-tooltip][aria-describedby="tip-token"]');
+  await trigger.hover();
   await expect
     .poll(() => page.locator("#tip-token").evaluate((node) => node.matches(":popover-open")))
     .toBe(true);
-  await page.keyboard.press("Escape");
+
+  const menuButton = page.locator("#menu-toggle");
+  await menuButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   await expect
     .poll(() => page.locator("#tip-token").evaluate((node) => node.matches(":popover-open")))
     .toBe(false);
-  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#catalog-nav")).toBeVisible();
-  await menuButton.click();
+  expect(
+    await page.evaluate(() => ({
+      main: document.getElementById("main-content").inert,
+      skip: document.querySelector(".skip-link").inert,
+      scroll: document.documentElement.style.overflowY,
+    })),
+  ).toEqual({ main: true, skip: true, scroll: "hidden" });
+
+  await page.locator('#catalog-nav a[href="#/components/tooltip"]').focus();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => Boolean(document.activeElement?.closest("#main-content")))).toBe(false);
+
+  await page.keyboard.press("Escape");
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  expect(
+    await page.evaluate(() => ({
+      main: document.getElementById("main-content").inert,
+      skip: document.querySelector(".skip-link").inert,
+      scroll: document.documentElement.style.overflowY,
+      focus: document.activeElement?.id,
+    })),
+  ).toEqual({ main: false, skip: false, scroll: "", focus: "menu-toggle" });
 });
 
 test("skip link keeps the route and demo anchors use valid hashes", async ({ page }) => {

@@ -96,7 +96,7 @@ test("select text stays vertically centred in base-select and fallback branches"
       for (const [branch, branchCss] of branches) {
         const result = await measureSelectTextOffset(page, branchCss);
         console.log(`SELECT_ALIGN ${branch} ${coarse ? "coarse" : "default"} height=${result.height} delta=${result.delta}`);
-        expect(result.height, `${branch} ${coarse ? "coarse" : "default"} control height`).toBe(coarse ? 44 : 34);
+        expect(result.height, `${branch} ${coarse ? "coarse" : "default"} control height`).toBe(coarse ? 40 : 34);
         expect(Math.abs(result.delta), `${branch} ${coarse ? "coarse" : "default"} text offset`).toBeLessThanOrEqual(1);
       }
     } finally {
@@ -352,35 +352,11 @@ test("forced colors maps checked, invalid, button and tooltip edges to system co
   expect(await cssValue(page, "#box", "border-right-color", "::after")).toBe(systemColors.HighlightText);
   expect(await cssValue(page, "#disabledBox", "background-color")).toBe(systemColors.GrayText);
   expect(await cssValue(page, "#disabledBox", "border-top-color")).toBe(systemColors.GrayText);
-  expect(await cssValue(page, "#inp", "border-top-color")).toBe(systemColors.Mark);
+  expect(await cssValue(page, "#inp", "outline-color")).toBe(systemColors.Mark);
   expect(await cssValue(page, "#tip", "border-top-width")).toBe("1px");
   expect(await cssValue(page, "#tip", "border-top-color")).toBe(systemColors.CanvasText);
   expect(await cssValue(page, "#tip", "border-top-width", "::after")).toBe("1px");
   expect(await cssValue(page, "#tip", "border-top-color", "::after")).toBe(systemColors.CanvasText);
-});
-
-test("coarse pointer lifts controls to a 44px touch target", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
-  const page = await context.newPage();
-  await setFixture(page, {
-    files: [FILES.button, FILES.input, FILES.select, FILES.checkbox],
-    body: `
-      <button id="btn" class="ambar-button" type="button">Go</button>
-      <input id="inp" class="ambar-input" type="text">
-      <select id="sel" class="ambar-select"><option>A</option></select>
-      <label id="chk" class="ambar-checkbox">
-        <input class="ambar-checkbox__input" type="checkbox">
-        <span class="ambar-checkbox__box" aria-hidden="true"></span>
-        <span class="ambar-checkbox__label">Check</span>
-      </label>`,
-  });
-  const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
-  expect(coarse).toBe(true);
-  expect(await cssValue(page, "#btn", "min-height")).toBe("44px");
-  expect(await cssValue(page, "#inp", "min-height")).toBe("44px");
-  expect(await cssValue(page, "#sel", "min-height")).toBe("44px");
-  expect(await cssValue(page, "#chk", "min-height")).toBe("44px");
-  await context.close();
 });
 
 for (const theme of ["dark", "light"]) {

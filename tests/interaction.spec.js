@@ -45,5 +45,5 @@ test("ghost button is transparent at rest and stays filled when disabled", async
   const disabled = page.locator(".states-grid .ambar-button[data-variant='ghost'][disabled]");
   await expect(disabled).toHaveCount(1);
   expect(await disabled.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
-  expect(await disabled.evaluate((element) => getComputedStyle(element).borderTopColor)).not.toBe("rgba(0, 0, 0, 0)");
+  expect(await disabled.evaluate((element) => getComputedStyle(element).borderTopColor)).toBe("rgba(0, 0, 0, 0)");
 });
