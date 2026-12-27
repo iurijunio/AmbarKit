@@ -15,7 +15,7 @@ const componentNames = readdirSync(path.join(root, "src/components"), { withFile
 const BUDGETS = {
   "src/foundations/tokens.css": 3200,
   "src/foundations/fonts.css": 600,
-  "src/index.css": 8900,
+  "src/index.css": 10000,
   "src/components/tooltip/tooltip.js": 4200,
   "src/components/dialog/dialog.js": 1700,
   "src/components/button/button.css": 1600,
@@ -26,6 +26,9 @@ const BUDGETS = {
   "src/components/input/input.css": 1400,
   "src/components/select/select.css": 1400,
   "src/components/tooltip/tooltip.css": 1000,
+  "src/components/spinner/spinner.css": 750,
+  "src/components/skeleton/skeleton.css": 700,
+  "src/components/progress/progress.css": 900,
 };
 const STATIC_FILES = [
   "src/foundations/tokens.css",

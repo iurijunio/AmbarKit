@@ -1,0 +1,76 @@
+/* Spinner: thin currentColor ring with one moving arc; sizes sm, md and lg. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Spinner tokens */
+    --ambar-spinner-size-sm: var(--ambar-icon-size-sm);
+    --ambar-spinner-size-md: var(--ambar-icon-size);
+    --ambar-spinner-size-lg: var(--ambar-icon-size-lg);
+    --ambar-spinner-stroke: var(--ambar-border-width-strong);
+    --ambar-spinner-gap: var(--ambar-spacing-xs);
+    --ambar-spinner-label-size: var(--ambar-text-control-size);
+    --ambar-spinner-label-weight: var(--ambar-text-body-weight);
+    --ambar-spinner-label-line-height: var(--ambar-text-control-line-height);
+    --ambar-spinner-duration: calc(var(--ambar-motion-duration-normal) * 4);
+    --ambar-spinner-easing: linear;
+  }
+
+  .ambar-spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ambar-spinner-gap);
+    color: inherit;
+    font-size: var(--ambar-spinner-label-size);
+    font-weight: var(--ambar-spinner-label-weight);
+    line-height: var(--ambar-spinner-label-line-height);
+    vertical-align: middle;
+  }
+  .ambar-spinner::before {
+    content: "";
+    box-sizing: border-box;
+    flex: none;
+    width: var(--ambar-spinner-size-md);
+    height: var(--ambar-spinner-size-md);
+    border: var(--ambar-spinner-stroke) solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: ambar-spinner-turn var(--ambar-spinner-duration) var(--ambar-spinner-easing) infinite;
+  }
+  .ambar-spinner[data-size="sm"]::before {
+    width: var(--ambar-spinner-size-sm);
+    height: var(--ambar-spinner-size-sm);
+  }
+  .ambar-spinner[data-size="lg"]::before {
+    width: var(--ambar-spinner-size-lg);
+    height: var(--ambar-spinner-size-lg);
+  }
+  .ambar-button[data-size="lg"] .ambar-spinner:not([data-size])::before {
+    width: var(--ambar-spinner-size-lg);
+    height: var(--ambar-spinner-size-lg);
+  }
+  @keyframes ambar-spinner-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ambar-spinner::before {
+      animation: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .ambar-spinner::before {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      border-right-color: transparent;
+    }
+    .ambar-button .ambar-spinner::before {
+      border-color: ButtonText;
+      border-right-color: transparent;
+    }
+    .ambar-button:is(:disabled, [aria-disabled="true"]) .ambar-spinner::before {
+      border-color: GrayText;
+      border-right-color: transparent;
+    }
+  }
+}

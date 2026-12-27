@@ -3,11 +3,12 @@ export default {
   order: 0,
   title: "Overview",
   summary:
-    "Ambar is a flat UI kit built from semantic CSS tokens: soft fills, tight spacing, small radii and eight native-first components.",
+    "Ambar is a flat UI kit built from semantic CSS tokens: soft fills, tight spacing, small radii and eleven native-first components.",
   content: ({ pages }) => {
     const foundations = pages.filter((page) => page.group === "Foundations");
-    const components = pages.filter((page) => page.group === "Controls" || page.group === "Surfaces");
-    const directory = ["Controls", "Surfaces"]
+    const groups = ["Controls", "Surfaces", "Feedback"];
+    const components = pages.filter((page) => groups.includes(page.group));
+    const directory = groups
       .map((group) => {
         const items = components.filter((page) => page.group === group);
         if (items.length === 0) return "";

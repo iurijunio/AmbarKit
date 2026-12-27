@@ -116,6 +116,7 @@ const BORDER_PAIRS = [
   ["card selected badge mark / badge bg", "--ambar-card-selected-marker-mark-color", "--ambar-card-selected-marker-bg"],
   ["input line / input fill", "--ambar-input-border-color", "--ambar-input-bg"],
   ["input group focus / input fill", "--ambar-input-focus-ring-color", "--ambar-input-bg"],
+  ["progress fill / track", "--ambar-progress-fill", "--ambar-progress-track"],
 ];
 
 const FOCUS_PAIRS = [

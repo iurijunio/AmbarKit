@@ -1,6 +1,6 @@
 # Ambar
 
-Ambar is a flat CSS UI kit built from semantic design tokens, with eight native-first components: button, input, field, select, checkbox, card, dialog and tooltip. It ships as plain CSS with no build step, plus small ESM modules for tooltip behavior and a dialog fallback. The current version is `0.0.0` and is not published on npm yet: install it from a local checkout or packed tarball, not from the npm registry.
+Ambar is a flat CSS UI kit built from semantic design tokens, with eleven native-first components: button, input, field, select, checkbox, card, dialog, tooltip, spinner, skeleton and progress. It ships as plain CSS with no build step, plus small ESM modules for tooltip behavior and a dialog fallback. The current version is `0.0.0` and is not published on npm yet: install it from a local checkout or packed tarball, not from the npm registry.
 
 ## Quick start
 
@@ -80,8 +80,11 @@ The values above are an example. Check readable contrast in both themes after ch
 | Card | `@gemakit/ambar/card.css` | No |
 | Dialog | `@gemakit/ambar/dialog.css` | Optional fallback: `registerDialog()` for browsers without `commandfor`/`closedby` |
 | Tooltip | `@gemakit/ambar/tooltip.css` | Yes: `registerTooltip()` |
+| Spinner | `@gemakit/ambar/spinner.css` | No |
+| Skeleton | `@gemakit/ambar/skeleton.css` | No |
+| Progress | `@gemakit/ambar/progress.css` | No |
 
-`@gemakit/ambar/tokens.css` supplies the shared tokens; every component stylesheet works with it alone. `@gemakit/ambar/index.css` combines tokens and all eight components. `@gemakit/ambar/fonts.css` is optional.
+`@gemakit/ambar/tokens.css` supplies the shared tokens; every component stylesheet works with it alone. `@gemakit/ambar/index.css` combines tokens and all eleven components. `@gemakit/ambar/fonts.css` is optional.
 
 On coarse pointer devices, button, input and select accept `data-size` (`sm`, `md`, `lg`) at 32/40/48 px, with 16 px field text; desktop keeps 28/34/42 px. Small and medium buttons and checkboxes keep 44×44 px hit areas; large buttons do not get an extra hit area. Small or medium buttons need at least 10 px (`--ambar-spacing-sm`) between them. A narrow button's hit area extends past its visible edge, so leave about 10 px at viewport edges and inside scroll or overflow containers.
 
@@ -110,6 +113,64 @@ Tooltip markup links a trigger to a `popover="hint"` bubble:
 ```
 
 On touch, an info-only trigger marked with `data-tooltip-trigger="tap"` opens the bubble on a single tap. Any other trigger opens on a long press of about 500 ms without running its action; a normal tap runs the action and shows no tooltip. Tapping outside or pressing Esc dismisses the bubble, including in the manual and no-Popover fallbacks.
+
+## Loading states
+
+Spinner, Skeleton and Progress are CSS only and need no JavaScript module.
+
+Inside a Button that already has text, mark the spinner `aria-hidden="true"` and set `aria-busy="true"` on the Button. A standalone spinner uses `role="status"` with visible loading text. Sizes are `sm`, `md` and `lg` through `data-size`. Inside a `data-size="lg"` Button, an unsized spinner matches the 20 px leading icon; an explicit `data-size` on the spinner wins. `aria-busy` does not block a second click, so disable the Button or guard the submit handler.
+
+```js
+import "@gemakit/ambar/tokens.css";
+import "@gemakit/ambar/button.css";
+import "@gemakit/ambar/spinner.css";
+```
+
+```html
+<button class="ambar-button" type="button" aria-busy="true">
+  <span class="ambar-spinner" aria-hidden="true"></span>
+  Saving
+</button>
+<span class="ambar-spinner" role="status">Loading…</span>
+<span class="ambar-spinner" data-size="lg" role="status">Loading…</span>
+```
+
+Skeleton shapes are decorative and always `aria-hidden="true"`. Set `aria-busy="true"` on the loading container, and place `.ambar-skeleton__status` with `role="status"` as its sibling so assistive technology announces the loading text. `data-shape` picks `text`, `block` or `circle`, with text as the default.
+
+```js
+import "@gemakit/ambar/tokens.css";
+import "@gemakit/ambar/skeleton.css";
+```
+
+```html
+<div aria-busy="true">
+  <span class="ambar-skeleton" data-shape="circle" aria-hidden="true"></span>
+  <span class="ambar-skeleton" data-shape="text" aria-hidden="true"></span>
+  <span class="ambar-skeleton" data-shape="block" aria-hidden="true"></span>
+</div>
+<span class="ambar-skeleton__status" role="status">Loading workspace…</span>
+```
+
+Progress wraps the native `<progress>` element. Set `max` and `value` for determinate work; omit `value` for an indeterminate bar. A normal label names the control, and the optional value uses tabular numbers.
+
+```js
+import "@gemakit/ambar/tokens.css";
+import "@gemakit/ambar/field.css";
+import "@gemakit/ambar/progress.css";
+```
+
+```html
+<div class="ambar-field">
+  <label class="ambar-field__label" for="upload">Upload progress <span class="ambar-progress__value">64%</span></label>
+  <progress class="ambar-progress" id="upload" max="100" value="64">64%</progress>
+</div>
+<div class="ambar-field">
+  <label class="ambar-field__label" for="loading">Loading workspace</label>
+  <progress class="ambar-progress" id="loading"></progress>
+</div>
+```
+
+The spinner turn, skeleton pulse and indeterminate bar are the only looping motions. Under `prefers-reduced-motion` they stop, keeping a static arc, a steady skeleton and a 40% bar resting centred in both directions. The progress fill reaches at least 3:1 against the neutral track in both themes. In forced colors the spinner uses CanvasText, ButtonText or GrayText and the progress bar uses system colours.
 
 ## Icons
 
@@ -282,8 +343,8 @@ Measured with Node `zlib` gzip level 9; budgets live in `tests/size.spec.js`.
 
 | File | Gzip bytes |
 | --- | ---: |
-| `src/foundations/tokens.css` | 2,928 |
-| `src/index.css` (imports resolved) | 8,667 |
+| `src/foundations/tokens.css` | 2,940 |
+| `src/index.css` (imports resolved) | 9,778 |
 | `src/foundations/fonts.css` | 468 |
 | `src/components/button/button.css` | 1,461 |
 | `src/components/input/input.css` | 1,336 |
@@ -293,6 +354,9 @@ Measured with Node `zlib` gzip level 9; budgets live in `tests/size.spec.js`.
 | `src/components/card/card.css` | 1,209 |
 | `src/components/dialog/dialog.css` | 840 |
 | `src/components/tooltip/tooltip.css` | 954 |
+| `src/components/spinner/spinner.css` | 716 |
+| `src/components/skeleton/skeleton.css` | 595 |
+| `src/components/progress/progress.css` | 835 |
 | `src/components/tooltip/tooltip.js` | 3,908 |
 | `src/components/dialog/dialog.js` | 1,465 |
 

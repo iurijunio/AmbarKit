@@ -1,0 +1,112 @@
+/* Progress: native <progress> with amber fill, neutral track and indeterminate slide. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Progress tokens */
+    --ambar-progress-height: var(--ambar-spacing-xs);
+    --ambar-progress-radius: var(--ambar-radius-control);
+    --ambar-progress-track: var(--ambar-color-selection);
+    --ambar-progress-fill: var(--ambar-color-primary-border);
+    --ambar-progress-border-width: var(--ambar-border-width-surface);
+    --ambar-progress-duration: calc(var(--ambar-motion-duration-normal) * 6);
+    --ambar-progress-easing: ease-in-out;
+    --ambar-progress-value-size: var(--ambar-text-label-size);
+    --ambar-progress-value-line-height: var(--ambar-text-label-line-height);
+    --ambar-progress-value-color: var(--ambar-color-muted-text);
+  }
+
+  .ambar-progress {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--ambar-progress-height);
+    border: 0;
+    border-radius: var(--ambar-progress-radius);
+    background: var(--ambar-progress-track);
+    color: var(--ambar-progress-fill);
+    overflow: hidden;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .ambar-progress::-webkit-progress-bar {
+    border-radius: var(--ambar-progress-radius);
+    background: var(--ambar-progress-track);
+  }
+  .ambar-progress::-webkit-progress-value {
+    border-radius: var(--ambar-progress-radius);
+    background: var(--ambar-progress-fill);
+  }
+  .ambar-progress::-moz-progress-bar {
+    border-radius: var(--ambar-progress-radius);
+    background: var(--ambar-progress-fill);
+  }
+  .ambar-progress:not([value])::-moz-progress-bar {
+    width: 40%;
+    transform: translateX(75%);
+    animation: ambar-progress-slide var(--ambar-progress-duration) var(--ambar-progress-easing) infinite;
+  }
+  .ambar-progress:not([value]):dir(rtl)::-moz-progress-bar {
+    transform: translateX(-75%);
+    animation-name: ambar-progress-slide-rtl;
+  }
+  .ambar-progress:not([value])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 40%;
+    border-radius: var(--ambar-progress-radius);
+    background: var(--ambar-progress-fill);
+    transform: translateX(75%);
+    animation: ambar-progress-slide var(--ambar-progress-duration) var(--ambar-progress-easing) infinite;
+  }
+  .ambar-progress__value {
+    color: var(--ambar-progress-value-color);
+    font-size: var(--ambar-progress-value-size);
+    line-height: var(--ambar-progress-value-line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes ambar-progress-slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+  @keyframes ambar-progress-slide-rtl {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(-250%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ambar-progress:not([value])::before {
+      animation: none;
+    }
+    .ambar-progress:not([value])::-moz-progress-bar {
+      animation: none;
+    }
+    .ambar-progress:not([value]):dir(rtl)::-moz-progress-bar {
+      animation: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .ambar-progress {
+      border: var(--ambar-progress-border-width) solid ButtonText;
+      background: Canvas;
+    }
+    .ambar-progress::-webkit-progress-value {
+      background: Highlight;
+    }
+    .ambar-progress::-moz-progress-bar {
+      background: Highlight;
+    }
+    .ambar-progress:not([value])::before {
+      background: Highlight;
+    }
+  }
+}

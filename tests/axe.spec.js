@@ -7,7 +7,14 @@ const axePath = require.resolve("axe-core/axe.min.js");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
 async function settleAnimations(page) {
-  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
 }
 
 async function runAxe(page) {
@@ -31,6 +38,8 @@ async function runAxe(page) {
 }
 
 test("axe passes on every catalog route in both themes, including open Dialog and Tooltip", async ({ page }) => {
+  // Tall enough for the full navigation so axe does not treat a clipped sidebar link as obscured.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript({ path: axePath });
   const violations = [];
   const incomplete = [];

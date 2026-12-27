@@ -11,8 +11,8 @@ registerTooltip();
 registerDialog();
 
 const PAGE_MODULES = import.meta.glob("./pages/*.js", { eager: true });
-const GROUP_ORDER = ["Overview", "Foundations", "Controls", "Surfaces"];
-const GROUP_PATH = { Foundations: "foundations", Controls: "components", Surfaces: "components" };
+const GROUP_ORDER = ["Overview", "Foundations", "Controls", "Surfaces", "Feedback"];
+const GROUP_PATH = { Foundations: "foundations", Controls: "components", Surfaces: "components", Feedback: "components" };
 const pages = Object.entries(PAGE_MODULES)
   .map(([file, module]) => {
     const id = file.split("/").pop().replace(/\.js$/, "");
@@ -92,7 +92,7 @@ function setMenu(open) {
 function buildNav() {
   const overview = pages.find((page) => page.group === "Overview");
   const links = overview ? [`<a class="nav-link" data-route="/" href="#/">${overview.title}</a>`] : [];
-  for (const group of ["Foundations", "Controls", "Surfaces"]) {
+  for (const group of ["Foundations", "Controls", "Surfaces", "Feedback"]) {
     const items = pages.filter((page) => page.group === group);
     if (items.length === 0) continue;
     links.push(

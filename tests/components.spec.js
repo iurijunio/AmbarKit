@@ -146,6 +146,9 @@ const ISOLATED = [
   { name: "card", body: `<article id="target" class="ambar-card">Card</article>`, checks: [["padding-top", "20px"], ["border-radius", "4px"]] },
   { name: "dialog", body: `<dialog id="target" class="ambar-dialog" open>Dialog</dialog>`, checks: [["max-width", "448px"], ["border-radius", "4px"], ["overflow-y", "auto"]] },
   { name: "tooltip", body: `<div id="target" class="ambar-tooltip" role="tooltip" popover="manual" data-open="true">Tip</div>`, checks: [["display", "block"], ["position", "fixed"], ["border-radius", "2px"], ["padding-left", "10px"]] },
+  { name: "spinner", body: `<span id="target" class="ambar-spinner" aria-hidden="true"></span>`, checks: [["display", "inline-flex"], ["font-size", "14px"]] },
+  { name: "skeleton", body: `<span id="target" class="ambar-skeleton" aria-hidden="true"></span>`, checks: [["display", "block"], ["height", "12px"], ["border-radius", "2px"]] },
+  { name: "progress", body: `<progress id="target" class="ambar-progress" max="100" value="50"></progress>`, checks: [["display", "block"], ["height", "6px"], ["border-radius", "2px"]] },
 ];
 
 for (const name of componentNames) {

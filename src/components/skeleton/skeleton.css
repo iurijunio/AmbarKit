@@ -1,0 +1,58 @@
+/* Skeleton: neutral text line, block and circle placeholders with an opacity pulse. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Skeleton tokens */
+    --ambar-skeleton-bg: var(--ambar-color-selection);
+    --ambar-skeleton-radius: var(--ambar-radius-control);
+    --ambar-skeleton-text-height: var(--ambar-spacing-md);
+    --ambar-skeleton-block-height: var(--ambar-spacing-4xl);
+    --ambar-skeleton-circle-size: var(--ambar-spacing-3xl);
+    --ambar-skeleton-duration: calc(var(--ambar-motion-duration-normal) * 8);
+    --ambar-skeleton-easing: ease-in-out;
+    --ambar-skeleton-pulse-opacity: 0.55;
+  }
+
+  .ambar-skeleton {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--ambar-skeleton-text-height);
+    border-radius: var(--ambar-skeleton-radius);
+    background: var(--ambar-skeleton-bg);
+    animation: ambar-skeleton-pulse var(--ambar-skeleton-duration) var(--ambar-skeleton-easing) infinite;
+  }
+  .ambar-skeleton[data-shape="block"] {
+    height: var(--ambar-skeleton-block-height);
+  }
+  .ambar-skeleton[data-shape="circle"] {
+    flex: none;
+    width: var(--ambar-skeleton-circle-size);
+    height: var(--ambar-skeleton-circle-size);
+    border-radius: 50%;
+  }
+  .ambar-skeleton__status {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  @keyframes ambar-skeleton-pulse {
+    50% {
+      opacity: var(--ambar-skeleton-pulse-opacity);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ambar-skeleton {
+      animation: none;
+      opacity: 1;
+    }
+  }
+}

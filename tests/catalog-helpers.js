@@ -28,6 +28,9 @@ export const STATE_COUNTS = {
   card: 4,
   dialog: 2,
   tooltip: 3,
+  spinner: 7,
+  skeleton: 5,
+  progress: 4,
 };
 export const CATALOG_PAGES = readdirSync(path.join(root, "catalog/pages"))
   .filter((file) => file.endsWith(".js"))

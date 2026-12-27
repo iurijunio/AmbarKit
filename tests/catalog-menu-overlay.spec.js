@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const LONG_ROUTE = "/?theme=dark#/components/button";
-const LAST_LINK = '#catalog-nav a[href="#/components/tooltip"]';
+const LAST_LINK = '#catalog-nav a[href="#/components/progress"]';
 
 async function openMenuPage(browser, { viewport = { width: 390, height: 844 }, touch = true } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch });

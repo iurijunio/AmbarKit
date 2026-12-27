@@ -1,7 +1,7 @@
 {
   "name": "@gemakit/ambar",
   "version": "0.0.0",
-  "description": "Ambar: a flat CSS UI kit with semantic design tokens, eight native-first components, tooltip behavior and an optional dialog fallback.",
+  "description": "Ambar: a flat CSS UI kit with semantic design tokens, native-first components, tooltip behavior and an optional dialog fallback.",
   "type": "module",
   "license": "MIT",
   "author": "Gemakit contributors",
@@ -42,6 +42,9 @@
     "./card.css": "./src/components/card/card.css",
     "./dialog.css": "./src/components/dialog/dialog.css",
     "./tooltip.css": "./src/components/tooltip/tooltip.css",
+    "./spinner.css": "./src/components/spinner/spinner.css",
+    "./skeleton.css": "./src/components/skeleton/skeleton.css",
+    "./progress.css": "./src/components/progress/progress.css",
     "./tooltip.js": {
       "types": "./src/components/tooltip/tooltip.d.ts",
       "import": "./src/components/tooltip/tooltip.js",
@@ -70,6 +73,9 @@
     "src/components/tooltip/tooltip.css",
     "src/components/tooltip/tooltip.d.ts",
     "src/components/tooltip/tooltip.js",
+    "src/components/spinner/spinner.css",
+    "src/components/skeleton/skeleton.css",
+    "src/components/progress/progress.css",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

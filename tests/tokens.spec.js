@@ -10,7 +10,7 @@ const componentNames = readdirSync(path.join(root, "src/components"), { withFile
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
   .sort();
-expect(componentNames).toEqual(["button", "card", "checkbox", "dialog", "field", "input", "select", "tooltip"]);
+expect(componentNames).toEqual(["button", "card", "checkbox", "dialog", "field", "input", "progress", "select", "skeleton", "spinner", "tooltip"]);
 const componentFiles = componentNames.map((name) => `src/components/${name}/${name}.css`);
 const tokensCss = stripComments(read("src/foundations/tokens.css"));
 const componentCss = Object.fromEntries(componentNames.map((name, index) => [name, stripComments(read(componentFiles[index]))]));

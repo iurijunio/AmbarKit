@@ -32,7 +32,7 @@ async function scrollMenuToEnd(page, cdp, maxDrags = 4) {
     const geometry = await page.evaluate(() => {
       const nav = document.getElementById("catalog-nav");
       const panel = nav.getBoundingClientRect();
-      const link = nav.querySelector('a[href="#/components/tooltip"]').getBoundingClientRect();
+      const link = nav.querySelector('a[href="#/components/progress"]').getBoundingClientRect();
       return {
         panelTop: panel.top,
         panelBottom: panel.bottom,
@@ -50,7 +50,7 @@ async function scrollMenuToEnd(page, cdp, maxDrags = 4) {
 }
 
 async function assertLastLinkReachable(page) {
-  const link = page.locator('#catalog-nav a[href="#/components/tooltip"]');
+  const link = page.locator('#catalog-nav a[href="#/components/progress"]');
   await expect(link).toBeVisible();
   const placement = await link.evaluate((element) => {
     const panel = document.getElementById("catalog-nav").getBoundingClientRect();
@@ -59,14 +59,14 @@ async function assertLastLinkReachable(page) {
     return {
       withinPanel: rect.top >= panel.top - 1 && rect.bottom <= panel.bottom + 1,
       withinViewport: rect.top >= 0 && rect.bottom <= window.innerHeight + 1,
-      hit: Boolean(target?.closest('#catalog-nav a[href="#/components/tooltip"]')),
+      hit: Boolean(target?.closest('#catalog-nav a[href="#/components/progress"]')),
     };
   });
   expect(placement.withinPanel, "last link inside panel").toBe(true);
   expect(placement.withinViewport, "last link inside viewport").toBe(true);
   expect(placement.hit, "last link hit target").toBe(true);
   await link.tap();
-  await expect(page.locator("h1")).toHaveText("Tooltip");
+  await expect(page.locator("h1")).toHaveText("Progress");
   await expect(page.locator("#menu-toggle")).toHaveAttribute("aria-expanded", "false");
 }
 
@@ -165,7 +165,7 @@ test("desktop sticky sidebar scrolls by wheel when shorter than the menu and let
   await page.setViewportSize({ width: 1440, height: 400 });
   await page.goto(LONG_ROUTE);
   await page.evaluate(() => document.fonts.ready);
-  const last = page.locator('#catalog-nav a[href="#/components/tooltip"]');
+  const last = page.locator('#catalog-nav a[href="#/components/progress"]');
   await page.mouse.move(120, 220);
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const lastBottom = await last.evaluate((element) => element.getBoundingClientRect().bottom);
@@ -176,7 +176,7 @@ test("desktop sticky sidebar scrolls by wheel when shorter than the menu and let
   const short = await page.evaluate(() => {
     const nav = document.getElementById("catalog-nav");
     const panel = nav.getBoundingClientRect();
-    const link = nav.querySelector('a[href="#/components/tooltip"]').getBoundingClientRect();
+    const link = nav.querySelector('a[href="#/components/progress"]').getBoundingClientRect();
     return { scrollTop: nav.scrollTop, panelBottom: panel.bottom, linkBottom: link.bottom, viewport: window.innerHeight };
   });
   expect(short.scrollTop).toBeGreaterThan(0);
@@ -310,14 +310,14 @@ test("200% text at 320px wraps the topbar and the open menu starts below it and 
     expect(open.navBottom).toBeLessThanOrEqual(open.innerHeight + 1);
     expect(open.overflowY).toBe("auto");
 
-    const lastLink = page.locator('#catalog-nav a[href="#/components/tooltip"]');
+    const lastLink = page.locator('#catalog-nav a[href="#/components/progress"]');
     await lastLink.scrollIntoViewIfNeeded();
     const panel = await page.locator("#catalog-nav").boundingBox();
     const target = await lastLink.boundingBox();
     expect(target.y).toBeGreaterThanOrEqual(panel.y - 1);
     expect(target.y + target.height).toBeLessThanOrEqual(panel.y + panel.height + 1);
     await lastLink.tap();
-    await expect(page.locator("h1")).toHaveText("Tooltip");
+    await expect(page.locator("h1")).toHaveText("Progress");
     await expect(page.locator("#menu-toggle")).toHaveAttribute("aria-expanded", "false");
   } finally {
     await context.close();

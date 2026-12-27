@@ -89,6 +89,7 @@
     /* Sizes */
     --ambar-size-0: 0px;
     --ambar-size-2: 2px;
+    --ambar-size-14: 14px;
     --ambar-size-16: 16px;
     --ambar-size-18: 18px;
     --ambar-size-20: 20px;
@@ -172,6 +173,7 @@
     --ambar-control-height-md: var(--ambar-size-34);
     --ambar-control-height-lg: var(--ambar-size-42);
     --ambar-indicator-size: var(--ambar-size-18);
+    --ambar-icon-size-sm: var(--ambar-size-14);
     --ambar-icon-size: var(--ambar-size-16);
     --ambar-icon-size-lg: var(--ambar-size-20);
     --ambar-touch-target-min: var(--ambar-size-44);
