@@ -1,0 +1,54 @@
+/* Dialog: native <dialog> driven by command/commandfor/closedby; long content scrolls inside. */
+@layer ambar {
+  .ambar-dialog {
+    box-sizing: border-box;
+    z-index: var(--ambar-dialog-z);
+    width: calc(100% - 2 * var(--ambar-dialog-viewport-margin));
+    max-width: var(--ambar-dialog-max-width);
+    max-height: calc(100dvh - 2 * var(--ambar-dialog-viewport-margin));
+    margin: auto;
+    padding: var(--ambar-dialog-padding);
+    border: var(--ambar-dialog-border-width) solid var(--ambar-dialog-border-color);
+    border-radius: var(--ambar-dialog-radius);
+    background: var(--ambar-dialog-bg);
+    color: var(--ambar-dialog-color);
+    box-shadow: var(--ambar-dialog-shadow);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .ambar-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ambar-dialog-gap);
+  }
+  .ambar-dialog::backdrop {
+    background: var(--ambar-dialog-backdrop);
+  }
+  .ambar-dialog__title {
+    margin: 0;
+    font-size: var(--ambar-dialog-title-size);
+    font-weight: var(--ambar-dialog-title-weight);
+    line-height: var(--ambar-dialog-title-line-height);
+    letter-spacing: var(--ambar-dialog-title-tracking);
+  }
+  .ambar-dialog__body {
+    margin: 0;
+    color: var(--ambar-dialog-muted-color);
+    font-size: var(--ambar-dialog-body-size);
+    line-height: var(--ambar-dialog-body-line-height);
+  }
+  .ambar-dialog__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ambar-dialog-footer-gap);
+  }
+  @media (forced-colors: active) {
+    .ambar-dialog {
+      border-color: CanvasText;
+    }
+    .ambar-dialog::backdrop {
+      background: Canvas;
+    }
+  }
+}

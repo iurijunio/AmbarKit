@@ -1,0 +1,54 @@
+# adp:begin ignore
+.adp-harness/
+.opencode/
+.opencode/agents/adp-lead.md
+.opencode/agents/adp-maker.md
+.opencode/agents/adp-reviewer.md
+.opencode/commands/adp-setup.md
+.opencode/plugins/adp.ts
+opencode.json
+# adp:end ignore
+
+# Local build and test output
+test-results/
+playwright-report/
+blob-report/
+
+# AI harness / private agent state
+.claude/
+.cursor/
+.agents/
+.codex/
+.gemini/
+.windsurf/
+.aider*
+.continue/
+.roo/
+.cline/
+.orca/
+.impeccable/
+CLAUDE.local.md
+AGENTS.md
+CLAUDE.md
+opencode.jsonc
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+.env*
+!.env.example
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/
+.vite/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db

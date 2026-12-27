@@ -1,0 +1,96 @@
+/* Button: primary (default), secondary, ghost and danger on <button> or <a>. */
+@layer ambar {
+  .ambar-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ambar-button-gap);
+    max-width: 100%;
+    min-height: var(--ambar-button-height-md);
+    padding: var(--ambar-button-padding-y) var(--ambar-button-padding-x);
+    border: var(--ambar-button-border-width) solid var(--ambar-button-primary-border-color);
+    border-radius: var(--ambar-button-radius);
+    background: var(--ambar-button-primary-bg);
+    color: var(--ambar-button-primary-color);
+    font-family: inherit;
+    font-size: var(--ambar-button-font-size);
+    font-weight: var(--ambar-button-font-weight);
+    line-height: var(--ambar-button-line-height);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--ambar-button-transition-duration) var(--ambar-button-transition-easing),
+      color var(--ambar-button-transition-duration) var(--ambar-button-transition-easing),
+      border-color var(--ambar-button-transition-duration) var(--ambar-button-transition-easing);
+  }
+  .ambar-button:is(:hover, [data-hover]):not(:disabled):not([aria-disabled="true"]) {
+    background: var(--ambar-button-primary-bg-hover);
+    border-color: var(--ambar-button-primary-border-color-hover);
+    color: var(--ambar-button-primary-color-hover);
+  }
+  .ambar-button[data-variant="secondary"] {
+    background: var(--ambar-button-secondary-bg);
+    border-color: var(--ambar-button-secondary-border-color);
+    color: var(--ambar-button-secondary-color);
+  }
+  .ambar-button[data-variant="secondary"]:is(:hover, [data-hover]):not(:disabled):not([aria-disabled="true"]) {
+    background: var(--ambar-button-secondary-bg-hover);
+    border-color: var(--ambar-button-secondary-border-color-hover);
+    color: var(--ambar-button-secondary-color-hover);
+  }
+  .ambar-button[data-variant="ghost"] {
+    background: var(--ambar-button-ghost-bg);
+    border-color: var(--ambar-button-ghost-border-color);
+    color: var(--ambar-button-ghost-color);
+  }
+  .ambar-button[data-variant="ghost"]:is(:hover, [data-hover]):not(:disabled):not([aria-disabled="true"]) {
+    background: var(--ambar-button-ghost-bg-hover);
+    border-color: var(--ambar-button-ghost-border-color-hover);
+    color: var(--ambar-button-ghost-color-hover);
+  }
+  .ambar-button[data-variant="danger"] {
+    background: var(--ambar-button-danger-bg);
+    border-color: var(--ambar-button-danger-border-color);
+    color: var(--ambar-button-danger-color);
+  }
+  .ambar-button[data-variant="danger"]:is(:hover, [data-hover]):not(:disabled):not([aria-disabled="true"]) {
+    background: var(--ambar-button-danger-bg-hover);
+    border-color: var(--ambar-button-danger-border-color-hover);
+    color: var(--ambar-button-danger-color-hover);
+  }
+  .ambar-button[data-size="sm"] {
+    min-height: var(--ambar-button-height-sm);
+  }
+  .ambar-button[data-size="lg"] {
+    min-height: var(--ambar-button-height-lg);
+  }
+  .ambar-button:focus-visible,
+  .ambar-button[data-focus] {
+    outline: var(--ambar-button-focus-ring-width) solid var(--ambar-button-focus-ring-color);
+    outline-offset: var(--ambar-button-focus-ring-offset);
+  }
+  .ambar-button:disabled,
+  .ambar-button[aria-disabled="true"] {
+    background: var(--ambar-button-disabled-bg);
+    border-color: var(--ambar-button-disabled-border-color);
+    color: var(--ambar-button-disabled-color);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  @media (forced-colors: active) {
+    .ambar-button {
+      border-color: ButtonText;
+    }
+    .ambar-button:focus-visible,
+    .ambar-button[data-focus] {
+      outline-color: Highlight;
+    }
+    .ambar-button:disabled,
+    .ambar-button[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

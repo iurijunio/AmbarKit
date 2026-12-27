@@ -1,0 +1,98 @@
+/* Card: default, interactive (hover/focus) and selected (border plus check badge, not colour alone). */
+@layer ambar {
+  .ambar-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ambar-card-gap);
+    min-width: 0;
+    padding: var(--ambar-card-padding);
+    border: var(--ambar-card-border-width) solid var(--ambar-card-border-color);
+    border-radius: var(--ambar-card-radius);
+    background: var(--ambar-card-bg);
+    color: var(--ambar-card-color);
+    box-shadow: var(--ambar-card-shadow);
+    transition:
+      background-color var(--ambar-card-transition-duration) var(--ambar-card-transition-easing),
+      color var(--ambar-card-transition-duration) var(--ambar-card-transition-easing),
+      border-color var(--ambar-card-transition-duration) var(--ambar-card-transition-easing);
+  }
+  .ambar-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ambar-card-gap);
+  }
+  .ambar-card__title {
+    margin: 0;
+    font-size: var(--ambar-card-title-size);
+    font-weight: var(--ambar-card-title-weight);
+    line-height: var(--ambar-card-title-line-height);
+  }
+  .ambar-card__body {
+    margin: 0;
+    font-size: var(--ambar-card-body-size);
+    font-weight: var(--ambar-card-body-weight);
+    line-height: var(--ambar-card-body-line-height);
+  }
+  .ambar-card__meta {
+    margin: 0;
+    color: var(--ambar-card-meta-color);
+    font-size: var(--ambar-card-meta-size);
+    line-height: var(--ambar-card-meta-line-height);
+  }
+  .ambar-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ambar-card-gap);
+    margin-top: auto;
+  }
+  .ambar-card__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ambar-card-selected-marker-gap);
+    flex: none;
+    padding: var(--ambar-card-selected-marker-padding-y) var(--ambar-card-selected-marker-padding-x);
+    border-radius: var(--ambar-card-selected-marker-radius);
+    background: var(--ambar-card-selected-marker-bg);
+    color: var(--ambar-card-selected-marker-color);
+    font-size: var(--ambar-card-selected-marker-size);
+    font-weight: var(--ambar-card-selected-marker-weight);
+    line-height: var(--ambar-card-meta-line-height);
+    white-space: nowrap;
+  }
+  .ambar-card__badge svg {
+    width: var(--ambar-card-selected-marker-size);
+    height: var(--ambar-card-selected-marker-size);
+  }
+  .ambar-card[data-interactive="true"] {
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .ambar-card[data-interactive="true"]:is(:hover, [data-hover]) {
+    background: var(--ambar-card-hover-bg);
+    border-color: var(--ambar-card-hover-border-color);
+    color: var(--ambar-card-hover-color);
+  }
+  .ambar-card[data-interactive="true"]:focus-visible,
+  .ambar-card[data-interactive="true"][data-focus] {
+    outline: var(--ambar-card-focus-ring-width) solid var(--ambar-card-focus-ring-color);
+    outline-offset: var(--ambar-card-focus-ring-offset);
+  }
+  .ambar-card[data-selected="true"] {
+    border-width: var(--ambar-card-selected-border-width);
+    border-color: var(--ambar-card-selected-border-color);
+  }
+  .ambar-card:not([data-selected="true"]) .ambar-card__badge {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    .ambar-card[data-interactive="true"]:focus-visible,
+    .ambar-card[data-interactive="true"][data-focus] {
+      outline-color: Highlight;
+    }
+    .ambar-card[data-selected="true"] {
+      border-color: Highlight;
+    }
+  }
+}

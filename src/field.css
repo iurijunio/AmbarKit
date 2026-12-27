@@ -1,0 +1,35 @@
+/* Field: label, required marker, hint and error text that wire to a control by id. */
+@layer ambar {
+  .ambar-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ambar-field-gap);
+    min-width: 0;
+  }
+  .ambar-field__label {
+    color: var(--ambar-field-label-color);
+    font-size: var(--ambar-field-label-size);
+    font-weight: var(--ambar-field-label-weight);
+    line-height: var(--ambar-field-label-line-height);
+  }
+  .ambar-field__required {
+    color: var(--ambar-field-required-color);
+  }
+  .ambar-field__hint,
+  .ambar-field__error {
+    margin: 0;
+    font-size: var(--ambar-field-message-size);
+    line-height: var(--ambar-field-message-line-height);
+  }
+  .ambar-field__hint {
+    color: var(--ambar-field-hint-color);
+  }
+  .ambar-field__error {
+    color: var(--ambar-field-error-color);
+  }
+  @media (forced-colors: active) {
+    .ambar-field__error {
+      color: Mark;
+    }
+  }
+}

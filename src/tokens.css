@@ -1,0 +1,513 @@
+/*
+  Ambar tokens: Hairline defaults, primitives -> semantic -> component.
+  Every rule lives in @layer ambar, so app CSS overrides tokens without specificity fights.
+  Semantic and component tokens declare var() on :root and [data-theme] so nested themes re-resolve.
+  Dark OLED is the default. Light is [data-theme="light"]; [data-theme="dark"] works nested in light.
+  Amber appears only in focus rings; checked, selected, required and text selection stay neutral.
+*/
+@layer ambar {
+  /* ---------- 1. Primitives (raw scales) ---------- */
+  :root {
+    /* Neutrals (shared by both themes) */
+    --ambar-neutral-0: #ffffff;
+    --ambar-neutral-100: #f5f5f5;
+    --ambar-neutral-125: #f0f0f0;
+    --ambar-neutral-150: #e6e6e6;
+    --ambar-neutral-200: #e5e5e5;
+    --ambar-neutral-250: #d4d4d4;
+    --ambar-neutral-300: #a3a3a3;
+    --ambar-neutral-400: #808080;
+    --ambar-neutral-600: #666666;
+    --ambar-neutral-700: #3a3a3a;
+    --ambar-neutral-800: #262626;
+    --ambar-neutral-850: #1f1f1f;
+    --ambar-neutral-875: #1a1a1a;
+    --ambar-neutral-900: #141414;
+    --ambar-neutral-925: #0f0f0f;
+    --ambar-neutral-950: #0a0a0a;
+    --ambar-neutral-1000: #000000;
+
+    /* Amber (focus only), danger and success (Orca OLED starting values for dark) */
+    --ambar-amber-400: #f2c94c;
+    --ambar-amber-700: #8a5a00;
+    --ambar-red-300: #ff8c8c;
+    --ambar-red-400: #ff6b6b;
+    --ambar-red-700: #c92a2a;
+    --ambar-red-800: #a31f1f;
+    --ambar-green-400: #5fd38d;
+    --ambar-green-700: #157f4b;
+
+    /* Alpha blacks for shadows and scrims */
+    --ambar-alpha-black-8: rgb(0 0 0 / 0.08);
+    --ambar-alpha-black-16: rgb(0 0 0 / 0.16);
+    --ambar-alpha-black-24: rgb(0 0 0 / 0.24);
+    --ambar-alpha-black-48: rgb(0 0 0 / 0.48);
+    --ambar-alpha-black-72: rgb(0 0 0 / 0.72);
+    --ambar-shadow-none: none;
+
+    /* Type */
+    --ambar-font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ambar-font-size-1: 0.75rem;
+    --ambar-font-size-2: 0.875rem;
+    --ambar-font-size-3: 1rem;
+    --ambar-font-size-4: 1.125rem;
+    --ambar-font-size-5: 1.375rem;
+    --ambar-font-size-6: 2.25rem;
+    --ambar-font-weight-regular: 400;
+    --ambar-font-weight-medium: 500;
+    --ambar-font-weight-semibold: 600;
+    --ambar-line-height-tight: 1.2;
+    --ambar-line-height-snug: 1.4;
+    --ambar-line-height-normal: 1.55;
+    --ambar-tracking-tight: -0.02em;
+
+    /* Spacing (Hairline: tight rhythm) */
+    --ambar-space-4: 0.25rem;
+    --ambar-space-6: 0.375rem;
+    --ambar-space-10: 0.625rem;
+    --ambar-space-12: 0.75rem;
+    --ambar-space-16: 1rem;
+    --ambar-space-20: 1.25rem;
+    --ambar-space-28: 1.75rem;
+    --ambar-space-40: 2.5rem;
+    --ambar-space-56: 3.5rem;
+
+    /* Radius (Hairline: small radii) */
+    --ambar-radius-0: 0px;
+    --ambar-radius-2: 2px;
+    --ambar-radius-4: 4px;
+
+    /* Borders */
+    --ambar-border-width-1: 1px;
+    --ambar-border-width-2: 2px;
+
+    /* Sizes */
+    --ambar-size-2: 2px;
+    --ambar-size-16: 16px;
+    --ambar-size-18: 18px;
+    --ambar-size-28: 28px;
+    --ambar-size-34: 34px;
+    --ambar-size-42: 42px;
+    --ambar-size-44: 44px;
+    --ambar-size-48: 48px;
+    --ambar-size-256: 256px;
+    --ambar-size-448: 448px;
+
+    /* Opacity */
+    --ambar-opacity-50: 0.5;
+
+    /* Motion */
+    --ambar-duration-0: 0ms;
+    --ambar-duration-fast: 120ms;
+    --ambar-duration-normal: 200ms;
+    --ambar-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Stacking */
+    --ambar-z-100: 100;
+    --ambar-z-200: 200;
+    --ambar-z-300: 300;
+    --ambar-z-400: 400;
+    --ambar-z-500: 500;
+  }
+
+  /* ---------- 2a. Semantic roles: dimensions and type (theme-independent) ---------- */
+  :root {
+    /* Type roles (Hairline: medium headings, regular captions) */
+    --ambar-font-family: var(--ambar-font-sans);
+    --ambar-text-display-size: var(--ambar-font-size-6);
+    --ambar-text-display-line-height: var(--ambar-line-height-tight);
+    --ambar-text-display-weight: var(--ambar-font-weight-medium);
+    --ambar-text-display-tracking: var(--ambar-tracking-tight);
+    --ambar-text-title-size: var(--ambar-font-size-5);
+    --ambar-text-title-line-height: var(--ambar-line-height-tight);
+    --ambar-text-title-weight: var(--ambar-font-weight-medium);
+    --ambar-text-title-tracking: var(--ambar-tracking-tight);
+    --ambar-text-heading-size: var(--ambar-font-size-4);
+    --ambar-text-heading-line-height: var(--ambar-line-height-snug);
+    --ambar-text-heading-weight: var(--ambar-font-weight-medium);
+    --ambar-text-body-size: var(--ambar-font-size-3);
+    --ambar-text-body-line-height: var(--ambar-line-height-normal);
+    --ambar-text-body-weight: var(--ambar-font-weight-regular);
+    --ambar-text-small-size: var(--ambar-font-size-2);
+    --ambar-text-small-line-height: var(--ambar-line-height-snug);
+    --ambar-text-small-weight: var(--ambar-font-weight-regular);
+    --ambar-text-label-size: var(--ambar-font-size-2);
+    --ambar-text-label-line-height: var(--ambar-line-height-snug);
+    --ambar-text-label-weight: var(--ambar-font-weight-medium);
+    --ambar-text-caption-size: var(--ambar-font-size-1);
+    --ambar-text-caption-line-height: var(--ambar-line-height-snug);
+    --ambar-text-caption-weight: var(--ambar-font-weight-regular);
+    --ambar-text-control-size: var(--ambar-font-size-2);
+    --ambar-text-control-line-height: var(--ambar-line-height-snug);
+
+    /* Spacing roles */
+    --ambar-spacing-2xs: var(--ambar-space-4);
+    --ambar-spacing-xs: var(--ambar-space-6);
+    --ambar-spacing-sm: var(--ambar-space-10);
+    --ambar-spacing-md: var(--ambar-space-12);
+    --ambar-spacing-lg: var(--ambar-space-16);
+    --ambar-spacing-xl: var(--ambar-space-20);
+    --ambar-spacing-2xl: var(--ambar-space-28);
+    --ambar-spacing-3xl: var(--ambar-space-40);
+    --ambar-spacing-4xl: var(--ambar-space-56);
+
+    /* Shape */
+    --ambar-radius-control: var(--ambar-radius-2);
+    --ambar-radius-surface: var(--ambar-radius-4);
+    --ambar-radius-indicator: var(--ambar-radius-2);
+    --ambar-border-width-control: var(--ambar-border-width-1);
+    --ambar-border-width-surface: var(--ambar-border-width-1);
+
+    /* Control sizes (Hairline: compact) */
+    --ambar-control-height-sm: var(--ambar-size-28);
+    --ambar-control-height-md: var(--ambar-size-34);
+    --ambar-control-height-lg: var(--ambar-size-42);
+    --ambar-indicator-size: var(--ambar-size-18);
+    --ambar-icon-size: var(--ambar-size-16);
+    --ambar-touch-target-min: var(--ambar-size-44);
+
+    /* Overlay sizes */
+    --ambar-overlay-max-width-sm: var(--ambar-size-256);
+    --ambar-overlay-max-width-md: var(--ambar-size-448);
+
+    /* Focus and state */
+    --ambar-focus-ring-width: var(--ambar-border-width-2);
+    --ambar-focus-ring-offset: var(--ambar-size-2);
+    --ambar-disabled-opacity: var(--ambar-opacity-50);
+
+    /* Motion roles */
+    --ambar-motion-duration-fast: var(--ambar-duration-fast);
+    --ambar-motion-duration-normal: var(--ambar-duration-normal);
+    --ambar-motion-easing: var(--ambar-ease-standard);
+
+    /* Overlay stacking */
+    --ambar-z-dialog: var(--ambar-z-400);
+    --ambar-z-tooltip: var(--ambar-z-500);
+  }
+
+  /* ---------- 2b. Semantic roles: color and depth, dark OLED default ---------- */
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --ambar-color-bg: var(--ambar-neutral-1000);
+    --ambar-color-surface: var(--ambar-neutral-1000);
+    --ambar-color-surface-raised: var(--ambar-neutral-1000);
+    --ambar-color-field: var(--ambar-neutral-1000);
+    --ambar-color-muted: var(--ambar-neutral-925);
+    --ambar-color-secondary: var(--ambar-neutral-900);
+    --ambar-color-secondary-text: var(--ambar-neutral-150);
+    --ambar-color-secondary-hover: var(--ambar-neutral-850);
+    --ambar-color-hover: var(--ambar-neutral-875);
+    --ambar-color-hover-text: var(--ambar-neutral-100);
+    --ambar-color-border: var(--ambar-neutral-800);
+    /* Control borders keep 3:1 on black, hover and field fills; #2a2a2a would fail. */
+    --ambar-color-border-control: var(--ambar-neutral-600);
+    --ambar-color-border-control-hover: var(--ambar-neutral-300);
+    --ambar-color-text: var(--ambar-neutral-150);
+    --ambar-color-muted-text: var(--ambar-neutral-300);
+    --ambar-color-primary: var(--ambar-neutral-150);
+    --ambar-color-primary-text: var(--ambar-neutral-1000);
+    --ambar-color-primary-hover: var(--ambar-neutral-0);
+    --ambar-color-primary-hover-text: var(--ambar-neutral-1000);
+    --ambar-color-selection: var(--ambar-neutral-700);
+    --ambar-color-selection-text: var(--ambar-neutral-100);
+    --ambar-color-focus: var(--ambar-amber-400);
+    --ambar-color-danger: var(--ambar-red-400);
+    --ambar-color-danger-hover: var(--ambar-red-300);
+    --ambar-color-danger-contrast: var(--ambar-neutral-1000);
+    --ambar-color-success: var(--ambar-green-400);
+    --ambar-color-inverse-surface: var(--ambar-neutral-800);
+    --ambar-color-inverse-text: var(--ambar-neutral-100);
+    --ambar-color-scrim: var(--ambar-alpha-black-72);
+    --ambar-shadow-sm: 0 1px 2px var(--ambar-alpha-black-72);
+    --ambar-shadow-md: 0 8px 24px var(--ambar-alpha-black-72);
+    --ambar-shadow-lg: 0 20px 48px var(--ambar-alpha-black-72);
+    --ambar-shadow-card: var(--ambar-shadow-none);
+    --ambar-shadow-overlay: var(--ambar-shadow-lg);
+  }
+
+  /* ---------- 2c. Semantic roles: color and depth, light ---------- */
+  [data-theme="light"] {
+    color-scheme: light;
+    --ambar-color-bg: var(--ambar-neutral-0);
+    --ambar-color-surface: var(--ambar-neutral-0);
+    --ambar-color-surface-raised: var(--ambar-neutral-0);
+    --ambar-color-field: var(--ambar-neutral-0);
+    --ambar-color-muted: var(--ambar-neutral-100);
+    --ambar-color-secondary: var(--ambar-neutral-125);
+    --ambar-color-secondary-text: var(--ambar-neutral-950);
+    --ambar-color-secondary-hover: var(--ambar-neutral-200);
+    --ambar-color-hover: var(--ambar-neutral-100);
+    --ambar-color-hover-text: var(--ambar-neutral-950);
+    --ambar-color-border: var(--ambar-neutral-200);
+    --ambar-color-border-control: var(--ambar-neutral-400);
+    --ambar-color-border-control-hover: var(--ambar-neutral-600);
+    --ambar-color-text: var(--ambar-neutral-950);
+    --ambar-color-muted-text: var(--ambar-neutral-600);
+    --ambar-color-primary: var(--ambar-neutral-950);
+    --ambar-color-primary-text: var(--ambar-neutral-0);
+    --ambar-color-primary-hover: var(--ambar-neutral-800);
+    --ambar-color-primary-hover-text: var(--ambar-neutral-0);
+    --ambar-color-selection: var(--ambar-neutral-250);
+    --ambar-color-selection-text: var(--ambar-neutral-950);
+    /* Darker amber: #f2c94c on white is under 3:1, so it cannot mark focus here. */
+    --ambar-color-focus: var(--ambar-amber-700);
+    --ambar-color-danger: var(--ambar-red-700);
+    --ambar-color-danger-hover: var(--ambar-red-800);
+    --ambar-color-danger-contrast: var(--ambar-neutral-0);
+    --ambar-color-success: var(--ambar-green-700);
+    --ambar-color-inverse-surface: var(--ambar-neutral-950);
+    --ambar-color-inverse-text: var(--ambar-neutral-0);
+    --ambar-color-scrim: var(--ambar-alpha-black-48);
+    --ambar-shadow-sm: 0 1px 2px var(--ambar-alpha-black-16);
+    --ambar-shadow-md: 0 6px 16px var(--ambar-alpha-black-16), 0 1px 2px var(--ambar-alpha-black-8);
+    --ambar-shadow-lg: 0 16px 40px var(--ambar-alpha-black-24), 0 2px 6px var(--ambar-alpha-black-8);
+    --ambar-shadow-card: var(--ambar-shadow-none);
+    --ambar-shadow-overlay: var(--ambar-shadow-lg);
+  }
+
+  /* ---------- 2d. Semantic alias + 3. Component tokens, resolved at each [data-theme] boundary ---------- */
+  :root,
+  [data-theme] {
+    --ambar-focus-ring-color: var(--ambar-color-focus);
+
+    /* Button */
+    --ambar-button-height-sm: var(--ambar-control-height-sm);
+    --ambar-button-height-md: var(--ambar-control-height-md);
+    --ambar-button-height-lg: var(--ambar-control-height-lg);
+    --ambar-button-padding-x: var(--ambar-spacing-md);
+    --ambar-button-padding-y: var(--ambar-spacing-2xs);
+    --ambar-button-gap: var(--ambar-spacing-xs);
+    --ambar-button-radius: var(--ambar-radius-control);
+    --ambar-button-border-width: var(--ambar-border-width-control);
+    --ambar-button-font-size: var(--ambar-text-control-size);
+    --ambar-button-font-weight: var(--ambar-text-label-weight);
+    --ambar-button-line-height: var(--ambar-text-control-line-height);
+    --ambar-button-primary-bg: var(--ambar-color-primary);
+    --ambar-button-primary-color: var(--ambar-color-primary-text);
+    --ambar-button-primary-border-color: var(--ambar-color-primary);
+    --ambar-button-primary-bg-hover: var(--ambar-color-primary-hover);
+    --ambar-button-primary-color-hover: var(--ambar-color-primary-hover-text);
+    --ambar-button-primary-border-color-hover: var(--ambar-color-primary-hover);
+    --ambar-button-secondary-bg: var(--ambar-color-secondary);
+    --ambar-button-secondary-color: var(--ambar-color-secondary-text);
+    --ambar-button-secondary-border-color: var(--ambar-color-border-control);
+    --ambar-button-secondary-bg-hover: var(--ambar-color-secondary-hover);
+    --ambar-button-secondary-color-hover: var(--ambar-color-hover-text);
+    --ambar-button-secondary-border-color-hover: var(--ambar-color-border-control-hover);
+    --ambar-button-ghost-bg: var(--ambar-color-bg);
+    --ambar-button-ghost-color: var(--ambar-color-text);
+    --ambar-button-ghost-border-color: var(--ambar-color-bg);
+    --ambar-button-ghost-bg-hover: var(--ambar-color-hover);
+    --ambar-button-ghost-color-hover: var(--ambar-color-hover-text);
+    --ambar-button-ghost-border-color-hover: var(--ambar-color-hover);
+    --ambar-button-danger-bg: var(--ambar-color-danger);
+    --ambar-button-danger-color: var(--ambar-color-danger-contrast);
+    --ambar-button-danger-border-color: var(--ambar-color-danger);
+    --ambar-button-danger-bg-hover: var(--ambar-color-danger-hover);
+    --ambar-button-danger-color-hover: var(--ambar-color-danger-contrast);
+    --ambar-button-danger-border-color-hover: var(--ambar-color-danger-hover);
+    --ambar-button-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-button-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-button-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-button-disabled-bg: var(--ambar-color-muted);
+    --ambar-button-disabled-color: var(--ambar-color-muted-text);
+    --ambar-button-disabled-border-color: var(--ambar-color-border-control);
+    --ambar-button-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-button-transition-easing: var(--ambar-motion-easing);
+
+    /* Input */
+    --ambar-input-height: var(--ambar-control-height-md);
+    --ambar-input-padding-x: var(--ambar-spacing-sm);
+    --ambar-input-radius: var(--ambar-radius-control);
+    --ambar-input-bg: var(--ambar-color-field);
+    --ambar-input-bg-hover: var(--ambar-color-hover);
+    --ambar-input-color: var(--ambar-color-text);
+    --ambar-input-placeholder-color: var(--ambar-color-muted-text);
+    --ambar-input-border-width: var(--ambar-border-width-control);
+    --ambar-input-border-color: var(--ambar-color-border-control);
+    --ambar-input-border-color-hover: var(--ambar-color-border-control-hover);
+    --ambar-input-border-color-focus: var(--ambar-color-border-control-hover);
+    --ambar-input-border-color-error: var(--ambar-color-danger);
+    --ambar-input-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-input-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-input-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-input-font-size: var(--ambar-text-control-size);
+    --ambar-input-font-weight: var(--ambar-text-body-weight);
+    --ambar-input-line-height: var(--ambar-text-control-line-height);
+    --ambar-input-disabled-bg: var(--ambar-color-muted);
+    --ambar-input-disabled-color: var(--ambar-color-muted-text);
+    --ambar-input-disabled-border-color: var(--ambar-color-border-control);
+    --ambar-input-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-input-transition-easing: var(--ambar-motion-easing);
+
+    /* Field */
+    --ambar-field-gap: var(--ambar-spacing-2xs);
+    --ambar-field-label-color: var(--ambar-color-text);
+    --ambar-field-label-size: var(--ambar-text-label-size);
+    --ambar-field-label-weight: var(--ambar-text-label-weight);
+    --ambar-field-label-line-height: var(--ambar-text-label-line-height);
+    --ambar-field-required-color: var(--ambar-color-muted-text);
+    --ambar-field-hint-color: var(--ambar-color-muted-text);
+    --ambar-field-error-color: var(--ambar-color-danger);
+    --ambar-field-message-size: var(--ambar-text-small-size);
+    --ambar-field-message-line-height: var(--ambar-text-small-line-height);
+
+    /* Select */
+    --ambar-select-height: var(--ambar-control-height-md);
+    --ambar-select-padding-x: var(--ambar-spacing-sm);
+    --ambar-select-padding-right: var(--ambar-spacing-2xl);
+    --ambar-select-radius: var(--ambar-radius-control);
+    --ambar-select-bg: var(--ambar-color-field);
+    --ambar-select-bg-hover: var(--ambar-color-hover);
+    --ambar-select-color: var(--ambar-color-text);
+    --ambar-select-border-width: var(--ambar-border-width-control);
+    --ambar-select-border-color: var(--ambar-color-border-control);
+    --ambar-select-border-color-hover: var(--ambar-color-border-control-hover);
+    --ambar-select-border-color-focus: var(--ambar-color-border-control-hover);
+    --ambar-select-border-color-error: var(--ambar-color-danger);
+    --ambar-select-icon-color: var(--ambar-color-muted-text);
+    --ambar-select-icon-size: var(--ambar-icon-size);
+    --ambar-select-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-select-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-select-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-select-font-size: var(--ambar-text-control-size);
+    --ambar-select-font-weight: var(--ambar-text-body-weight);
+    --ambar-select-line-height: var(--ambar-text-control-line-height);
+    --ambar-select-disabled-bg: var(--ambar-color-muted);
+    --ambar-select-disabled-color: var(--ambar-color-muted-text);
+    --ambar-select-disabled-border-color: var(--ambar-color-border-control);
+    --ambar-select-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-select-transition-easing: var(--ambar-motion-easing);
+    --ambar-select-picker-bg: var(--ambar-color-field);
+    --ambar-select-picker-border-color: var(--ambar-color-border-control);
+    --ambar-select-picker-shadow: var(--ambar-shadow-md);
+    --ambar-select-picker-padding: var(--ambar-spacing-2xs);
+    --ambar-select-option-padding-x: var(--ambar-spacing-sm);
+    --ambar-select-option-padding-y: var(--ambar-spacing-2xs);
+    --ambar-select-option-radius: var(--ambar-radius-control);
+    --ambar-select-option-bg-hover: var(--ambar-color-hover);
+    --ambar-select-option-color-hover: var(--ambar-color-hover-text);
+    --ambar-select-option-bg-selected: var(--ambar-color-selection);
+    --ambar-select-option-color-selected: var(--ambar-color-selection-text);
+
+    /* Checkbox */
+    --ambar-checkbox-size: var(--ambar-indicator-size);
+    --ambar-checkbox-radius: var(--ambar-radius-indicator);
+    --ambar-checkbox-gap: var(--ambar-spacing-xs);
+    --ambar-checkbox-touch-target: var(--ambar-touch-target-min);
+    --ambar-checkbox-bg: var(--ambar-color-field);
+    --ambar-checkbox-border-width: var(--ambar-border-width-control);
+    --ambar-checkbox-mark-width: var(--ambar-border-width-2);
+    --ambar-checkbox-border-color: var(--ambar-color-border-control);
+    --ambar-checkbox-border-color-hover: var(--ambar-color-border-control-hover);
+    --ambar-checkbox-border-color-error: var(--ambar-color-danger);
+    --ambar-checkbox-checked-bg: var(--ambar-color-primary);
+    --ambar-checkbox-checked-border-color: var(--ambar-color-primary);
+    --ambar-checkbox-checked-mark-color: var(--ambar-color-primary-text);
+    --ambar-checkbox-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-checkbox-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-checkbox-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-checkbox-disabled-bg: var(--ambar-color-muted);
+    --ambar-checkbox-disabled-label-color: var(--ambar-color-muted-text);
+    --ambar-checkbox-label-color: var(--ambar-color-text);
+    --ambar-checkbox-label-size: var(--ambar-text-small-size);
+    --ambar-checkbox-label-weight: var(--ambar-text-body-weight);
+    --ambar-checkbox-label-line-height: var(--ambar-text-small-line-height);
+    --ambar-checkbox-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-checkbox-transition-easing: var(--ambar-motion-easing);
+
+    /* Card */
+    --ambar-card-bg: var(--ambar-color-surface);
+    --ambar-card-color: var(--ambar-color-text);
+    --ambar-card-meta-color: var(--ambar-color-muted-text);
+    --ambar-card-border-width: var(--ambar-border-width-surface);
+    --ambar-card-border-color: var(--ambar-color-border);
+    --ambar-card-radius: var(--ambar-radius-surface);
+    --ambar-card-padding: var(--ambar-spacing-xl);
+    --ambar-card-gap: var(--ambar-spacing-sm);
+    --ambar-card-shadow: var(--ambar-shadow-card);
+    --ambar-card-title-size: var(--ambar-text-heading-size);
+    --ambar-card-title-weight: var(--ambar-text-heading-weight);
+    --ambar-card-title-line-height: var(--ambar-text-heading-line-height);
+    --ambar-card-body-size: var(--ambar-text-small-size);
+    --ambar-card-body-weight: var(--ambar-text-small-weight);
+    --ambar-card-body-line-height: var(--ambar-text-small-line-height);
+    --ambar-card-meta-size: var(--ambar-text-caption-size);
+    --ambar-card-meta-line-height: var(--ambar-text-caption-line-height);
+    --ambar-card-hover-bg: var(--ambar-color-hover);
+    --ambar-card-hover-color: var(--ambar-color-hover-text);
+    --ambar-card-hover-border-color: var(--ambar-color-border-control-hover);
+    --ambar-card-selected-border-width: var(--ambar-border-width-surface);
+    --ambar-card-selected-border-color: var(--ambar-color-border-control-hover);
+    --ambar-card-selected-marker-bg: var(--ambar-color-muted);
+    --ambar-card-selected-marker-color: var(--ambar-color-text);
+    --ambar-card-selected-marker-size: var(--ambar-text-caption-size);
+    --ambar-card-selected-marker-weight: var(--ambar-text-caption-weight);
+    --ambar-card-selected-marker-gap: var(--ambar-spacing-2xs);
+    --ambar-card-selected-marker-padding-x: var(--ambar-spacing-xs);
+    --ambar-card-selected-marker-padding-y: var(--ambar-spacing-2xs);
+    --ambar-card-selected-marker-radius: var(--ambar-radius-indicator);
+    --ambar-card-focus-ring-width: var(--ambar-focus-ring-width);
+    --ambar-card-focus-ring-color: var(--ambar-focus-ring-color);
+    --ambar-card-focus-ring-offset: var(--ambar-focus-ring-offset);
+    --ambar-card-transition-duration: var(--ambar-motion-duration-fast);
+    --ambar-card-transition-easing: var(--ambar-motion-easing);
+
+    /* Dialog */
+    --ambar-dialog-bg: var(--ambar-color-surface-raised);
+    --ambar-dialog-color: var(--ambar-color-text);
+    --ambar-dialog-muted-color: var(--ambar-color-muted-text);
+    --ambar-dialog-border-width: var(--ambar-border-width-surface);
+    --ambar-dialog-border-color: var(--ambar-color-border);
+    --ambar-dialog-radius: var(--ambar-radius-surface);
+    --ambar-dialog-padding: var(--ambar-spacing-xl);
+    --ambar-dialog-gap: var(--ambar-spacing-md);
+    --ambar-dialog-max-width: var(--ambar-overlay-max-width-md);
+    --ambar-dialog-viewport-margin: var(--ambar-spacing-xl);
+    --ambar-dialog-shadow: var(--ambar-shadow-overlay);
+    --ambar-dialog-backdrop: var(--ambar-color-scrim);
+    --ambar-dialog-title-size: var(--ambar-text-title-size);
+    --ambar-dialog-title-weight: var(--ambar-text-title-weight);
+    --ambar-dialog-title-line-height: var(--ambar-text-title-line-height);
+    --ambar-dialog-title-tracking: var(--ambar-text-title-tracking);
+    --ambar-dialog-body-size: var(--ambar-text-small-size);
+    --ambar-dialog-body-line-height: var(--ambar-text-small-line-height);
+    --ambar-dialog-footer-gap: var(--ambar-spacing-xs);
+    --ambar-dialog-z: var(--ambar-z-dialog);
+
+    /* Tooltip */
+    --ambar-tooltip-bg: var(--ambar-color-inverse-surface);
+    --ambar-tooltip-color: var(--ambar-color-inverse-text);
+    --ambar-tooltip-radius: var(--ambar-radius-control);
+    --ambar-tooltip-padding-x: var(--ambar-spacing-sm);
+    --ambar-tooltip-padding-y: var(--ambar-spacing-xs);
+    --ambar-tooltip-font-size: var(--ambar-text-caption-size);
+    --ambar-tooltip-line-height: var(--ambar-text-caption-line-height);
+    --ambar-tooltip-font-weight: var(--ambar-text-caption-weight);
+    --ambar-tooltip-max-width: var(--ambar-overlay-max-width-sm);
+    --ambar-tooltip-gap: var(--ambar-spacing-xs);
+    --ambar-tooltip-arrow-size: var(--ambar-spacing-xs);
+    --ambar-tooltip-shadow: var(--ambar-shadow-overlay);
+    --ambar-tooltip-z: var(--ambar-z-tooltip);
+  }
+
+  /* Reduced motion zeroes the motion roles; component tokens follow through var(). */
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-theme] {
+      --ambar-motion-duration-fast: var(--ambar-duration-0);
+      --ambar-motion-duration-normal: var(--ambar-duration-0);
+    }
+  }
+
+  /* Coarse pointers lift compact controls to a comfortable touch target. */
+  @media (pointer: coarse) {
+    :root,
+    [data-theme] {
+      --ambar-control-height-sm: var(--ambar-size-44);
+      --ambar-control-height-md: var(--ambar-size-44);
+      --ambar-control-height-lg: var(--ambar-size-48);
+    }
+  }
+}

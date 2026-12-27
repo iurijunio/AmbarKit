@@ -1,0 +1,95 @@
+/* Select: native <select>; appearance: base-select only inside @supports, for select and ::picker(select). */
+@layer ambar {
+  .ambar-select {
+    box-sizing: border-box;
+    align-items: center;
+    width: 100%;
+    min-height: var(--ambar-select-height);
+    padding: 0 var(--ambar-select-padding-right) 0 var(--ambar-select-padding-x);
+    border: var(--ambar-select-border-width) solid var(--ambar-select-border-color);
+    border-radius: var(--ambar-select-radius);
+    background: var(--ambar-select-bg);
+    color: var(--ambar-select-color);
+    font-family: inherit;
+    font-size: var(--ambar-select-font-size);
+    font-weight: var(--ambar-select-font-weight);
+    line-height: var(--ambar-select-line-height);
+    cursor: pointer;
+    transition:
+      background-color var(--ambar-select-transition-duration) var(--ambar-select-transition-easing),
+      border-color var(--ambar-select-transition-duration) var(--ambar-select-transition-easing);
+  }
+  .ambar-select:is(:hover, [data-hover]):not(:disabled):not(:focus) {
+    background: var(--ambar-select-bg-hover);
+    border-color: var(--ambar-select-border-color-hover);
+  }
+  .ambar-select:focus-visible,
+  .ambar-select[data-focus] {
+    outline: var(--ambar-select-focus-ring-width) solid var(--ambar-select-focus-ring-color);
+    outline-offset: var(--ambar-select-focus-ring-offset);
+    border-color: var(--ambar-select-border-color-focus);
+  }
+  .ambar-select:user-invalid,
+  .ambar-select[aria-invalid="true"] {
+    border-color: var(--ambar-select-border-color-error);
+  }
+  .ambar-select:disabled {
+    background: var(--ambar-select-disabled-bg);
+    border-color: var(--ambar-select-disabled-border-color);
+    color: var(--ambar-select-disabled-color);
+    cursor: not-allowed;
+  }
+  @supports (appearance: base-select) {
+    .ambar-select,
+    .ambar-select::picker(select) {
+      appearance: base-select;
+    }
+    .ambar-select {
+      padding-right: var(--ambar-select-padding-x);
+    }
+    .ambar-select::picker-icon {
+      color: var(--ambar-select-icon-color);
+      font-size: var(--ambar-select-icon-size);
+    }
+    .ambar-select::picker(select) {
+      margin-block: var(--ambar-select-picker-padding);
+      padding: var(--ambar-select-picker-padding);
+      border: var(--ambar-select-border-width) solid var(--ambar-select-picker-border-color);
+      border-radius: var(--ambar-select-radius);
+      background: var(--ambar-select-picker-bg);
+      color: var(--ambar-select-color);
+      box-shadow: var(--ambar-select-picker-shadow);
+    }
+    .ambar-select option {
+      padding: var(--ambar-select-option-padding-y) var(--ambar-select-option-padding-x);
+      border-radius: var(--ambar-select-option-radius);
+      background: var(--ambar-select-picker-bg);
+      color: var(--ambar-select-color);
+    }
+    .ambar-select option:is(:hover, :focus) {
+      background: var(--ambar-select-option-bg-hover);
+      color: var(--ambar-select-option-color-hover);
+    }
+    .ambar-select option:checked {
+      background: var(--ambar-select-option-bg-selected);
+      color: var(--ambar-select-option-color-selected);
+    }
+  }
+  @media (forced-colors: active) {
+    .ambar-select {
+      border-color: ButtonText;
+    }
+    .ambar-select:focus-visible,
+    .ambar-select[data-focus] {
+      outline-color: Highlight;
+    }
+    .ambar-select:user-invalid,
+    .ambar-select[aria-invalid="true"] {
+      border-color: Mark;
+    }
+    .ambar-select:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

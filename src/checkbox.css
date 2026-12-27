@@ -1,0 +1,117 @@
+/* Checkbox: native input with a drawn box, including :checked, :indeterminate and :user-invalid. */
+@layer ambar {
+  .ambar-checkbox {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ambar-checkbox-gap);
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+  }
+  .ambar-checkbox:has(.ambar-checkbox__input:disabled) {
+    cursor: not-allowed;
+  }
+  .ambar-checkbox__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--ambar-checkbox-size);
+    height: var(--ambar-checkbox-size);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .ambar-checkbox__box {
+    box-sizing: border-box;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--ambar-checkbox-size);
+    height: var(--ambar-checkbox-size);
+    border: var(--ambar-checkbox-border-width) solid var(--ambar-checkbox-border-color);
+    border-radius: var(--ambar-checkbox-radius);
+    background: var(--ambar-checkbox-bg);
+    transition:
+      background-color var(--ambar-checkbox-transition-duration) var(--ambar-checkbox-transition-easing),
+      border-color var(--ambar-checkbox-transition-duration) var(--ambar-checkbox-transition-easing);
+  }
+  .ambar-checkbox__box::after {
+    content: "";
+    width: 26%;
+    height: 52%;
+    border: solid var(--ambar-checkbox-checked-mark-color);
+    border-width: 0 var(--ambar-checkbox-mark-width) var(--ambar-checkbox-mark-width) 0;
+    opacity: 0;
+    transform: translateY(-12%) rotate(45deg);
+  }
+  .ambar-checkbox__input:checked + .ambar-checkbox__box,
+  .ambar-checkbox__input:indeterminate + .ambar-checkbox__box {
+    background: var(--ambar-checkbox-checked-bg);
+    border-color: var(--ambar-checkbox-checked-border-color);
+  }
+  .ambar-checkbox__input:checked + .ambar-checkbox__box::after {
+    opacity: 1;
+  }
+  .ambar-checkbox__input:indeterminate + .ambar-checkbox__box::after {
+    width: 52%;
+    height: 0;
+    border: 0;
+    border-top: var(--ambar-checkbox-mark-width) solid var(--ambar-checkbox-checked-mark-color);
+    opacity: 1;
+    transform: none;
+  }
+  .ambar-checkbox:hover .ambar-checkbox__input:not(:disabled) + .ambar-checkbox__box,
+  .ambar-checkbox[data-hover] .ambar-checkbox__input:not(:disabled) + .ambar-checkbox__box {
+    border-color: var(--ambar-checkbox-border-color-hover);
+  }
+  .ambar-checkbox__input:focus-visible + .ambar-checkbox__box,
+  .ambar-checkbox[data-focus] .ambar-checkbox__box {
+    outline: var(--ambar-checkbox-focus-ring-width) solid var(--ambar-checkbox-focus-ring-color);
+    outline-offset: var(--ambar-checkbox-focus-ring-offset);
+  }
+  .ambar-checkbox__input:user-invalid + .ambar-checkbox__box,
+  .ambar-checkbox__input[aria-invalid="true"] + .ambar-checkbox__box {
+    border-color: var(--ambar-checkbox-border-color-error);
+  }
+  .ambar-checkbox__input:disabled:not(:checked):not(:indeterminate) + .ambar-checkbox__box {
+    background: var(--ambar-checkbox-disabled-bg);
+  }
+  .ambar-checkbox__input:disabled ~ .ambar-checkbox__label {
+    color: var(--ambar-checkbox-disabled-label-color);
+    cursor: not-allowed;
+  }
+  .ambar-checkbox__label {
+    color: var(--ambar-checkbox-label-color);
+    font-size: var(--ambar-checkbox-label-size);
+    font-weight: var(--ambar-checkbox-label-weight);
+    line-height: var(--ambar-checkbox-label-line-height);
+  }
+  @media (pointer: coarse) {
+    .ambar-checkbox {
+      min-height: var(--ambar-checkbox-touch-target);
+    }
+  }
+  @media (forced-colors: active) {
+    .ambar-checkbox__box {
+      border-color: ButtonText;
+    }
+    .ambar-checkbox__input:focus-visible + .ambar-checkbox__box,
+    .ambar-checkbox[data-focus] .ambar-checkbox__box {
+      outline-color: Highlight;
+    }
+    .ambar-checkbox__input:checked + .ambar-checkbox__box,
+    .ambar-checkbox__input:indeterminate + .ambar-checkbox__box {
+      background: Highlight;
+      border-color: Highlight;
+    }
+    .ambar-checkbox__input:checked + .ambar-checkbox__box::after,
+    .ambar-checkbox__input:indeterminate + .ambar-checkbox__box::after {
+      border-color: HighlightText;
+    }
+    .ambar-checkbox__input:disabled + .ambar-checkbox__box {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

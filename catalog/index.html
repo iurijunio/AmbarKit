@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ambar — UI kit specimen</title>
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-copy">
+        <h1 class="masthead-title">Ambar</h1>
+        <p class="masthead-lede">Hairline UI kit specimen for eight components, shown in both themes. Tokens are the only source of style.</p>
+      </div>
+      <div class="masthead-controls">
+        <div class="control-group">
+          <span class="control-label" id="label-theme">Theme</span>
+          <div class="switcher" role="group" aria-labelledby="label-theme">
+            <button class="switch-btn" type="button" data-theme-option="dark" aria-pressed="true">Dark</button>
+            <button class="switch-btn" type="button" data-theme-option="light" aria-pressed="false">Light</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <p class="variant-bar"><strong>Hairline</strong> — Thin rules, tight spacing and small radii keep dense screens quiet. Amber appears only in focus rings.</p>
+
+    <main>
+      <section class="chapter" aria-labelledby="components-title">
+        <header class="chapter-head">
+          <h2 id="components-title">Components</h2>
+          <p>Every component ships as its own CSS file in <code>src/</code>. State previews use native attributes, plus <code>data-hover</code> and <code>data-focus</code> for static views.</p>
+        </header>
+
+        <section class="panel" aria-labelledby="p-button">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-button">Button</h3>
+            <p class="panel-note">Primary, secondary, ghost and danger; sm, md and lg heights; works on <code>&lt;button&gt;</code> and <code>&lt;a&gt;</code>.</p>
+          </div>
+          <div class="panel-body demo-grid demo-grid--four">
+            <div class="demo">
+              <button class="ambar-button" type="button">Save changes</button>
+              <span class="state">Primary · default</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-hover>Save changes</button>
+              <span class="state">Primary · hover</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-focus>Save changes</button>
+              <span class="state">Primary · focus</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" disabled>Save changes</button>
+              <span class="state">Primary · disabled</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="secondary">Cancel</button>
+              <span class="state">Secondary · default</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="secondary" data-hover>Cancel</button>
+              <span class="state">Secondary · hover</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="secondary" data-focus>Cancel</button>
+              <span class="state">Secondary · focus</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="secondary" disabled>Cancel</button>
+              <span class="state">Secondary · disabled</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="ghost">Skip setup</button>
+              <span class="state">Ghost · default</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="ghost" data-hover>Skip setup</button>
+              <span class="state">Ghost · hover</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="ghost" data-focus>Skip setup</button>
+              <span class="state">Ghost · focus</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="danger">Delete workspace</button>
+              <span class="state">Danger · default</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="danger" data-hover>Delete workspace</button>
+              <span class="state">Danger · hover</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="danger" data-focus>Delete workspace</button>
+              <span class="state">Danger · focus</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="danger" disabled>Delete workspace</button>
+              <span class="state">Danger · disabled</span>
+            </div>
+            <div class="demo">
+              <a class="ambar-button" data-variant="secondary" href="#p-button">Read docs</a>
+              <span class="state">Link · secondary</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-size="sm">Small</button>
+              <span class="state">Size sm</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button">Medium</button>
+              <span class="state">Size md</span>
+            </div>
+            <div class="demo">
+              <button class="ambar-button" type="button" data-size="lg">Large</button>
+              <span class="state">Size lg</span>
+            </div>
+          </div>
+          <pre class="snippet" aria-label="Button HTML example"><code>&lt;button class="ambar-button" type="button"&gt;Save changes&lt;/button&gt;
+&lt;button class="ambar-button" data-variant="secondary" type="button"&gt;Cancel&lt;/button&gt;
+&lt;a class="ambar-button" data-variant="ghost" href="/docs"&gt;Docs&lt;/a&gt;
+&lt;button class="ambar-button" data-variant="danger" type="button"&gt;Delete&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="p-input">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-input">Input</h3>
+            <p class="panel-note">Native text-like input with default, hover, focus, invalid and disabled states.</p>
+          </div>
+          <div class="panel-body demo-grid demo-grid--three">
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="in-name">Workspace name</label>
+                <input class="ambar-input" id="in-name" name="workspace" type="text" value="Amber Studio" aria-describedby="in-name-hint">
+                <p class="ambar-field__hint" id="in-name-hint">Shown in the title bar and on invitations.</p>
+              </div>
+              <span class="state">Default · hint</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="in-email">Billing email</label>
+                <input class="ambar-input" id="in-email" name="billing" type="email" value="billing@studio.dev" data-hover aria-describedby="in-email-hint">
+                <p class="ambar-field__hint" id="in-email-hint">Receipts and invoices go here.</p>
+              </div>
+              <span class="state">Hover</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="in-slug">Workspace slug</label>
+                <input class="ambar-input" id="in-slug" name="slug" type="text" placeholder="e.g. amber-studio" data-focus aria-describedby="in-slug-hint">
+                <p class="ambar-field__hint" id="in-slug-hint">Lowercase letters and hyphens only.</p>
+              </div>
+              <span class="state">Focus · placeholder</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="in-id">Workspace ID</label>
+                <input class="ambar-input" id="in-id" name="workspace-id" type="text" value="ws_8f2c41" disabled aria-describedby="in-id-hint">
+                <p class="ambar-field__hint" id="in-id-hint">Assigned when the workspace is created.</p>
+              </div>
+              <span class="state">Disabled</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="in-invite">Invite email</label>
+                <input class="ambar-input" id="in-invite" name="invite" type="email" value="mara@" aria-invalid="true" aria-describedby="in-invite-error">
+                <p class="ambar-field__error" id="in-invite-error">Enter a complete email address, like mara@studio.dev.</p>
+              </div>
+              <span class="state">Error · aria-invalid</span>
+            </div>
+          </div>
+          <pre class="snippet" aria-label="Input HTML example"><code>&lt;div class="ambar-field"&gt;
+  &lt;label class="ambar-field__label" for="workspace"&gt;Workspace name&lt;/label&gt;
+  &lt;input class="ambar-input" id="workspace" name="workspace" type="text" aria-describedby="workspace-hint"&gt;
+  &lt;p class="ambar-field__hint" id="workspace-hint"&gt;Shown in the title bar.&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="p-field">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-field">Field</h3>
+            <p class="panel-note">Label, required marker, hint and error text wired to a control by id.</p>
+          </div>
+          <div class="panel-body demo-grid">
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-name">Workspace name</label>
+                <input class="ambar-input" id="f-name" type="text" value="Amber Studio" aria-describedby="f-name-hint">
+                <p class="ambar-field__hint" id="f-name-hint">Shown in the title bar.</p>
+              </div>
+              <span class="state">Default · hint</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-email">Email <span class="ambar-field__required" aria-hidden="true">*</span></label>
+                <input class="ambar-input" id="f-email" type="email" placeholder="name@studio.dev" required aria-describedby="f-email-hint">
+                <p class="ambar-field__hint" id="f-email-hint">Required for workspace invitations.</p>
+              </div>
+              <span class="state">Required</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-slug">Workspace slug</label>
+                <input class="ambar-input" id="f-slug" type="text" value="Amber Studio!" aria-invalid="true" aria-describedby="f-slug-error">
+                <p class="ambar-field__error" id="f-slug-error">Use lowercase letters and hyphens only.</p>
+              </div>
+              <span class="state">Error</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="f-id">Workspace ID</label>
+                <input class="ambar-input" id="f-id" type="text" value="ws_8f2c41" disabled aria-describedby="f-id-hint">
+                <p class="ambar-field__hint" id="f-id-hint">Assigned automatically.</p>
+              </div>
+              <span class="state">Disabled</span>
+            </div>
+          </div>
+          <pre class="snippet" aria-label="Field HTML example"><code>&lt;div class="ambar-field"&gt;
+  &lt;label class="ambar-field__label" for="slug"&gt;Workspace slug &lt;span class="ambar-field__required" aria-hidden="true"&gt;*&lt;/span&gt;&lt;/label&gt;
+  &lt;input class="ambar-input" id="slug" name="slug" required aria-invalid="true" aria-describedby="slug-error"&gt;
+  &lt;p class="ambar-field__error" id="slug-error"&gt;Use lowercase letters and hyphens only.&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="p-select">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-select">Select</h3>
+            <p class="panel-note">Native select. <code>appearance: base-select</code> and <code>::picker(select)</code> apply only inside <code>@supports</code>.</p>
+          </div>
+          <div class="panel-body demo-grid demo-grid--three">
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="sel-role">Role</label>
+                <select class="ambar-select" id="sel-role" name="role">
+                  <option>Viewer</option>
+                  <option selected>Editor</option>
+                  <option>Admin</option>
+                  <option>Owner</option>
+                </select>
+              </div>
+              <span class="state">Default</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="sel-hover">Role</label>
+                <select class="ambar-select" id="sel-hover" data-hover>
+                  <option>Viewer</option>
+                  <option selected>Admin</option>
+                  <option>Owner</option>
+                </select>
+              </div>
+              <span class="state">Hover</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="sel-focus">Role</label>
+                <select class="ambar-select" id="sel-focus" data-focus>
+                  <option selected>Viewer</option>
+                  <option>Editor</option>
+                  <option>Admin</option>
+                </select>
+              </div>
+              <span class="state">Focus</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="sel-disabled">Role</label>
+                <select class="ambar-select" id="sel-disabled" disabled>
+                  <option selected>Owner</option>
+                </select>
+              </div>
+              <span class="state">Disabled</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-field__label" for="sel-error">Role</label>
+                <select class="ambar-select" id="sel-error" aria-invalid="true" aria-describedby="sel-error-msg">
+                  <option selected>Choose a role</option>
+                  <option>Viewer</option>
+                  <option>Editor</option>
+                </select>
+                <p class="ambar-field__error" id="sel-error-msg">Choose a role for this member.</p>
+              </div>
+              <span class="state">Error · aria-invalid</span>
+            </div>
+          </div>
+          <pre class="snippet" aria-label="Select HTML example"><code>&lt;div class="ambar-field"&gt;
+  &lt;label class="ambar-field__label" for="role"&gt;Role&lt;/label&gt;
+  &lt;select class="ambar-select" id="role" name="role"&gt;
+    &lt;option&gt;Viewer&lt;/option&gt;
+    &lt;option selected&gt;Editor&lt;/option&gt;
+    &lt;option&gt;Admin&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="p-checkbox">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-checkbox">Checkbox</h3>
+            <p class="panel-note">Native checkbox with a drawn box, including checked, indeterminate, invalid and disabled states.</p>
+          </div>
+          <div class="panel-body demo-grid demo-grid--three">
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" type="checkbox" name="notifications">
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Email notifications</span>
+              </label>
+              <span class="state">Default</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" type="checkbox" name="digest" checked>
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Weekly digest</span>
+              </label>
+              <span class="state">Checked</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" id="cb-indeterminate" type="checkbox" name="beta">
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Beta features</span>
+              </label>
+              <span class="state">Indeterminate</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox" data-hover>
+                <input class="ambar-checkbox__input" type="checkbox" name="updates">
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Product updates</span>
+              </label>
+              <span class="state">Hover</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox" data-focus>
+                <input class="ambar-checkbox__input" type="checkbox" name="security">
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Security alerts</span>
+              </label>
+              <span class="state">Focus</span>
+            </div>
+            <div class="demo">
+              <label class="ambar-checkbox">
+                <input class="ambar-checkbox__input" type="checkbox" name="archive" disabled>
+                <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                <span class="ambar-checkbox__label">Auto-archive</span>
+              </label>
+              <span class="state">Disabled</span>
+            </div>
+            <div class="demo">
+              <div class="ambar-field">
+                <label class="ambar-checkbox">
+                  <input class="ambar-checkbox__input" type="checkbox" name="terms" aria-invalid="true" aria-describedby="cb-terms-error">
+                  <span class="ambar-checkbox__box" aria-hidden="true"></span>
+                  <span class="ambar-checkbox__label">Accept the terms</span>
+                </label>
+                <p class="ambar-field__error" id="cb-terms-error">You must accept the terms to continue.</p>
+              </div>
+              <span class="state">Error</span>
+            </div>
+          </div>
+          <pre class="snippet" aria-label="Checkbox HTML example"><code>&lt;label class="ambar-checkbox"&gt;
+  &lt;input class="ambar-checkbox__input" type="checkbox" name="digest" checked&gt;
+  &lt;span class="ambar-checkbox__box" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;span class="ambar-checkbox__label"&gt;Weekly digest&lt;/span&gt;
+&lt;/label&gt;
+&lt;!-- mixed: set input.indeterminate = true in JS --&gt;</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="p-card">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-card">Card</h3>
+            <p class="panel-note">Default, selected (border plus a check badge) and interactive hover or focus states.</p>
+          </div>
+          <div class="panel-body demo-grid demo-grid--cards">
+            <div class="demo">
+              <article class="ambar-card">
+                <div class="ambar-card__header">
+                  <h4 class="ambar-card__title">Starter</h4>
+                </div>
+                <p class="ambar-card__body">One workspace for a solo builder, with community support.</p>
+                <p class="ambar-card__meta">Free forever · 1 seat</p>
+                <div class="ambar-card__actions">
+                  <button class="ambar-button" type="button" data-variant="secondary">Compare</button>
+                  <button class="ambar-button" type="button">Choose Starter</button>
+                </div>
+              </article>
+              <span class="state">Default</span>
+            </div>
+            <div class="demo">
+              <article class="ambar-card" data-selected="true">
+                <div class="ambar-card__header">
+                  <h4 class="ambar-card__title">Team</h4>
+                  <span class="ambar-card__badge">
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Selected
+                  </span>
+                </div>
+                <p class="ambar-card__body">Shared components, review history and priority support for teams.</p>
+                <p class="ambar-card__meta">$12 per editor / month</p>
+                <div class="ambar-card__actions">
+                  <button class="ambar-button" type="button" data-variant="secondary">Compare</button>
+                  <button class="ambar-button" type="button">Manage plan</button>
+                </div>
+              </article>
+              <span class="state">Selected · border, check and label</span>
+            </div>
+            <div class="demo">
+              <a class="ambar-card" data-interactive="true" data-hover href="#p-card">
+                <div class="ambar-card__header">
+                  <h4 class="ambar-card__title">Billing settings</h4>
+                </div>
+                <p class="ambar-card__body">Update the payment method and download past invoices.</p>
+                <p class="ambar-card__meta">Opens settings</p>
+              </a>
+              <span class="state">Interactive · hover</span>
+            </div>
+            <div class="demo">
+              <a class="ambar-card" data-interactive="true" data-focus href="#p-card">
+                <div class="ambar-card__header">
+                  <h4 class="ambar-card__title">Usage limits</h4>
+                </div>
+                <p class="ambar-card__body">Review seats, storage and monthly request counts.</p>
+                <p class="ambar-card__meta">Opens usage</p>
+              </a>
+              <span class="state">Interactive · focus</span>
+            </div>
+          </div>
+          <pre class="snippet" aria-label="Card HTML example"><code>&lt;article class="ambar-card" data-selected="true"&gt;
+  &lt;div class="ambar-card__header"&gt;
+    &lt;h3 class="ambar-card__title"&gt;Team&lt;/h3&gt;
+    &lt;span class="ambar-card__badge"&gt;Selected&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;p class="ambar-card__body"&gt;Shared components and review history.&lt;/p&gt;
+  &lt;p class="ambar-card__meta"&gt;$12 per editor / month&lt;/p&gt;
+&lt;/article&gt;</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="p-dialog">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-dialog">Dialog</h3>
+            <p class="panel-note">Native dialog driven by <code>command</code>, <code>commandfor</code> and <code>closedby</code>. Esc or the backdrop closes it and focus returns to the trigger.</p>
+          </div>
+          <div class="panel-body">
+            <div class="demo">
+              <button class="ambar-button" type="button" data-variant="secondary" commandfor="demo-dialog" command="show-modal">Open invite dialog</button>
+              <span class="state">Modal · long content scrolls inside</span>
+            </div>
+          </div>
+          <dialog class="ambar-dialog" id="demo-dialog" closedby="any" aria-labelledby="demo-dialog-title" aria-describedby="demo-dialog-body">
+            <h4 class="ambar-dialog__title" id="demo-dialog-title">Invite teammate</h4>
+            <p class="ambar-dialog__body" id="demo-dialog-body">They get editor access to the Amber Studio workspace.</p>
+            <div class="ambar-field">
+              <label class="ambar-field__label" for="dialog-email">Email address</label>
+              <input class="ambar-input" id="dialog-email" name="email" type="email" placeholder="name@studio.dev" autocomplete="email">
+            </div>
+            <div class="ambar-dialog__footer">
+              <button class="ambar-button" type="button" data-variant="secondary" commandfor="demo-dialog" command="close">Cancel</button>
+              <button class="ambar-button" type="button" commandfor="demo-dialog" command="close">Send invite</button>
+            </div>
+          </dialog>
+          <pre class="snippet" aria-label="Dialog HTML example"><code>&lt;button class="ambar-button" type="button" commandfor="invite" command="show-modal"&gt;Invite teammate&lt;/button&gt;
+&lt;dialog class="ambar-dialog" id="invite" closedby="any" aria-labelledby="invite-title"&gt;
+  &lt;h2 class="ambar-dialog__title" id="invite-title"&gt;Invite teammate&lt;/h2&gt;
+  &lt;p class="ambar-dialog__body"&gt;They get editor access.&lt;/p&gt;
+  &lt;div class="ambar-dialog__footer"&gt;
+    &lt;button class="ambar-button" type="button" data-variant="secondary" commandfor="invite" command="close"&gt;Cancel&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/dialog&gt;</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="p-tooltip">
+          <div class="panel-head">
+            <h3 class="panel-title" id="p-tooltip">Tooltip</h3>
+            <p class="panel-note">Draft markup and tokens until T-004 adds the tooltip module and replacement CSS.</p>
+          </div>
+          <div class="panel-body panel-body--center">
+            <div class="demo demo--center">
+              <div class="spec-tooltip-anchor">
+                <div class="spec-tooltip" role="tooltip" id="tip-token">Tokens are CSS custom properties every component reads.</div>
+                <button class="ambar-button" type="button" data-variant="secondary" aria-describedby="tip-token">What is a token?</button>
+              </div>
+              <span class="state">Static draft · aria-describedby wired</span>
+            </div>
+          </div>
+          <pre class="snippet" aria-label="Tooltip draft HTML example"><code>&lt;!-- Draft until T-004 --&gt;
+&lt;div class="spec-tooltip-anchor"&gt;
+  &lt;div class="spec-tooltip" role="tooltip" id="tip"&gt;Short hint.&lt;/div&gt;
+  &lt;button class="ambar-button" type="button" data-variant="secondary" aria-describedby="tip"&gt;Help&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+      </section>
+
+      <section class="chapter" aria-labelledby="type-title">
+        <header class="chapter-head">
+          <h2 id="type-title">Type scale</h2>
+          <p>Poppins at three weights. Without the optional font file, the same roles fall back to system sans faces.</p>
+        </header>
+        <div class="type-scale">
+          <div class="type-row">
+            <span class="type-label">Display · 36</span>
+            <p class="type-display">Build once, theme everywhere.</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Title · 22</span>
+            <p class="type-title">Design tokens</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Heading · 18</span>
+            <p class="type-heading">Component states</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Body · 16</span>
+            <p class="type-body">Ambar ships plain CSS and HTML attributes, so the same markup works in Angular, React, Vue or static pages. A token change cascades to every component that reads it.</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Small · 14</span>
+            <p class="type-small">Hints and secondary copy stay readable in both themes without relying on color alone.</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Caption · 12</span>
+            <p class="type-caption">Required fields · selected state</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" aria-labelledby="color-title">
+        <header class="chapter-head">
+          <h2 id="color-title">Color roles</h2>
+          <p>Semantic roles for the current theme. Values below are computed live; select any text to see the neutral selection role.</p>
+        </header>
+        <div class="swatches">
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-bg)"></span><span class="swatch-name">Background</span><code class="swatch-value" data-color-token="--ambar-color-bg"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-surface)"></span><span class="swatch-name">Surface</span><code class="swatch-value" data-color-token="--ambar-color-surface"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-surface-raised)"></span><span class="swatch-name">Raised</span><code class="swatch-value" data-color-token="--ambar-color-surface-raised"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-muted)"></span><span class="swatch-name">Muted</span><code class="swatch-value" data-color-token="--ambar-color-muted"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-secondary)"></span><span class="swatch-name">Secondary</span><code class="swatch-value" data-color-token="--ambar-color-secondary"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-hover)"></span><span class="swatch-name">Hover</span><code class="swatch-value" data-color-token="--ambar-color-hover"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-border)"></span><span class="swatch-name">Border</span><code class="swatch-value" data-color-token="--ambar-color-border"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-border-control)"></span><span class="swatch-name">Control border</span><code class="swatch-value" data-color-token="--ambar-color-border-control"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-text)"></span><span class="swatch-name">Text</span><code class="swatch-value" data-color-token="--ambar-color-text"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-muted-text)"></span><span class="swatch-name">Muted text</span><code class="swatch-value" data-color-token="--ambar-color-muted-text"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-primary)"></span><span class="swatch-name">Primary</span><code class="swatch-value" data-color-token="--ambar-color-primary"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-focus)"></span><span class="swatch-name">Focus · amber</span><code class="swatch-value" data-color-token="--ambar-color-focus"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-selection)"></span><span class="swatch-name">Selection</span><code class="swatch-value" data-color-token="--ambar-color-selection"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-danger)"></span><span class="swatch-name">Danger</span><code class="swatch-value" data-color-token="--ambar-color-danger"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-success)"></span><span class="swatch-name">Success</span><code class="swatch-value" data-color-token="--ambar-color-success"></code></div>
+          <div class="swatch"><span class="swatch-chip" style="background: var(--ambar-color-inverse-surface)"></span><span class="swatch-name">Inverse surface</span><code class="swatch-value" data-color-token="--ambar-color-inverse-surface"></code></div>
+        </div>
+      </section>
+
+      <section class="chapter" aria-labelledby="nested-title">
+        <header class="chapter-head">
+          <h2 id="nested-title">Nested theme</h2>
+          <p>A theme scope nested inside the opposite theme. The theme switcher below echoes here.</p>
+        </header>
+        <div class="nested-scope" id="nested-scope" data-theme="light">
+          <p class="nested-note" id="nested-note">Light scope inside a dark page.</p>
+          <div class="nested-row">
+            <button class="ambar-button" type="button">Save changes</button>
+            <div class="ambar-field nested-field">
+              <label class="ambar-field__label" for="nested-email">Email</label>
+              <input class="ambar-input" id="nested-email" type="email" placeholder="name@studio.dev" data-focus>
+            </div>
+            <label class="ambar-checkbox">
+              <input class="ambar-checkbox__input" type="checkbox" checked>
+              <span class="ambar-checkbox__box" aria-hidden="true"></span>
+              <span class="ambar-checkbox__label">Weekly digest</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Hairline specimen for token and component review. Poppins is self-hosted under the SIL Open Font License. The dark palette starts from the Orca OLED theme (MIT).</p>
+    </footer>
+  </div>
+</body>
+</html>

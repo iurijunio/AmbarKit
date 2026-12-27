@@ -1,0 +1,48 @@
+{
+  "name": "@gemakit/ambar",
+  "version": "0.0.0",
+  "description": "Minimal UI kit: three-layer CSS tokens and accessible components without a build step.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Gemakit contributors",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./index.css": "./src/index.css",
+    "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css",
+    "./button.css": "./src/button.css",
+    "./input.css": "./src/input.css",
+    "./field.css": "./src/field.css",
+    "./select.css": "./src/select.css",
+    "./checkbox.css": "./src/checkbox.css",
+    "./card.css": "./src/card.css",
+    "./dialog.css": "./src/dialog.css"
+  },
+  "files": [
+    "src/index.css",
+    "src/tokens.css",
+    "src/fonts.css",
+    "src/button.css",
+    "src/input.css",
+    "src/field.css",
+    "src/select.css",
+    "src/checkbox.css",
+    "src/card.css",
+    "src/dialog.css",
+    "src/fonts",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "dev": "vite catalog",
+    "build:catalog": "vite build catalog --outDir ../dist --emptyOutDir",
+    "cycles": "node scripts/cycles.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}

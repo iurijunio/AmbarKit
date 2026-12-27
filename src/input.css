@@ -1,0 +1,65 @@
+/* Input: native text-like inputs with default, hover, focus, invalid and disabled states. */
+@layer ambar {
+  .ambar-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--ambar-input-height);
+    padding: 0 var(--ambar-input-padding-x);
+    border: var(--ambar-input-border-width) solid var(--ambar-input-border-color);
+    border-radius: var(--ambar-input-radius);
+    background: var(--ambar-input-bg);
+    color: var(--ambar-input-color);
+    font-family: inherit;
+    font-size: var(--ambar-input-font-size);
+    font-weight: var(--ambar-input-font-weight);
+    line-height: var(--ambar-input-line-height);
+    transition:
+      background-color var(--ambar-input-transition-duration) var(--ambar-input-transition-easing),
+      border-color var(--ambar-input-transition-duration) var(--ambar-input-transition-easing);
+  }
+  .ambar-input::placeholder {
+    color: var(--ambar-input-placeholder-color);
+    opacity: 1;
+  }
+  .ambar-input:hover:not(:disabled):not(:focus),
+  .ambar-input[data-hover]:not(:disabled) {
+    background: var(--ambar-input-bg-hover);
+    border-color: var(--ambar-input-border-color-hover);
+  }
+  .ambar-input:focus-visible,
+  .ambar-input[data-focus] {
+    outline: var(--ambar-input-focus-ring-width) solid var(--ambar-input-focus-ring-color);
+    outline-offset: var(--ambar-input-focus-ring-offset);
+    border-color: var(--ambar-input-border-color-focus);
+  }
+  .ambar-input:user-invalid,
+  .ambar-input[aria-invalid="true"] {
+    border-color: var(--ambar-input-border-color-error);
+  }
+  .ambar-input:disabled {
+    background: var(--ambar-input-disabled-bg);
+    border-color: var(--ambar-input-disabled-border-color);
+    color: var(--ambar-input-disabled-color);
+    cursor: not-allowed;
+  }
+  .ambar-input:disabled::placeholder {
+    color: var(--ambar-input-disabled-color);
+  }
+  @media (forced-colors: active) {
+    .ambar-input {
+      border-color: ButtonText;
+    }
+    .ambar-input:focus-visible,
+    .ambar-input[data-focus] {
+      outline-color: Highlight;
+    }
+    .ambar-input:user-invalid,
+    .ambar-input[aria-invalid="true"] {
+      border-color: Mark;
+    }
+    .ambar-input:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
