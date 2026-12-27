@@ -248,7 +248,7 @@ test("resizing across the 960px breakpoint with the menu open clears the disclos
     await page.setViewportSize({ width: 1100, height: 844 });
     await expect(page.locator("#menu-toggle")).toBeHidden();
     await expect(page.locator("#catalog-nav")).toBeVisible();
-    expect(await page.locator("#menu-toggle").getAttribute("aria-expanded")).toBe("false");
+    await expect(page.locator("#menu-toggle")).toHaveAttribute("aria-expanded", "false");
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator("#menu-toggle")).toBeVisible();
     await expect(page.locator("#menu-toggle")).toHaveAttribute("aria-expanded", "false");

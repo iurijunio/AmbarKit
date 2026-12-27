@@ -23,7 +23,7 @@ const BUDGETS = {
   "src/components/checkbox/checkbox.css": 1600,
   "src/components/dialog/dialog.css": 900,
   "src/components/field/field.css": 600,
-  "src/components/input/input.css": 1100,
+  "src/components/input/input.css": 1400,
   "src/components/select/select.css": 1400,
   "src/components/tooltip/tooltip.css": 1000,
 };

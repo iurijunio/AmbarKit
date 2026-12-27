@@ -91,6 +91,7 @@
     --ambar-size-2: 2px;
     --ambar-size-16: 16px;
     --ambar-size-18: 18px;
+    --ambar-size-20: 20px;
     --ambar-size-28: 28px;
     --ambar-size-32: 32px;
     --ambar-size-34: 34px;
@@ -172,6 +173,7 @@
     --ambar-control-height-lg: var(--ambar-size-42);
     --ambar-indicator-size: var(--ambar-size-18);
     --ambar-icon-size: var(--ambar-size-16);
+    --ambar-icon-size-lg: var(--ambar-size-20);
     --ambar-touch-target-min: var(--ambar-size-44);
 
     /* Overlay sizes */
@@ -291,6 +293,15 @@
   [data-theme] {
     --ambar-focus-ring-color: var(--ambar-color-focus);
     --ambar-color-control-edge: var(--ambar-transparent);
+  }
+
+  /* Shared inline SVG contract: token size, inherited colour, no pointer events, own stroke width. */
+  .ambar-icon {
+    display: inline-block;
+    flex: none;
+    width: var(--ambar-icon-size);
+    height: var(--ambar-icon-size);
+    pointer-events: none;
   }
 
   /* Reduced motion zeroes the motion roles; component tokens follow through var(). */

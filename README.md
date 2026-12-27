@@ -109,6 +109,76 @@ Tooltip markup links a trigger to a `popover="hint"` bubble:
 <div class="ambar-tooltip" id="save-tip" role="tooltip" popover="hint">Saves changes to the workspace.</div>
 ```
 
+## Icons
+
+The published package ships the `.ambar-icon` contract, not icon files. Any inline SVG with `class="ambar-icon"` renders at 16 px in `sm` and `md` controls and 20 px in `lg` controls. It inherits colour, ignores pointer events and keeps its own stroke width. Decorative icons use `aria-hidden="true"`; icon-only controls need an `aria-label`.
+
+Use `.ambar-icon` inside a Button (leading, trailing or with `data-icon-only`), an Input group or a Dialog header close button. Button treats `data-icon-only="false"` as absent. An Input group overlays icons and an optional ghost icon-only action on the input.
+
+The input fills the group and keeps its own height, focus, invalid and disabled states. The group action button is 28 px wide on desktop and 44 px wide on touch. The input reserves that width plus a 6 px gap. Inside a `.ambar-field`, the coarse pointer gap is 6 px so the action target stays off the label and hint. A dialog with a header close button should put `autofocus` on its first form field.
+
+```html
+<button class="ambar-button" type="button">
+  <svg class="ambar-icon" aria-hidden="true" viewBox="0 0 24 24">…</svg>
+  Save changes
+</button>
+<button class="ambar-button" type="button" data-variant="ghost" data-icon-only aria-label="Close">
+  <svg class="ambar-icon" aria-hidden="true" viewBox="0 0 24 24">…</svg>
+</button>
+```
+
+The official Lucide packages work without a wrapper; install the one for your framework and keep the single-icon imports tree-shakeable:
+
+```bash
+npm install @lucide/angular
+npm install lucide-react
+npm install @lucide/vue
+```
+
+Angular (`@lucide/angular`, standalone component):
+
+```ts
+import { Component } from "@angular/core";
+import { LucideFileText } from "@lucide/angular";
+
+@Component({
+  selector: "app-save",
+  imports: [LucideFileText],
+  template: `<button class="ambar-button" type="button"><svg lucideFileText class="ambar-icon" aria-hidden="true"></svg> Save changes</button>`,
+})
+export class SaveButton {}
+```
+
+React (`lucide-react`):
+
+```jsx
+import { Save } from "lucide-react";
+
+export function SaveButton() {
+  return (
+    <button className="ambar-button" type="button">
+      <Save className="ambar-icon" aria-hidden="true" />
+      Save changes
+    </button>
+  );
+}
+```
+
+Vue (`@lucide/vue`):
+
+```vue
+<script setup>
+import { Save } from "@lucide/vue";
+</script>
+
+<template>
+  <button class="ambar-button" type="button">
+    <Save class="ambar-icon" aria-hidden="true" />
+    Save changes
+  </button>
+</template>
+```
+
 ## JavaScript registration
 
 Both modules are dependency-free ESM. Importing them does not access `document` or `window`, so they are safe to import during server-side rendering. Register them in the browser after the DOM exists (for example in a mount lifecycle) and call the returned cleanup when the owning UI is removed.
@@ -210,16 +280,16 @@ Measured with Node `zlib` gzip level 9; budgets live in `tests/size.spec.js`.
 
 | File | Gzip bytes |
 | --- | ---: |
-| `src/foundations/tokens.css` | 2,820 |
-| `src/index.css` (imports resolved) | 8,069 |
+| `src/foundations/tokens.css` | 2,928 |
+| `src/index.css` (imports resolved) | 8,619 |
 | `src/foundations/fonts.css` | 468 |
-| `src/components/button/button.css` | 1,377 |
-| `src/components/input/input.css` | 913 |
-| `src/components/field/field.css` | 468 |
+| `src/components/button/button.css` | 1,461 |
+| `src/components/input/input.css` | 1,328 |
+| `src/components/field/field.css` | 487 |
 | `src/components/select/select.css` | 1,209 |
 | `src/components/checkbox/checkbox.css` | 1,441 |
 | `src/components/card/card.css` | 1,209 |
-| `src/components/dialog/dialog.css` | 760 |
+| `src/components/dialog/dialog.css` | 840 |
 | `src/components/tooltip/tooltip.css` | 903 |
 | `src/components/tooltip/tooltip.js` | 3,176 |
 | `src/components/dialog/dialog.js` | 1,465 |

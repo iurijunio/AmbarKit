@@ -1,4 +1,6 @@
 import { tokenTable } from "../tokens.js";
+import { icon, iconCode } from "../icon.js";
+import checkIcon from "lucide-static/icons/check.svg?raw";
 
 export default {
   group: "Surfaces",
@@ -39,7 +41,7 @@ import "@gemakit/ambar/card.css";</code></pre>
           <article class="ambar-card" data-selected="true">
             <div class="ambar-card__header">
               <h3 class="ambar-card__title">Team</h3>
-              <span class="ambar-card__badge"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Selected</span>
+              <span class="ambar-card__badge">${icon(checkIcon)}Selected</span>
             </div>
             <p class="ambar-card__body">Shared components, review history and priority support for teams.</p>
             <p class="ambar-card__meta">$12 per editor / month</p>
@@ -75,7 +77,10 @@ import "@gemakit/ambar/card.css";</code></pre>
       <pre class="snippet" data-label="Card HTML example"><code>&lt;article class="ambar-card" data-selected="true"&gt;
   &lt;div class="ambar-card__header"&gt;
     &lt;h3 class="ambar-card__title"&gt;Team&lt;/h3&gt;
-    &lt;span class="ambar-card__badge"&gt;&lt;svg viewBox="0 0 12 12" aria-hidden="true"&gt;&lt;path d="M2.5 6.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/&gt;&lt;/svg&gt;Selected&lt;/span&gt;
+    &lt;span class="ambar-card__badge"&gt;
+      ${iconCode(checkIcon)}
+      Selected
+    &lt;/span&gt;
   &lt;/div&gt;
   &lt;p class="ambar-card__body"&gt;Shared components and review history.&lt;/p&gt;
   &lt;p class="ambar-card__meta"&gt;$12 per editor / month&lt;/p&gt;

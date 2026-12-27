@@ -54,6 +54,15 @@ test("axe passes on every catalog route in both themes, including open Dialog an
         await page.keyboard.press("Escape");
       }
 
+      if (route === "#/components/input") {
+        await page.locator("[data-demo-password]").click();
+        await expect(page.locator("[data-demo-password]")).toHaveAttribute("aria-label", "Hide password");
+        await expect(page.locator("#live-password")).toHaveAttribute("type", "text");
+        expect(await page.locator("[data-demo-password]").evaluate((node) => node.hasAttribute("aria-pressed"))).toBe(false);
+        await check(theme, route, "password visible");
+        await page.locator("[data-demo-password]").click();
+      }
+
       if (route === "#/components/tooltip") {
         await page.locator('[data-tooltip][aria-describedby="tip-token"]').hover();
         await expect.poll(() => page.locator("#tip-token").evaluate((node) => node.matches(":popover-open"))).toBe(true);

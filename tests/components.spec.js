@@ -380,6 +380,6 @@ for (const theme of ["dark", "light"]) {
     expect(fits.left).toBeGreaterThanOrEqual(0);
     expect(fits.right).toBeLessThanOrEqual(fits.innerWidth);
     await page.keyboard.press("Escape");
-    expect(await page.locator("dialog.ambar-dialog").evaluate((dialog) => dialog.open)).toBe(false);
+    expect(await page.locator("#demo-dialog").evaluate((dialog) => dialog.open)).toBe(false);
   });
 }

@@ -219,6 +219,27 @@ skipLink?.addEventListener("click", (event) => {
 });
 
 pageRoot.addEventListener("click", async (event) => {
+  const clear = event.target.closest("[data-demo-clear]");
+  if (clear) {
+    const input = document.getElementById(clear.dataset.demoClear);
+    if (input instanceof HTMLInputElement) {
+      input.value = "";
+      input.focus();
+    }
+    return;
+  }
+  const passwordToggle = event.target.closest("[data-demo-password]");
+  if (passwordToggle) {
+    const input = document.getElementById(passwordToggle.dataset.demoPassword);
+    if (!(input instanceof HTMLInputElement)) return;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    passwordToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    for (const icon of passwordToggle.querySelectorAll("[data-password-icon]")) {
+      icon.style.display = icon.dataset.passwordIcon === (show ? "hide" : "show") ? "" : "none";
+    }
+    return;
+  }
   const button = event.target.closest("[data-copy-snippet]");
   if (!button) return;
   const block = button.closest(".snippet-block");

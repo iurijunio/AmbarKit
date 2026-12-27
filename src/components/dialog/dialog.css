@@ -49,8 +49,23 @@
   .ambar-dialog::backdrop {
     background: var(--ambar-dialog-backdrop);
   }
+  .ambar-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ambar-dialog-gap);
+  }
+  .ambar-dialog__header .ambar-dialog__title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ambar-dialog__header > .ambar-button {
+    flex: none;
+  }
   .ambar-dialog__title {
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--ambar-dialog-title-size);
     font-weight: var(--ambar-dialog-title-weight);
     line-height: var(--ambar-dialog-title-line-height);

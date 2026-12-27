@@ -42,6 +42,7 @@
     --ambar-button-disabled-bg: var(--ambar-color-muted);
     --ambar-button-disabled-color: var(--ambar-color-muted-text);
     --ambar-button-touch-target: var(--ambar-touch-target-min);
+    --ambar-button-icon-size-lg: var(--ambar-icon-size-lg);
     --ambar-button-transition-duration: var(--ambar-motion-duration-fast);
     --ambar-button-transition-easing: var(--ambar-motion-easing);
   }
@@ -133,6 +134,20 @@
   }
   .ambar-button[data-size="lg"] {
     min-height: var(--ambar-button-height-lg);
+  }
+  .ambar-button[data-size="lg"] .ambar-icon {
+    width: var(--ambar-button-icon-size-lg);
+    height: var(--ambar-button-icon-size-lg);
+  }
+  .ambar-button:where([data-icon-only]:not([data-icon-only="false"])) {
+    width: var(--ambar-button-height-md);
+    padding: 0;
+  }
+  .ambar-button:where([data-icon-only]:not([data-icon-only="false"]))[data-size="sm"] {
+    width: var(--ambar-button-height-sm);
+  }
+  .ambar-button:where([data-icon-only]:not([data-icon-only="false"]))[data-size="lg"] {
+    width: var(--ambar-button-height-lg);
   }
   .ambar-button:focus-visible,
   .ambar-button[data-focus] {

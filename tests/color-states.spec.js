@@ -6,6 +6,10 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readCss = (file) => readFileSync(path.join(root, file), "utf8");
 const tokensCss = readCss("src/foundations/tokens.css");
+const checkIcon = readCss("node_modules/lucide-static/icons/check.svg")
+  .replace(/<!--[\s\S]*?-->\s*/, "")
+  .replace(/\sclass="[^"]*"/, ' class="ambar-icon"')
+  .replace("<svg", '<svg id="badgeMark" aria-hidden="true"');
 const componentNames = readdirSync(path.join(root, "src/components"), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -72,7 +76,7 @@ for (const theme of ["dark", "light"]) {
         <span class="ambar-checkbox__label">Done</span>
       </label>
       <article id="card" class="ambar-card" data-selected="true">
-        <span id="badge" class="ambar-card__badge"><svg id="badgeMark" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor"/></svg>Selected</span>
+        <span id="badge" class="ambar-card__badge">${checkIcon}Selected</span>
       </article>
       <dialog id="dlg" class="ambar-dialog" closedby="any"><h2 class="ambar-dialog__title">Title</h2></dialog>`;
     await setFixture(page, {

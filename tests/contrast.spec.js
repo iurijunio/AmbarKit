@@ -80,6 +80,10 @@ const TEXT_PAIRS = [
   ["dialog text", "--ambar-dialog-color", "--ambar-dialog-bg"],
   ["dialog muted text", "--ambar-dialog-muted-color", "--ambar-dialog-bg"],
   ["tooltip text", "--ambar-tooltip-color", "--ambar-tooltip-bg"],
+  ["input group icon / field", "--ambar-input-placeholder-color", "--ambar-input-bg"],
+  ["input group action / field", "--ambar-button-ghost-color", "--ambar-input-bg"],
+  ["input group disabled icon", "--ambar-input-disabled-color", "--ambar-input-disabled-bg"],
+  ["dialog close icon / dialog", "--ambar-button-ghost-color", "--ambar-dialog-bg"],
 ];
 
 const BORDER_PAIRS = [
@@ -110,6 +114,8 @@ const BORDER_PAIRS = [
   ["card selected border / surface", "--ambar-card-selected-border-color", "--ambar-color-surface"],
   ["card selected border / raised", "--ambar-card-selected-border-color", "--ambar-color-surface-raised"],
   ["card selected badge mark / badge bg", "--ambar-card-selected-marker-mark-color", "--ambar-card-selected-marker-bg"],
+  ["input line / input fill", "--ambar-input-border-color", "--ambar-input-bg"],
+  ["input group focus / input fill", "--ambar-input-focus-ring-color", "--ambar-input-bg"],
 ];
 
 const FOCUS_PAIRS = [

@@ -86,7 +86,7 @@ test("crossing 960px and route navigation clear inert before focus moves", async
     await expect(page.locator("#menu-toggle")).toHaveAttribute("aria-expanded", "true");
     await page.setViewportSize({ width: 1100, height: 844 });
     await expect(page.locator("#menu-toggle")).toBeHidden();
-    expect(await inertState(page)).toEqual({ main: false, skip: false, nav: false });
+    await expect.poll(() => inertState(page)).toEqual({ main: false, skip: false, nav: false });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator("#menu-toggle")).toBeVisible();

@@ -26,8 +26,9 @@ test("manifest describes a dependency-free ESM CSS package with one file per com
   expect(pkg.dependencies ?? {}).toEqual({});
   expect(pkg.files).toContain("README.md");
   expect(pkg.sideEffects).toEqual(["**/*.css"]);
-  expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@playwright/test", "axe-core", "vite"]);
+  expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@playwright/test", "axe-core", "lucide-static", "vite"]);
   expect(pkg.devDependencies["axe-core"]).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(pkg.devDependencies["lucide-static"]).toBe("1.96.0");
   expect(Object.keys(pkg.exports).sort()).toEqual([
     "./button.css",
     "./card.css",
@@ -106,7 +107,8 @@ test("npm pack ships only publishable files", () => {
     "src/index.css",
   ].sort();
   expect(files).toEqual(expected);
-  for (const forbidden of ["catalog/", "tests/", "scripts/", "playwright"]) {
-    expect(files.some((file) => file.startsWith(forbidden)), forbidden).toBe(false);
+  for (const forbidden of ["catalog/", "tests/", "scripts/", "playwright", "lucide", "node_modules/"]) {
+    expect(files.some((file) => file.toLowerCase().startsWith(forbidden) || file.toLowerCase().includes(`/${forbidden}`)), forbidden).toBe(false);
   }
+  expect(files.some((file) => /\.svg$/i.test(file)), "no Lucide SVG files").toBe(false);
 });

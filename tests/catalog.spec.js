@@ -62,6 +62,7 @@ for (const hash of ALL_ROUTES) {
           { label: "Ghost", count: 4 },
           { label: "Danger", count: 4 },
           { label: "Link and sizes", count: 4 },
+          { label: "Icons", count: 4 },
         ]);
         await expect(page.locator(".states-grid .demo").filter({ hasText: "Ghost · disabled" })).toHaveCount(1);
       }
@@ -84,8 +85,8 @@ test("overview derives the directory from pages and shows install, import and to
   await expect(page.locator(".directory-card")).toHaveCount(componentNames.length);
   await expect(page.locator(".directory-card").first()).toHaveAttribute("href", COMPONENT_ROUTES[0]);
   await expect(page.locator("[data-token-layer]")).toHaveCount(3);
-  await expect(page.locator(".snippet")).toHaveCount(2);
-  await expect(page.locator(".copy-status")).toHaveCount(2);
+  await expect(page.locator(".snippet")).toHaveCount(3);
+  await expect(page.locator(".copy-status")).toHaveCount(3);
   await expect(page.getByText("not published on npm yet")).toBeVisible();
   await expect(page.locator(".page-summary")).toContainText("Ambar");
   await expect(page.locator(".footer")).toContainText("Ambar specimen");
@@ -122,9 +123,10 @@ test("checkbox demos use the data-indeterminate hook", async ({ page }) => {
 
 test("dialog and tooltip demos keep their accessible hooks", async ({ page }) => {
   await page.goto(url("dark", "#/components/dialog"));
-  await expect(page.locator("dialog.ambar-dialog")).toHaveCount(1);
-  await expect(page.locator("dialog.ambar-dialog")).toHaveAttribute("closedby", "any");
+  await expect(page.locator("dialog.ambar-dialog")).toHaveCount(2);
+  await expect(page.locator("dialog.ambar-dialog").first()).toHaveAttribute("closedby", "any");
   await expect(page.locator("#demo-dialog-open")).toHaveAttribute("command", "show-modal");
+  await expect(page.locator("#demo-dialog .ambar-dialog__header button[data-icon-only][aria-label='Close']")).toHaveAttribute("command", "close");
 
   await page.goto(url("dark", "#/components/tooltip"));
   await expect(page.locator(".ambar-tooltip[popover='hint'][role='tooltip']")).toHaveCount(3);

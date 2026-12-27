@@ -13,6 +13,9 @@
     --ambar-field-error-color: var(--ambar-color-danger);
     --ambar-field-message-size: var(--ambar-text-small-size);
     --ambar-field-message-line-height: var(--ambar-text-small-line-height);
+    @media (pointer: coarse) {
+      --ambar-field-gap: var(--ambar-spacing-xs);
+    }
   }
 
   .ambar-field {

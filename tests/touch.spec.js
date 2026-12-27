@@ -178,6 +178,80 @@ test("coarse button hit areas are 44x44 around narrow and tooltip-width triggers
   }
 });
 
+test("coarse icon-only buttons and input group actions keep 44px targets without covering the input", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const page = await context.newPage();
+  const svg = `<svg class="ambar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  try {
+    await setFixture(page, {
+      files: [FILES.button, FILES.input],
+      body: `
+        <button id="iconSm" class="ambar-button" type="button" data-size="sm" data-icon-only aria-label="Small icon">${svg}</button>
+        <button id="iconLg" class="ambar-button" type="button" data-size="lg" data-icon-only aria-label="Large icon">${svg}</button>
+        <div style="position:fixed;left:20px;top:180px;width:300px">
+          <div id="group" class="ambar-input-group">
+            ${svg}
+            <input id="groupInput" class="ambar-input" data-size="md" type="text" value="Amber Studio" aria-label="Field">
+            <button id="groupAction" class="ambar-button" type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Clear">${svg}</button>
+          </div>
+        </div>`,
+    });
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    const result = await page.evaluate(() => {
+      const box = (id) => {
+        const rect = document.getElementById(id).getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
+      };
+      const pseudo = (id) => {
+        const style = getComputedStyle(document.getElementById(id), "::after");
+        return { content: style.content, width: style.width, height: style.height };
+      };
+      const input = box("groupInput");
+      const action = box("groupAction");
+      const y = input.top + input.height / 2;
+      const inputPoints = [0.05, 0.25, 0.5, 0.75, 0.98].map((ratio) => {
+        const x = input.left + input.width * ratio;
+        return document.elementFromPoint(x, y)?.id ?? "";
+      });
+      const nearInputEdge = document.elementFromPoint(input.right - 1, y)?.id ?? "";
+      const actionCenter = document.elementFromPoint(action.left + action.width / 2, action.top + action.height / 2)?.id ?? "";
+      const sm = box("iconSm");
+      const lg = box("iconLg");
+      return {
+        sm,
+        smPseudo: pseudo("iconSm"),
+        smAboveHit: document.elementFromPoint(sm.left + sm.width / 2, sm.top - 3)?.id ?? "",
+        lg,
+        lgPseudo: pseudo("iconLg"),
+        groupHeight: box("group").height,
+        input,
+        action,
+        actionPseudo: pseudo("groupAction"),
+        inputPoints,
+        nearInputEdge,
+        actionCenter,
+      };
+    });
+    expect(result.sm.width).toBe(32);
+    expect(result.sm.height).toBe(32);
+    expect(result.smPseudo).toEqual({ content: '""', width: "44px", height: "44px" });
+    expect(result.smAboveHit).toBe("iconSm");
+    expect(result.lg.width).toBe(48);
+    expect(result.lg.height).toBe(48);
+    expect(result.lgPseudo.content).toBe("none");
+    expect(result.groupHeight).toBe(40);
+    expect(result.action.width).toBeGreaterThanOrEqual(44);
+    expect(result.actionPseudo.width).toBe("44px");
+    expect(result.actionPseudo.height).toBe("44px");
+    expect(result.actionPseudo.width).toBe(`${result.action.width}px`);
+    expect(result.inputPoints).toEqual(["groupInput", "groupInput", "groupInput", "groupInput", "groupInput"]);
+    expect(result.nearInputEdge).toBe("groupInput");
+    expect(result.actionCenter).toBe("groupAction");
+  } finally {
+    await context.close();
+  }
+});
+
 test("coarse buttons at the 10px touch gap keep their visible edges in stacked, wrapped, card and dialog rows", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 800, height: 700 }, hasTouch: true });
   const page = await context.newPage();

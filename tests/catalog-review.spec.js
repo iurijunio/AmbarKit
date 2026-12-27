@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { COMPONENT_ROUTES, componentNames, read } from "./catalog-helpers.js";
 import { contrast } from "./tooltip-helpers.js";
+import { icon } from "../catalog/icon.js";
 
 const pkg = JSON.parse(read("package.json"));
 
@@ -110,9 +111,10 @@ for (const hash of COMPONENT_ROUTES) {
 test("card HTML snippet includes the selected badge check SVG", async ({ page }) => {
   await page.goto("/?theme=dark#/components/card");
   const snippet = await page.locator('.snippet[data-label="Card HTML example"] code').textContent();
-  expect(snippet).toContain('viewBox="0 0 12 12"');
+  expect(snippet).toContain('viewBox="0 0 24 24"');
   expect(snippet).toContain('aria-hidden="true"');
-  expect(snippet).toContain('M2.5 6.5l2.5 2.5 4.5-5');
+  expect(snippet).toContain("M20 6 9 17l-5-5");
+  expect(snippet).toContain('class="ambar-icon lucide lucide-check"');
 });
 
 test("copy buttons have distinct accessible names containing Copy on every component page", async ({ page }) => {
@@ -132,9 +134,40 @@ test("copy buttons have distinct accessible names containing Copy on every compo
   }
   await page.goto("/?theme=dark#/");
   const overviewNames = await page.locator("[data-copy-snippet]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label")));
-  expect(overviewNames.length).toBe(2);
-  expect(new Set(overviewNames).size).toBe(2);
+  expect(overviewNames.length).toBe(3);
+  expect(new Set(overviewNames).size).toBe(3);
   for (const name of overviewNames) expect(name).toContain("Copy");
+});
+
+test("icon helper and HTML snippets keep each SVG on one line with clean indentation", async ({ page }) => {
+  const sample = read("node_modules/lucide-static/icons/search.svg");
+  const collapsed = icon(sample);
+  expect(collapsed).not.toContain("\n");
+  expect(collapsed).not.toContain("<!--");
+  expect(collapsed).toMatch(/^<svg aria-hidden="true"[\s\S]*class="ambar-icon [^"]*"[\s\S]*<\/svg>$/);
+
+  for (const hash of COMPONENT_ROUTES) {
+    await page.goto(`/?theme=dark${hash}`);
+    const snippets = await page.locator(".snippet code").allTextContents();
+    for (const text of snippets) {
+      const lines = text.split("\n");
+      const svgLines = lines.filter((line) => line.includes("<svg"));
+      expect(svgLines.length, `${hash} snippet SVG count`).toBe((text.match(/<svg /g) ?? []).length);
+      for (const line of svgLines) {
+        const trimmed = line.trim();
+        const indent = line.length - trimmed.length;
+        expect(trimmed, `${hash} SVG must open and close on one line`).toMatch(/^<svg [\s\S]*<\/svg>$/);
+        expect(trimmed.match(/<svg /g)?.length, `${hash} one SVG per line`).toBe(1);
+        expect(trimmed.match(/<\/svg>/g)?.length, `${hash} one SVG close per line`).toBe(1);
+        expect(indent, `${hash} SVG must be indented inside markup`).toBeGreaterThan(0);
+        expect(indent % 2, `${hash} SVG indentation uses two-space steps`).toBe(0);
+      }
+    }
+    const rendered = page.locator(".ambar-icon").first();
+    if ((await rendered.count()) > 0) {
+      expect(await rendered.evaluate((element) => element.outerHTML), `${hash} rendered SVG one line`).not.toContain("\n");
+    }
+  }
 });
 
 test("320px token table keeps token names whole in a labelled keyboard scroll region", async ({ page }) => {
