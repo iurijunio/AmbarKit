@@ -149,6 +149,10 @@ const ISOLATED = [
   { name: "spinner", body: `<span id="target" class="ambar-spinner" aria-hidden="true"></span>`, checks: [["display", "inline-flex"], ["font-size", "14px"]] },
   { name: "skeleton", body: `<span id="target" class="ambar-skeleton" aria-hidden="true"></span>`, checks: [["display", "block"], ["height", "12px"], ["border-radius", "2px"]] },
   { name: "progress", body: `<progress id="target" class="ambar-progress" max="100" value="50"></progress>`, checks: [["display", "block"], ["height", "6px"], ["border-radius", "2px"]] },
+  { name: "badge", body: `<span id="target" class="ambar-badge">Ready</span>`, checks: [["display", "inline-flex"], ["height", "20px"], ["border-radius", "2px"]] },
+  { name: "alert", body: `<div id="target" class="ambar-alert">Ready</div>`, checks: [["display", "flex"], ["border-radius", "4px"], ["padding-top", "16px"]] },
+  { name: "toast", body: `<div id="target" class="ambar-toast">Saved</div>`, checks: [["display", "flex"], ["border-radius", "4px"], ["padding-top", "12px"]] },
+  { name: "empty", body: `<div id="target" class="ambar-empty"><h3 class="ambar-empty__title">Empty</h3></div>`, checks: [["display", "flex"], ["max-width", "448px"], ["text-align", "center"]] },
 ];
 
 for (const name of componentNames) {

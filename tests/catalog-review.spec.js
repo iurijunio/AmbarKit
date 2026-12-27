@@ -99,7 +99,7 @@ for (const hash of COMPONENT_ROUTES) {
       const htmlText = document.querySelector('.snippet[data-label$="HTML example"] code').textContent;
       const preview = document.querySelector(".preview-stage").closest(".page-section");
       const markup = `${htmlText} ${preview ? preview.innerHTML : ""}`;
-      const used = [...new Set([...markup.matchAll(/\bambar-(button|input|field|select|checkbox|card|dialog|tooltip|spinner|skeleton|progress)\b/g)].map((match) => match[1]))].sort();
+      const used = [...new Set([...markup.matchAll(/\bambar-(button|input|field|select|checkbox|card|dialog|tooltip|spinner|skeleton|progress|badge|alert|toast|empty)\b/g)].map((match) => match[1]))].sort();
       return { importText, used };
     });
     const specifiers = [...info.importText.matchAll(/@gemakit\/ambar\/([a-z0-9-]+\.(?:css|js))/g)].map((match) => `./${match[1]}`);

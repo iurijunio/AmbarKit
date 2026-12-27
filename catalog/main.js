@@ -2,6 +2,7 @@ import "../src/foundations/fonts.css";
 import "../src/index.css";
 import { registerTooltip } from "../src/components/tooltip/tooltip.js";
 import { registerDialog } from "../src/components/dialog/dialog.js";
+import { toast } from "../src/components/toast/toast.js";
 import { refreshValues } from "./tokens.js";
 import { highlight } from "./highlight.js";
 import "./catalog.css";
@@ -132,7 +133,7 @@ function enhanceSnippets() {
     button.dataset.copySnippet = "";
     button.textContent = "Copy";
     const snippetLabel = snippet.dataset.label ?? "snippet";
-    const example = /^[A-Za-z]+\s+(import example|HTML example)$/.exec(snippetLabel)?.[1];
+    const example = /^.+?\s+(import example|HTML example)$/.exec(snippetLabel)?.[1];
     button.setAttribute("aria-label", `Copy ${example ?? snippetLabel}`);
     const status = document.createElement("span");
     status.className = "copy-status";
@@ -267,6 +268,24 @@ pageRoot.addEventListener("click", async (event) => {
     for (const icon of passwordToggle.querySelectorAll("[data-password-icon]")) {
       icon.style.display = icon.dataset.passwordIcon === (show ? "hide" : "show") ? "" : "none";
     }
+    return;
+  }
+  const toastButton = event.target.closest("[data-demo-toast]");
+  if (toastButton) {
+    const { demoToast, toastTitle, toastMessage, toastAction } = toastButton.dataset;
+    const options = {};
+    if (demoToast === "success" || demoToast === "danger") options.variant = demoToast;
+    if (toastTitle) options.title = toastTitle;
+    if (toastAction) {
+      options.action = {
+        label: toastAction,
+        onClick: () => {
+          const status = document.getElementById("toast-demo-status");
+          if (status) status.textContent = `${toastAction} clicked.`;
+        },
+      };
+    }
+    toast(toastMessage ?? "", options);
     return;
   }
   const button = event.target.closest("[data-copy-snippet]");

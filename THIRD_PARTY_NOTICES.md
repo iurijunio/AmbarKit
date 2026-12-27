@@ -39,7 +39,7 @@ Licensed under the SIL Open Font License 1.1; see `src/foundations/fonts/OFL.txt
 
 ## Lucide icons
 
-The catalog demo imports single SVG files from `lucide-static` 1.96.0; the published package does not bundle them.
+The catalog demo imports single SVG files from `lucide-static` 1.96.0. The published package embeds the `circle-check`, `circle-alert` and `x` Lucide paths inside `src/components/toast/toast.js`; it does not ship icon files.
 
 Source: https://github.com/lucide-icons/lucide
 

@@ -45,10 +45,19 @@
     "./spinner.css": "./src/components/spinner/spinner.css",
     "./skeleton.css": "./src/components/skeleton/skeleton.css",
     "./progress.css": "./src/components/progress/progress.css",
+    "./badge.css": "./src/components/badge/badge.css",
+    "./alert.css": "./src/components/alert/alert.css",
+    "./toast.css": "./src/components/toast/toast.css",
+    "./empty.css": "./src/components/empty/empty.css",
     "./tooltip.js": {
       "types": "./src/components/tooltip/tooltip.d.ts",
       "import": "./src/components/tooltip/tooltip.js",
       "default": "./src/components/tooltip/tooltip.js"
+    },
+    "./toast.js": {
+      "types": "./src/components/toast/toast.d.ts",
+      "import": "./src/components/toast/toast.js",
+      "default": "./src/components/toast/toast.js"
     },
     "./dialog.js": {
       "types": "./src/components/dialog/dialog.d.ts",
@@ -76,6 +85,12 @@
     "src/components/spinner/spinner.css",
     "src/components/skeleton/skeleton.css",
     "src/components/progress/progress.css",
+    "src/components/badge/badge.css",
+    "src/components/alert/alert.css",
+    "src/components/toast/toast.css",
+    "src/components/toast/toast.d.ts",
+    "src/components/toast/toast.js",
+    "src/components/empty/empty.css",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

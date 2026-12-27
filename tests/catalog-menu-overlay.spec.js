@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const LONG_ROUTE = "/?theme=dark#/components/button";
-const LAST_LINK = '#catalog-nav a[href="#/components/progress"]';
+const LAST_LINK = '#catalog-nav a[href="#/components/empty"]';
 
 async function openMenuPage(browser, { viewport = { width: 390, height: 844 }, touch = true } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch });
@@ -174,7 +174,7 @@ test("browser Back while the menu is open clears inert and scroll lock", async (
 });
 
 test("open menu locks page wheel scroll over exposed content and preserves layout and scroll position", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
+  await page.setViewportSize({ width: 390, height: 1000 });
   await page.goto(LONG_ROUTE);
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.scrollTo(0, 360));
@@ -186,8 +186,8 @@ test("open menu locks page wheel scroll over exposed content and preserves layou
   expect(await layout(page)).toEqual(before);
 
   const panel = await page.locator("#catalog-nav").boundingBox();
-  expect(panel.y + panel.height).toBeLessThan(900 - 40);
-  const exposedY = Math.min(900 - 20, panel.y + panel.height + 40);
+  expect(panel.y + panel.height).toBeLessThan(1000 - 40);
+  const exposedY = Math.min(1000 - 20, panel.y + panel.height + 40);
   const exposedHit = await page.evaluate((y) => {
     const hit = document.elementFromPoint(195, y);
     return Boolean(hit?.closest("#catalog-nav"));

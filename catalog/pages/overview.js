@@ -3,7 +3,7 @@ export default {
   order: 0,
   title: "Overview",
   summary:
-    "Ambar is a flat UI kit built from semantic CSS tokens: soft fills, tight spacing, small radii and eleven native-first components.",
+    "Ambar is a flat UI kit built from semantic CSS tokens: soft fills, tight spacing, small radii and fifteen native-first components.",
   content: ({ pages }) => {
     const foundations = pages.filter((page) => page.group === "Foundations");
     const groups = ["Controls", "Surfaces", "Feedback"];
@@ -44,11 +44,11 @@ import "@gemakit/ambar/fonts.css"; // optional Poppins</code></pre>
       </div>
 
       <section class="page-section" aria-labelledby="icons-title">
-        <header class="section-head"><h2 id="icons-title">Icons</h2><p>The published package ships the <code>.ambar-icon</code> contract, not icon files. Any inline SVG with that class uses 16 px in sm and md controls and 20 px in lg. It keeps its stroke width, inherits colour and ignores pointer events.</p></header>
+        <header class="section-head"><h2 id="icons-title">Icons</h2><p>The published package ships the <code>.ambar-icon</code> contract and a few inline SVG paths in <code>toast.js</code>, not icon files. Any inline SVG with that class uses 16 px in sm and md controls and 20 px in lg. It keeps its stroke width, inherits colour and ignores pointer events.</p></header>
         <pre class="snippet" data-label="Icon package install"><code>npm install @lucide/angular
 npm install lucide-react
 npm install @lucide/vue</code></pre>
-        <p class="section-note">Mark decorative icons <code>aria-hidden="true"</code> and give icon-only controls an <code>aria-label</code>. The published package ships no icon files; the catalog imports single Lucide SVG files for its demos.</p>
+        <p class="section-note">Mark decorative icons <code>aria-hidden="true"</code> and give icon-only controls an <code>aria-label</code>. Toast embeds the circle-check, circle-alert and x paths; the catalog imports single Lucide SVG files for its demos.</p>
       </section>
 
       <section class="page-section" aria-labelledby="directory-title">

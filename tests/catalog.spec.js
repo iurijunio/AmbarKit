@@ -52,6 +52,9 @@ for (const hash of ALL_ROUTES) {
         await expect(importSnippet).toContainText(`@gemakit/ambar/${component}.js`);
         await expect(importSnippet).toContainText(component === "dialog" ? "registerDialog" : "registerTooltip");
       }
+      if (component === "toast") {
+        await expect(importSnippet).toContainText("@gemakit/ambar/toast.js");
+      }
       if (component === "button") {
         const groups = await page.locator(".states-grid .state-group").evaluateAll((nodes) =>
           nodes.map((node) => ({
@@ -88,7 +91,7 @@ test("overview derives the directory from pages and shows install, import and to
   await page.goto(url("dark", "#/"));
   await expect(page.locator(".page-kicker")).toHaveCount(0);
   await expect(page.locator(".directory-card")).toHaveCount(componentNames.length);
-  await expect(page.locator(".directory-card").first()).toHaveAttribute("href", COMPONENT_ROUTES[0]);
+  await expect(page.locator(".directory-card").first()).toHaveAttribute("href", "#/components/button");
   await expect(page.locator("[data-token-layer]")).toHaveCount(3);
   await expect(page.locator(".snippet")).toHaveCount(3);
   await expect(page.locator(".copy-status")).toHaveCount(3);

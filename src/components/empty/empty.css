@@ -1,0 +1,89 @@
+/* Empty State: centered icon, heading, text and optional action for cards or page areas. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Empty State tokens */
+    --ambar-empty-max-width: var(--ambar-overlay-max-width-md);
+    --ambar-empty-padding: var(--ambar-spacing-xl);
+    --ambar-empty-gap: var(--ambar-spacing-sm);
+    --ambar-empty-icon-size: var(--ambar-spacing-3xl);
+    --ambar-empty-icon-glyph-size: var(--ambar-icon-size-lg);
+    --ambar-empty-icon-bg: var(--ambar-color-selection);
+    --ambar-empty-icon-color: var(--ambar-color-muted-text);
+    --ambar-empty-icon-radius: var(--ambar-radius-surface);
+    --ambar-empty-border-width: var(--ambar-border-width-surface);
+    --ambar-empty-border-color: var(--ambar-color-control-edge);
+    --ambar-empty-title-size: var(--ambar-text-heading-size);
+    --ambar-empty-title-weight: var(--ambar-text-heading-weight);
+    --ambar-empty-title-line-height: var(--ambar-text-heading-line-height);
+    --ambar-empty-title-color: var(--ambar-color-text);
+    --ambar-empty-text-size: var(--ambar-text-small-size);
+    --ambar-empty-text-line-height: var(--ambar-text-small-line-height);
+    --ambar-empty-text-color: var(--ambar-color-muted-text);
+    --ambar-empty-actions-gap: var(--ambar-spacing-sm);
+    --ambar-empty-actions-margin: var(--ambar-spacing-xs);
+  }
+
+  .ambar-empty {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ambar-empty-gap);
+    width: 100%;
+    max-width: var(--ambar-empty-max-width);
+    margin-inline: auto;
+    padding: var(--ambar-empty-padding);
+    text-align: center;
+    min-width: 0;
+  }
+  .ambar-empty__icon {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ambar-empty-icon-size);
+    height: var(--ambar-empty-icon-size);
+    border: var(--ambar-empty-border-width) solid var(--ambar-empty-border-color);
+    border-radius: var(--ambar-empty-icon-radius);
+    background: var(--ambar-empty-icon-bg);
+    color: var(--ambar-empty-icon-color);
+  }
+  .ambar-empty__icon .ambar-icon {
+    width: var(--ambar-empty-icon-glyph-size);
+    height: var(--ambar-empty-icon-glyph-size);
+  }
+  .ambar-empty__title {
+    margin: 0;
+    color: var(--ambar-empty-title-color);
+    font-size: var(--ambar-empty-title-size);
+    font-weight: var(--ambar-empty-title-weight);
+    line-height: var(--ambar-empty-title-line-height);
+    overflow-wrap: anywhere;
+  }
+  .ambar-empty__text {
+    margin: 0;
+    color: var(--ambar-empty-text-color);
+    font-size: var(--ambar-empty-text-size);
+    line-height: var(--ambar-empty-text-line-height);
+    overflow-wrap: anywhere;
+  }
+  .ambar-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ambar-empty-actions-gap);
+    margin-top: var(--ambar-empty-actions-margin);
+  }
+  @media (forced-colors: active) {
+    .ambar-empty__icon {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .ambar-empty__title,
+    .ambar-empty__text {
+      color: CanvasText;
+    }
+  }
+}

@@ -15,7 +15,7 @@ const componentNames = readdirSync(path.join(root, "src/components"), { withFile
 const BUDGETS = {
   "src/foundations/tokens.css": 3200,
   "src/foundations/fonts.css": 600,
-  "src/index.css": 10000,
+  "src/index.css": 12700,
   "src/components/tooltip/tooltip.js": 4200,
   "src/components/dialog/dialog.js": 1700,
   "src/components/button/button.css": 1600,
@@ -29,6 +29,11 @@ const BUDGETS = {
   "src/components/spinner/spinner.css": 750,
   "src/components/skeleton/skeleton.css": 700,
   "src/components/progress/progress.css": 900,
+  "src/components/badge/badge.css": 800,
+  "src/components/alert/alert.css": 870,
+  "src/components/toast/toast.css": 1450,
+  "src/components/toast/toast.js": 3770,
+  "src/components/empty/empty.css": 825,
 };
 const STATIC_FILES = [
   "src/foundations/tokens.css",
@@ -36,6 +41,7 @@ const STATIC_FILES = [
   "src/index.css",
   "src/components/tooltip/tooltip.js",
   "src/components/dialog/dialog.js",
+  "src/components/toast/toast.js",
 ];
 
 function resolveCssImports(file, seen = new Set()) {

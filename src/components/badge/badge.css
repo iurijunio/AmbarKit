@@ -1,0 +1,83 @@
+/* Badge: compact one-line status label with neutral fill and optional icon. */
+@layer ambar {
+  :root,
+  [data-theme] {
+    /* Badge tokens */
+    --ambar-badge-height: var(--ambar-spacing-xl);
+    --ambar-badge-padding-x: var(--ambar-spacing-xs);
+    --ambar-badge-gap: var(--ambar-spacing-2xs);
+    --ambar-badge-radius: var(--ambar-radius-control);
+    --ambar-badge-border-width: var(--ambar-border-width-surface);
+    --ambar-badge-border-color: var(--ambar-color-control-edge);
+    --ambar-badge-bg: var(--ambar-color-selection);
+    --ambar-badge-color: var(--ambar-color-text);
+    --ambar-badge-success-color: var(--ambar-color-success);
+    --ambar-badge-danger-color: var(--ambar-color-danger);
+    --ambar-badge-font-size: var(--ambar-text-caption-size);
+    --ambar-badge-font-weight: var(--ambar-text-label-weight);
+    --ambar-badge-line-height: var(--ambar-text-caption-line-height);
+    --ambar-badge-icon-size: var(--ambar-icon-size-sm);
+    --ambar-badge-dot-size: var(--ambar-spacing-xs);
+  }
+
+  .ambar-badge {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ambar-badge-gap);
+    height: var(--ambar-badge-height);
+    max-width: 100%;
+    padding-inline: var(--ambar-badge-padding-x);
+    border: var(--ambar-badge-border-width) solid var(--ambar-badge-border-color);
+    border-radius: var(--ambar-badge-radius);
+    background: var(--ambar-badge-bg);
+    color: var(--ambar-badge-color);
+    font-size: var(--ambar-badge-font-size);
+    font-weight: var(--ambar-badge-font-weight);
+    line-height: var(--ambar-badge-line-height);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .ambar-badge .ambar-icon {
+    width: var(--ambar-badge-icon-size);
+    height: var(--ambar-badge-icon-size);
+  }
+  .ambar-badge[data-variant="success"] .ambar-icon {
+    color: var(--ambar-badge-success-color);
+  }
+  .ambar-badge[data-variant="danger"] .ambar-icon {
+    color: var(--ambar-badge-danger-color);
+  }
+  .ambar-badge[data-variant="success"]:not(:has(.ambar-icon))::before,
+  .ambar-badge[data-variant="danger"]:not(:has(.ambar-icon))::before {
+    content: "";
+    flex: none;
+    width: var(--ambar-badge-dot-size);
+    height: var(--ambar-badge-dot-size);
+    border-radius: 50%;
+  }
+  .ambar-badge[data-variant="success"]:not(:has(.ambar-icon))::before {
+    background: var(--ambar-badge-success-color);
+  }
+  .ambar-badge[data-variant="danger"]:not(:has(.ambar-icon))::before {
+    background: var(--ambar-badge-danger-color);
+  }
+  @media (forced-colors: active) {
+    .ambar-badge {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .ambar-badge .ambar-icon,
+    .ambar-badge[data-variant="success"] .ambar-icon,
+    .ambar-badge[data-variant="danger"] .ambar-icon {
+      color: CanvasText;
+    }
+    .ambar-badge[data-variant="success"]:not(:has(.ambar-icon))::before,
+    .ambar-badge[data-variant="danger"]:not(:has(.ambar-icon))::before {
+      background: CanvasText;
+    }
+  }
+}

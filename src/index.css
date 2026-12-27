@@ -11,3 +11,7 @@
 @import "./components/spinner/spinner.css";
 @import "./components/skeleton/skeleton.css";
 @import "./components/progress/progress.css";
+@import "./components/badge/badge.css";
+@import "./components/alert/alert.css";
+@import "./components/toast/toast.css";
+@import "./components/empty/empty.css";

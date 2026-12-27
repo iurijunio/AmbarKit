@@ -84,6 +84,15 @@ const TEXT_PAIRS = [
   ["input group action / field", "--ambar-button-ghost-color", "--ambar-input-bg"],
   ["input group disabled icon", "--ambar-input-disabled-color", "--ambar-input-disabled-bg"],
   ["dialog close icon / dialog", "--ambar-button-ghost-color", "--ambar-dialog-bg"],
+  ["badge text", "--ambar-badge-color", "--ambar-badge-bg"],
+  ["alert title", "--ambar-alert-color", "--ambar-alert-bg"],
+  ["alert text", "--ambar-alert-text-color", "--ambar-alert-bg"],
+  ["empty title / bg", "--ambar-empty-title-color", "--ambar-color-bg"],
+  ["empty title / surface", "--ambar-empty-title-color", "--ambar-color-surface"],
+  ["empty text / bg", "--ambar-empty-text-color", "--ambar-color-bg"],
+  ["empty text / surface", "--ambar-empty-text-color", "--ambar-color-surface"],
+  ["toast title", "--ambar-toast-color", "--ambar-toast-bg"],
+  ["toast message", "--ambar-toast-text-color", "--ambar-toast-bg"],
 ];
 
 const BORDER_PAIRS = [
@@ -117,6 +126,14 @@ const BORDER_PAIRS = [
   ["input line / input fill", "--ambar-input-border-color", "--ambar-input-bg"],
   ["input group focus / input fill", "--ambar-input-focus-ring-color", "--ambar-input-bg"],
   ["progress fill / track", "--ambar-progress-fill", "--ambar-progress-track"],
+  ["badge success icon / badge", "--ambar-badge-success-color", "--ambar-badge-bg"],
+  ["badge danger icon / badge", "--ambar-badge-danger-color", "--ambar-badge-bg"],
+  ["alert neutral icon / alert", "--ambar-alert-icon-color", "--ambar-alert-bg"],
+  ["alert success icon / alert", "--ambar-alert-success-color", "--ambar-alert-bg"],
+  ["alert danger icon / alert", "--ambar-alert-danger-color", "--ambar-alert-bg"],
+  ["empty icon / empty icon bg", "--ambar-empty-icon-color", "--ambar-empty-icon-bg"],
+  ["toast success icon / toast", "--ambar-toast-success-color", "--ambar-toast-bg"],
+  ["toast danger icon / toast", "--ambar-toast-danger-color", "--ambar-toast-bg"],
 ];
 
 const FOCUS_PAIRS = [
